@@ -16,6 +16,9 @@ public interface IGradeService
     // Normalize by the total entered weight; return 0 when there is no positive weight.
     double GetCurrentAverage(int courseId);
 
+    // Return null only when no grade items have been entered.
+    double? GetCurrentAverageOrNull(int courseId);
+
     // Entered grades represent non-final coursework. A result above 100 is unreachable.
     double GetNeededOnFinal(int courseId, double finalWeightPercent, double targetPercent);
 

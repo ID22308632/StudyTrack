@@ -50,6 +50,15 @@ public class GradeService : IGradeService
         return CalculateCurrentAverage(gradeRepository.GetByCourse(courseId));
     }
 
+    /// <summary>
+    /// Distinguishes an ungraded course from a course whose entered grades average zero.
+    /// </summary>
+    public double? GetCurrentAverageOrNull(int courseId)
+    {
+        List<GradeItem> gradeItems = gradeRepository.GetByCourse(courseId);
+        return gradeItems.Count == 0 ? null : CalculateCurrentAverage(gradeItems);
+    }
+
     public double GetNeededOnFinal(int courseId, double finalWeightPercent, double targetPercent)
     {
         if (!double.IsFinite(finalWeightPercent) || finalWeightPercent <= 0 || finalWeightPercent > 100)

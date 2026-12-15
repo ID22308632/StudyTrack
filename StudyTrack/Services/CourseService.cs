@@ -44,27 +44,43 @@ public class CourseService : ICourseService
         return courseRepository.GetById(id);
     }
 
-    private static void Validate(Course course)
+    /// <summary>
+    /// Returns every field error so the dialog can show messages beside the inputs.
+    /// </summary>
+    public Dictionary<string, string> GetValidationErrors(Course course)
     {
+        Dictionary<string, string> errors = new Dictionary<string, string>();
         if (course is null)
         {
-            throw new ValidationException("A course is required.");
+            errors[nameof(Course)] = "A course is required.";
+            return errors;
         }
 
         if (string.IsNullOrWhiteSpace(course.Name))
         {
-            throw new ValidationException("Course name cannot be empty.");
+            errors[nameof(Course.Name)] = "Course name cannot be empty.";
         }
 
         if (course.Credits < 0)
         {
-            throw new ValidationException("Course credits must be 0 or greater.");
+            errors[nameof(Course.Credits)] = "Course credits must be 0 or greater.";
         }
 
         // Require exactly a # followed by six hexadecimal characters.
         if (!Regex.IsMatch(course.ColorHex ?? string.Empty, @"\A#[0-9a-fA-F]{6}\z"))
         {
-            throw new ValidationException("Course color must use the format #RRGGBB, for example #3B82F6.");
+            errors[nameof(Course.ColorHex)] = "Course color must use the format #RRGGBB, for example #3B82F6.";
+        }
+
+        return errors;
+    }
+
+    private void Validate(Course course)
+    {
+        Dictionary<string, string> errors = GetValidationErrors(course);
+        if (errors.Count > 0)
+        {
+            throw new ValidationException(string.Join(Environment.NewLine, errors.Values));
         }
     }
 }

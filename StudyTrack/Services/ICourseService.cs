@@ -7,6 +7,7 @@ namespace StudyTrack.Services;
 /// </summary>
 public interface ICourseService
 {
+    Dictionary<string, string> GetValidationErrors(Course course);
     int Add(Course course);
     void Update(Course course);
     void Delete(int id);

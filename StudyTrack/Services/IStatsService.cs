@@ -13,6 +13,9 @@ public interface IStatsService
     // Keys are course IDs. Courses without assignments are included with zero.
     Dictionary<int, int> GetTasksPerCourse();
 
+    // Keys are course IDs. Courses without completed assignments are included with zero.
+    Dictionary<int, int> GetCompletedTasksPerCourse();
+
     // Unfinished assignments due in the current calendar week, Monday through Sunday.
     List<Assignment> GetTasksDueThisWeek();
     int GetOverdueCount();

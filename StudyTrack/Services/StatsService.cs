@@ -49,6 +49,21 @@ public class StatsService : IStatsService
         return tasksPerCourse;
     }
 
+    public Dictionary<int, int> GetCompletedTasksPerCourse()
+    {
+        List<Assignment> assignments = assignmentRepository.GetAll();
+        Dictionary<int, int> completedTasksPerCourse = new Dictionary<int, int>();
+
+        // Include every course so a card can display zero completed assignments.
+        foreach (Course course in courseRepository.GetAll())
+        {
+            completedTasksPerCourse[course.Id] = assignments.Count(assignment =>
+                assignment.CourseId == course.Id && assignment.Status == Status.Completed);
+        }
+
+        return completedTasksPerCourse;
+    }
+
     public List<Assignment> GetTasksDueThisWeek()
     {
         DateTime today = DateTime.Today;

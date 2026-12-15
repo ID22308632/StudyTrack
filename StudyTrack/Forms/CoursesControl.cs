@@ -1,12 +1,194 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using StudyTrack.Helpers;
+using StudyTrack.Models;
+
 namespace StudyTrack.Forms;
 
 /// <summary>
-/// The Courses navigation page.
+/// Displays selectable course cards using data supplied by the shared services.
 /// </summary>
 public partial class CoursesControl : UserControl
 {
+    private int? selectedCourseId;
+    private bool isLoaded;
+    private bool refreshWhenShown;
+
     public CoursesControl()
     {
         InitializeComponent();
+    }
+
+    private bool IsInDesigner => DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime;
+
+    private void CoursesControl_Load(object? sender, EventArgs e)
+    {
+        if (IsInDesigner) return;
+
+        isLoaded = true;
+        refreshWhenShown = false;
+        RefreshCourses();
+    }
+
+    private void CoursesControl_VisibleChanged(object? sender, EventArgs e)
+    {
+        if (IsInDesigner) return;
+
+        if (!Visible)
+        {
+            refreshWhenShown = isLoaded;
+        }
+        else if (isLoaded && refreshWhenShown)
+        {
+            refreshWhenShown = false;
+            RefreshCourses();
+        }
+    }
+
+    private void RefreshCourses()
+    {
+        coursesFlowPanel.SuspendLayout();
+
+        try
+        {
+            List<Course> courses = AppServices.CourseService.GetAll();
+            Dictionary<int, int> assignmentCounts = AppServices.StatsService.GetTasksPerCourse();
+            Dictionary<int, int> completedCounts = AppServices.StatsService.GetCompletedTasksPerCourse();
+
+            if (!courses.Any(course => course.Id == selectedCourseId))
+            {
+                selectedCourseId = null;
+            }
+
+            ClearCards();
+            foreach (Course course in courses.OrderBy(course => course.Name))
+            {
+                double? average = AppServices.GradeService.GetCurrentAverageOrNull(course.Id);
+                CourseCardControl card = new CourseCardControl();
+                card.BindCourse(course, assignmentCounts.GetValueOrDefault(course.Id),
+                    completedCounts.GetValueOrDefault(course.Id), average);
+                card.IsSelected = course.Id == selectedCourseId;
+                card.Click += CourseCard_Click;
+                card.DoubleClick += CourseCard_DoubleClick;
+                coursesFlowPanel.Controls.Add(card);
+            }
+        }
+        catch (Exception exception)
+        {
+            ClearCards();
+            ShowError("We couldn't load your courses. Please try opening this page again.", exception);
+        }
+        finally
+        {
+            coursesFlowPanel.ResumeLayout();
+        }
+    }
+
+    private void ClearCards()
+    {
+        // Removing a control alone does not dispose it. Release old cards on every refresh.
+        while (coursesFlowPanel.Controls.Count > 0)
+        {
+            Control card = coursesFlowPanel.Controls[0];
+            coursesFlowPanel.Controls.Remove(card);
+            card.Dispose();
+        }
+    }
+
+    private void SelectCourse(int courseId)
+    {
+        selectedCourseId = courseId;
+        foreach (CourseCardControl card in coursesFlowPanel.Controls.OfType<CourseCardControl>())
+        {
+            card.IsSelected = card.CourseId == courseId;
+        }
+    }
+
+    private void CourseCard_Click(object? sender, EventArgs e)
+    {
+        if (sender is CourseCardControl card)
+        {
+            SelectCourse(card.CourseId);
+        }
+    }
+
+    private void CourseCard_DoubleClick(object? sender, EventArgs e)
+    {
+        if (sender is CourseCardControl card)
+        {
+            SelectCourse(card.CourseId);
+            OpenCourseDialog(card.CourseId);
+        }
+    }
+
+    private void AddButton_Click(object? sender, EventArgs e)
+    {
+        OpenCourseDialog(null);
+    }
+
+    private void EditButton_Click(object? sender, EventArgs e)
+    {
+        if (!selectedCourseId.HasValue)
+        {
+            ShowInformation("Please select a course to edit.");
+            return;
+        }
+
+        OpenCourseDialog(selectedCourseId.Value);
+    }
+
+    private void OpenCourseDialog(int? courseId)
+    {
+        try
+        {
+            using CourseEditForm dialog = new CourseEditForm(courseId);
+            if (!dialog.LoadForDisplay(this)) return;
+
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+            {
+                RefreshCourses();
+            }
+        }
+        catch (Exception exception)
+        {
+            ShowError("We couldn't open the course editor. Please try again.", exception);
+        }
+    }
+
+    private void DeleteButton_Click(object? sender, EventArgs e)
+    {
+        if (!selectedCourseId.HasValue)
+        {
+            ShowInformation("Please select a course to delete.");
+            return;
+        }
+
+        DialogResult answer = MessageBox.Show(this,
+            "Are you sure?\n\nAll assignments, grades and study sessions for this course will also be deleted.",
+            "Delete course", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        try
+        {
+            AppServices.CourseService.Delete(selectedCourseId.Value);
+            selectedCourseId = null;
+            RefreshCourses();
+        }
+        catch (Exception exception)
+        {
+            ShowError("We couldn't delete the course. Please try again.", exception);
+        }
+    }
+
+    private void ShowInformation(string message)
+    {
+        MessageBox.Show(this, message, "StudyTrack", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private void ShowError(string message, Exception exception)
+    {
+        Debug.WriteLine(exception);
+        string friendlyMessage = exception is ValidationException ? exception.Message : message;
+        MessageBox.Show(this, friendlyMessage, "StudyTrack", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 }
