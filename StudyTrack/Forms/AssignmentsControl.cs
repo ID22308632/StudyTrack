@@ -237,7 +237,7 @@ public partial class AssignmentsControl : UserControl
 
     private void AddButton_Click(object? sender, EventArgs e)
     {
-        ShowInformation("Edit dialog coming in the next step");
+        OpenAssignmentDialog(null);
     }
 
     private void EditButton_Click(object? sender, EventArgs e)
@@ -248,7 +248,33 @@ public partial class AssignmentsControl : UserControl
             return;
         }
 
-        ShowInformation("Edit dialog coming in the next step");
+        OpenAssignmentDialog(GetSelectedAssignment()!.Id);
+    }
+
+    private void AssignmentsGrid_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.ColumnIndex == doneColumn.Index) return;
+        if (assignmentsGrid.Rows[e.RowIndex].Tag is Assignment assignment)
+        {
+            OpenAssignmentDialog(assignment.Id);
+        }
+    }
+
+    private void OpenAssignmentDialog(int? assignmentId)
+    {
+        try
+        {
+            using AssignmentEditForm dialog = new AssignmentEditForm(assignmentId);
+            if (!dialog.LoadForDisplay(this)) return;
+
+            dialog.ShowDialog(this);
+            // Edit-mode subtasks save immediately, even when the main dialog is cancelled.
+            RefreshPage();
+        }
+        catch (Exception exception)
+        {
+            ShowError("We couldn't open the assignment editor.", exception);
+        }
     }
 
     private void DeleteButton_Click(object? sender, EventArgs e)

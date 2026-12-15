@@ -332,6 +332,7 @@ partial class AssignmentsControl
         assignmentsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         assignmentsGrid.TabIndex = 2;
         assignmentsGrid.CellContentClick += AssignmentsGrid_CellContentClick;
+        assignmentsGrid.CellDoubleClick += AssignmentsGrid_CellDoubleClick;
         assignmentsGrid.CellPainting += AssignmentsGrid_CellPainting;
         assignmentsGrid.DataError += AssignmentsGrid_DataError;
         assignmentsGrid.KeyDown += AssignmentsGrid_KeyDown;

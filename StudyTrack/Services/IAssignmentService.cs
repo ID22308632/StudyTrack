@@ -7,7 +7,10 @@ namespace StudyTrack.Services;
 /// </summary>
 public interface IAssignmentService
 {
+    Assignment CreateNewAssignment();
+    Dictionary<string, string> GetValidationErrors(Assignment assignment, bool isNew);
     int Add(Assignment assignment);
+    int AddWithSubTasks(Assignment assignment, List<SubTask> subTasks);
     void Update(Assignment assignment);
     void Delete(int id);
     List<Assignment> GetAll();
@@ -23,6 +26,8 @@ public interface IAssignmentService
     void MarkCompleted(int assignmentId);
 
     double GetSubTaskProgress(int assignmentId);
+    List<SubTask> GetSubTasks(int assignmentId);
+    void ValidateSubTaskTitle(string title);
     int AddSubTask(SubTask subTask);
     void ToggleSubTask(int subTaskId);
     void DeleteSubTask(int subTaskId);

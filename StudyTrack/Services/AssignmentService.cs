@@ -27,15 +27,90 @@ public class AssignmentService : IAssignmentService
         this.subTaskRepository = subTaskRepository;
     }
 
+    /// <summary>
+    /// Supplies the defaults used by the Add Assignment dialog.
+    /// </summary>
+    public Assignment CreateNewAssignment()
+    {
+        return new Assignment
+        {
+            DueDate = DateTime.Today.AddDays(1).AddHours(23).AddMinutes(59),
+            Priority = Priority.Medium,
+            Category = Category.Homework,
+            Status = Status.Open
+        };
+    }
+
     public int Add(Assignment assignment)
     {
         Validate(assignment, isNew: true);
+        SetCompletionDate(assignment);
         return assignmentRepository.Add(assignment);
+    }
+
+    /// <summary>
+    /// Saves a new assignment and the subtasks collected by its dialog.
+    /// </summary>
+    public int AddWithSubTasks(Assignment assignment, List<SubTask> subTasks)
+    {
+        // Check every input before creating the parent record.
+        Validate(assignment, isNew: true);
+        if (subTasks is null)
+        {
+            throw new ValidationException("A subtask list is required.");
+        }
+
+        foreach (SubTask subTask in subTasks)
+        {
+            if (subTask is null)
+            {
+                throw new ValidationException("A subtask is required.");
+            }
+
+            ValidateSubTaskTitle(subTask.Title);
+        }
+
+        int assignmentId = Add(assignment);
+        try
+        {
+            foreach (SubTask subTask in subTasks)
+            {
+                // Leave the dialog's pending objects unchanged in case the user must retry.
+                AddSubTask(new SubTask
+                {
+                    AssignmentId = assignmentId,
+                    Title = subTask.Title,
+                    IsDone = subTask.IsDone
+                });
+            }
+
+            return assignmentId;
+        }
+        catch (Exception saveException)
+        {
+            try
+            {
+                // The repository's cascade also removes any children already saved.
+                assignmentRepository.Delete(assignmentId);
+            }
+            catch (Exception cleanupException)
+            {
+                throw new InvalidOperationException(
+                    "The assignment was saved, but some subtasks could not be saved. "
+                    + "Cleanup also failed. Close this dialog and edit the saved assignment before trying again.",
+                    new AggregateException(saveException, cleanupException));
+            }
+
+            throw new InvalidOperationException(
+                "The assignment and its subtasks could not be saved. No new assignment was kept. Please try again.",
+                saveException);
+        }
     }
 
     public void Update(Assignment assignment)
     {
         Validate(assignment, isNew: false);
+        SetCompletionDate(assignment);
         assignmentRepository.Update(assignment);
     }
 
@@ -163,6 +238,19 @@ public class AssignmentService : IAssignmentService
         return completedCount * 100.0 / subTasks.Count;
     }
 
+    public List<SubTask> GetSubTasks(int assignmentId)
+    {
+        return subTaskRepository.GetByAssignment(assignmentId);
+    }
+
+    public void ValidateSubTaskTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new ValidationException("The subtask title cannot be empty.");
+        }
+    }
+
     public int AddSubTask(SubTask subTask)
     {
         if (subTask is null)
@@ -170,10 +258,7 @@ public class AssignmentService : IAssignmentService
             throw new ValidationException("A subtask is required.");
         }
 
-        if (string.IsNullOrWhiteSpace(subTask.Title))
-        {
-            throw new ValidationException("The subtask title cannot be empty.");
-        }
+        ValidateSubTaskTitle(subTask.Title);
 
         if (assignmentRepository.GetById(subTask.AssignmentId) is null)
         {
@@ -200,32 +285,63 @@ public class AssignmentService : IAssignmentService
         subTaskRepository.Delete(subTaskId);
     }
 
-    private void Validate(Assignment assignment, bool isNew)
+    /// <summary>
+    /// Returns every field error so the dialog can place messages next to the correct inputs.
+    /// </summary>
+    public Dictionary<string, string> GetValidationErrors(Assignment assignment, bool isNew)
     {
+        Dictionary<string, string> errors = new Dictionary<string, string>();
         if (assignment is null)
         {
-            throw new ValidationException("An assignment is required.");
+            errors[nameof(Assignment)] = "An assignment is required.";
+            return errors;
         }
 
         if (string.IsNullOrWhiteSpace(assignment.Title))
         {
-            throw new ValidationException("The assignment title cannot be empty.");
+            errors[nameof(Assignment.Title)] = "The assignment title cannot be empty.";
         }
 
         if (!double.IsFinite(assignment.EstimatedHours) || assignment.EstimatedHours < 0)
         {
-            throw new ValidationException("Estimated hours must be a finite number greater than or equal to zero.");
+            errors[nameof(Assignment.EstimatedHours)] = "Estimated hours must be a finite number greater than or equal to zero.";
         }
 
         // Only new assignments have this restriction; older records can still be updated.
         if (isNew && assignment.DueDate.Date < DateTime.Today.AddDays(-30))
         {
-            throw new ValidationException("A new assignment's due date cannot be more than 30 days in the past.");
+            errors[nameof(Assignment.DueDate)] = "A new assignment's due date cannot be more than 30 days in the past.";
         }
 
         if (courseRepository.GetById(assignment.CourseId) is null)
         {
-            throw new ValidationException("Choose an existing course for the assignment.");
+            errors[nameof(Assignment.CourseId)] = "Choose an existing course for the assignment.";
+        }
+
+        return errors;
+    }
+
+    private void Validate(Assignment assignment, bool isNew)
+    {
+        Dictionary<string, string> errors = GetValidationErrors(assignment, isNew);
+        if (errors.Count > 0)
+        {
+            throw new ValidationException(string.Join(Environment.NewLine, errors.Values));
+        }
+    }
+
+    private static void SetCompletionDate(Assignment assignment)
+    {
+        if (assignment.Status == Status.Completed)
+        {
+            if (!assignment.CompletedDate.HasValue)
+            {
+                assignment.CompletedDate = DateTime.Now;
+            }
+        }
+        else
+        {
+            assignment.CompletedDate = null;
         }
     }
 }
