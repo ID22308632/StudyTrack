@@ -67,7 +67,8 @@ partial class DashboardControl
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 264F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         mainLayout.Dock = DockStyle.Top;
-        mainLayout.Height = 660;
+        // 440 for the fixed rows, 12 for the gap and 208 for both charts.
+        mainLayout.MinimumSize = new Size(0, 660);
         mainLayout.Margin = new Padding(0);
         mainLayout.Name = "mainLayout";
         mainLayout.Controls.Add(titleLabel, 0, 0);

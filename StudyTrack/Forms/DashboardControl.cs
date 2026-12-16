@@ -111,8 +111,10 @@ public partial class DashboardControl : UserControl
 
     private void DashboardControl_Resize(object? sender, EventArgs e)
     {
-        // Keep charts readable on shorter windows; AutoScroll exposes the remaining area.
-        mainLayout.Height = Math.Max(660, ClientSize.Height - Padding.Vertical);
+        // WinForms scales the minimum with the fixed rows. AutoScroll handles shorter windows.
+        int height = Math.Max(mainLayout.MinimumSize.Height, ClientSize.Height - Padding.Vertical);
+        if (mainLayout.Height != height)
+            mainLayout.Height = height;
     }
 
     private void DeadlinesGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
