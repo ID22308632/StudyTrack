@@ -49,6 +49,13 @@ public class StatsService : IStatsService
             .ToList();
     }
 
+    public (int Completed, int Pending) GetCompletionCounts()
+    {
+        List<Assignment> assignments = assignmentRepository.GetAll();
+        int completed = assignments.Count(assignment => assignment.Status == Status.Completed);
+        return (completed, assignments.Count - completed);
+    }
+
     public double GetCompletionRate()
     {
         List<Assignment> assignments = assignmentRepository.GetAll();

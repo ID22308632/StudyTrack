@@ -15,6 +15,7 @@ public interface IStatsService
 
     // Percentage of all assignments that are completed; zero when there are none.
     double GetCompletionRate();
+    (int Completed, int Pending) GetCompletionCounts();
 
     // Keys are course IDs. Courses without assignments are included with zero.
     Dictionary<int, int> GetTasksPerCourse();

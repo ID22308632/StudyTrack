@@ -46,6 +46,9 @@ partial class DashboardControl
         dueDateColumn = new DataGridViewTextBoxColumn();
         urgencyColumn = new DataGridViewTextBoxColumn();
         emptyDeadlinesLabel = new Label();
+        chartsLayout = new TableLayoutPanel();
+        tasksPerCourseChart = new TasksPerCourseChart();
+        completionDonutChart = new CompletionDonutChart();
         DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
         DataGridViewCellStyle rowStyle = new DataGridViewCellStyle();
         DataGridViewCellStyle courseStyle = new DataGridViewCellStyle();
@@ -55,7 +58,7 @@ partial class DashboardControl
         deadlinesGroup.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)deadlinesGrid).BeginInit();
         SuspendLayout();
-        // mainLayout: the last row stays empty for the next step's charts.
+        // mainLayout
         mainLayout.ColumnCount = 1;
         mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         mainLayout.RowCount = 4;
@@ -63,12 +66,31 @@ partial class DashboardControl
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 112F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 264F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        mainLayout.Dock = DockStyle.Fill;
+        mainLayout.Dock = DockStyle.Top;
+        mainLayout.Height = 660;
         mainLayout.Margin = new Padding(0);
         mainLayout.Name = "mainLayout";
         mainLayout.Controls.Add(titleLabel, 0, 0);
         mainLayout.Controls.Add(summaryLayout, 0, 1);
         mainLayout.Controls.Add(deadlinesGroup, 0, 2);
+        mainLayout.Controls.Add(chartsLayout, 0, 3);
+        // chartsLayout
+        chartsLayout.ColumnCount = 2;
+        chartsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
+        chartsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+        chartsLayout.RowCount = 1;
+        chartsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        chartsLayout.Dock = DockStyle.Fill;
+        chartsLayout.Margin = new Padding(0, 12, 0, 0);
+        chartsLayout.Name = "chartsLayout";
+        chartsLayout.Controls.Add(tasksPerCourseChart, 0, 0);
+        chartsLayout.Controls.Add(completionDonutChart, 1, 0);
+        tasksPerCourseChart.Dock = DockStyle.Fill;
+        tasksPerCourseChart.Margin = new Padding(0, 0, 12, 0);
+        tasksPerCourseChart.Name = "tasksPerCourseChart";
+        completionDonutChart.Dock = DockStyle.Fill;
+        completionDonutChart.Margin = new Padding(0);
+        completionDonutChart.Name = "completionDonutChart";
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = new Padding(0);
@@ -269,6 +291,7 @@ partial class DashboardControl
         // DashboardControl
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
+        AutoScroll = true;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
         Font = new Font("Segoe UI", 9F);
@@ -277,6 +300,7 @@ partial class DashboardControl
         Size = new Size(900, 650);
         Load += DashboardControl_Load;
         VisibleChanged += DashboardControl_VisibleChanged;
+        Resize += DashboardControl_Resize;
         mainLayout.ResumeLayout(false);
         summaryLayout.ResumeLayout(false);
         deadlinesGroup.ResumeLayout(false);
@@ -311,4 +335,7 @@ partial class DashboardControl
     private DataGridViewTextBoxColumn dueDateColumn;
     private DataGridViewTextBoxColumn urgencyColumn;
     private Label emptyDeadlinesLabel;
+    private TableLayoutPanel chartsLayout;
+    private TasksPerCourseChart tasksPerCourseChart;
+    private CompletionDonutChart completionDonutChart;
 }

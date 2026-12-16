@@ -50,6 +50,11 @@ public partial class DashboardControl : UserControl
             List<Assignment> deadlines = AppServices.StatsService.GetPendingDeadlines(5);
             Dictionary<int, Course> courses = AppServices.CourseService.GetAll()
                 .ToDictionary(course => course.Id);
+            Dictionary<int, int> tasksPerCourse = AppServices.StatsService.GetTasksPerCourse();
+            var completionCounts = AppServices.StatsService.GetCompletionCounts();
+
+            tasksPerCourseChart.SetData(courses.Values.OrderBy(course => course.Code).ToList(), tasksPerCourse);
+            completionDonutChart.SetData(completionCounts.Completed, completionCounts.Pending);
 
             totalValueLabel.Text = total.ToString();
             dueValueLabel.Text = dueThisWeek.ToString();
@@ -85,6 +90,8 @@ public partial class DashboardControl : UserControl
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
+            tasksPerCourseChart.SetData(Array.Empty<Course>(), new Dictionary<int, int>());
+            completionDonutChart.SetData(0, 0);
             totalValueLabel.Text = dueValueLabel.Text = overdueValueLabel.Text = completedValueLabel.Text = "—";
             deadlinesGrid.Rows.Clear();
             deadlinesGrid.Visible = false;
@@ -107,6 +114,12 @@ public partial class DashboardControl : UserControl
         }
 
         return Color.Gray;
+    }
+
+    private void DashboardControl_Resize(object? sender, EventArgs e)
+    {
+        // Keep charts readable on shorter windows; AutoScroll exposes the remaining area.
+        mainLayout.Height = Math.Max(660, ClientSize.Height - Padding.Vertical);
     }
 
     private void DeadlinesGrid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
