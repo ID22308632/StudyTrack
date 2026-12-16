@@ -165,12 +165,13 @@ public class DataTransferService : IDataTransferService
         if (DateOnly.TryParseExact(text, "yyyy-MM-dd", invariant, DateTimeStyles.None, out DateOnly date))
             return date.ToDateTime(endOfDay);
 
-        if (DateTime.TryParse(text, invariant, DateTimeStyles.None, out dueDate) ||
-            DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out dueDate))
+        // Excel uses the local date order for ambiguous dates such as 09/12/2026.
+        if (DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out dueDate) ||
+            DateTime.TryParse(text, invariant, DateTimeStyles.None, out dueDate))
         {
             // Only default a missing time. An explicit midnight must stay at midnight.
             if (dueDate.TimeOfDay == TimeSpan.Zero &&
-                (DateOnly.TryParse(text, invariant, out _) || DateOnly.TryParse(text, CultureInfo.CurrentCulture, out _)))
+                (DateOnly.TryParse(text, CultureInfo.CurrentCulture, out _) || DateOnly.TryParse(text, invariant, out _)))
                 return dueDate.Date.Add(endOfDay.ToTimeSpan());
 
             return dueDate;
