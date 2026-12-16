@@ -13,6 +13,7 @@ static class Program
 
         // Prepare the database and shared services before opening the main window.
         Helpers.AppServices.Initialize();
+        Helpers.ThemeManager.SetTheme(Helpers.AppServices.SettingsService.Load().Theme);
 
         Application.Run(new Forms.MainForm());
     }

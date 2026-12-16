@@ -25,6 +25,7 @@ public partial class GradeEditForm : Form
             [nameof(GradeItem.MaxScore)] = maxScoreTextBox,
             [nameof(GradeItem.WeightPercent)] = weightTextBox
         };
+        ThemeManager.Apply(this);
     }
 
     public GradeEditForm(int courseId, GradeItem? existing = null) : this()

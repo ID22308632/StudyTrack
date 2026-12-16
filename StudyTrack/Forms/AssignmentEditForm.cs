@@ -32,6 +32,7 @@ public partial class AssignmentEditForm : Form
             [nameof(Assignment.DueDate)] = dueDatePicker,
             [nameof(Assignment.EstimatedHours)] = estimatedHoursNumeric
         };
+        ThemeManager.Apply(this);
     }
 
     public AssignmentEditForm(int? assignmentId, DateTime? initialDueDate = null) : this()

@@ -18,6 +18,20 @@ public partial class MainForm : Form
     {
         InitializeComponent();
         ShowSection(new DashboardControl(), dashboardButton);
+        ThemeManager.Apply(this);
+        ThemeManager.ThemeChanged += ThemeChanged;
+        Disposed += (_, _) => ThemeManager.ThemeChanged -= ThemeChanged;
+    }
+
+    private void ThemeChanged(object? sender, EventArgs e)
+    {
+        // The current page and the hidden timer are both children of this window.
+        ThemeManager.Apply(this);
+    }
+
+    private static void Page_VisibleChanged(object? sender, EventArgs e)
+    {
+        if (sender is UserControl page && page.Visible) ThemeManager.Apply(page);
     }
 
     private void MainForm_Shown(object? sender, EventArgs e)
@@ -152,7 +166,13 @@ public partial class MainForm : Form
         }
 
         page.Dock = DockStyle.Fill;
-        if (page.Parent != contentPanel) contentPanel.Controls.Add(page);
+        if (page.Parent != contentPanel)
+        {
+            // Apply once before the first paint, then whenever this page is shown again.
+            ThemeManager.Apply(page);
+            page.VisibleChanged += Page_VisibleChanged;
+            contentPanel.Controls.Add(page);
+        }
         page.Show();
         contentPanel.ResumeLayout();
 

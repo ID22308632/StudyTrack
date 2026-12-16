@@ -19,6 +19,7 @@ public partial class AssignmentsControl : UserControl
     public AssignmentsControl()
     {
         InitializeComponent();
+        assignmentsGrid.CellFormatting += AssignmentsGrid_CellFormatting;
         InitializeFilters();
     }
 
@@ -187,7 +188,6 @@ public partial class AssignmentsControl : UserControl
                 row.Tag = assignment;
                 row.Cells[courseColumn.Index].Tag = GetCourseColor(course?.ColorHex);
                 row.Cells[courseColumn.Index].ToolTipText = course?.Name ?? "Unknown course";
-                ApplyUrgencyStyle(row, urgency);
             }
 
             countLabel.Text = $"{assignmentsGrid.Rows.Count} assignments shown";
@@ -354,27 +354,26 @@ public partial class AssignmentsControl : UserControl
         }
     }
 
-    private static void ApplyUrgencyStyle(DataGridViewRow row, string urgency)
+    private void AssignmentsGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
     {
-        // Map service-provided labels to readable presentation colors.
+        // Format at display time so a theme change also updates existing rows.
+        if (e.RowIndex < 0 || e.RowIndex >= assignmentsGrid.Rows.Count || e.CellStyle is null) return;
+        string? urgency = assignmentsGrid.Rows[e.RowIndex].Cells[urgencyColumn.Index].Value as string;
+        bool dark = ThemeManager.Current == ThemePalette.Dark;
         switch (urgency)
         {
             case "Overdue":
-                row.DefaultCellStyle.BackColor = Color.FromArgb(253, 232, 232);
-                row.DefaultCellStyle.ForeColor = Color.FromArgb(120, 26, 26);
+                e.CellStyle.BackColor = dark ? Color.FromArgb(88, 40, 46) : Color.FromArgb(253, 232, 232);
+                e.CellStyle.ForeColor = dark ? ThemeManager.Current.Text : Color.FromArgb(120, 26, 26);
                 break;
             case "Due Today":
             case "Due Soon":
-                row.DefaultCellStyle.BackColor = Color.FromArgb(255, 243, 224);
-                row.DefaultCellStyle.ForeColor = Color.FromArgb(112, 63, 0);
+                e.CellStyle.BackColor = dark ? Color.FromArgb(86, 56, 27) : Color.FromArgb(255, 243, 224);
+                e.CellStyle.ForeColor = dark ? ThemeManager.Current.Text : Color.FromArgb(112, 63, 0);
                 break;
             case "Completed":
-                row.DefaultCellStyle.BackColor = Color.FromArgb(232, 245, 233);
-                row.DefaultCellStyle.ForeColor = Color.FromArgb(22, 83, 36);
-                break;
-            default:
-                row.DefaultCellStyle.BackColor = Color.White;
-                row.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+                e.CellStyle.BackColor = dark ? Color.FromArgb(30, 70, 50) : Color.FromArgb(232, 245, 233);
+                e.CellStyle.ForeColor = dark ? ThemeManager.Current.Text : Color.FromArgb(22, 83, 36);
                 break;
         }
     }

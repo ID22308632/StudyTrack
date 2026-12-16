@@ -148,7 +148,12 @@ public partial class CalendarControl : UserControl
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             bool selected = (e.State & DrawItemState.Selected) != 0;
-            using SolidBrush background = new SolidBrush(selected ? Color.FromArgb(248, 232, 238) : Color.White);
+            ThemePalette palette = ThemeManager.Current;
+            bool dark = palette == ThemePalette.Dark;
+            Color highlight = dark ? Color.FromArgb(77, 42, 59) : Color.FromArgb(248, 232, 238);
+            using SolidBrush background = new SolidBrush(selected ? highlight : dailyListBox.BackColor);
+            using SolidBrush titleBrush = new SolidBrush(dark ? palette.Text : Color.Black);
+            using SolidBrush detailBrush = new SolidBrush(dark ? palette.MutedText : Color.DimGray);
             using SolidBrush courseBrush = new SolidBrush(item.Color);
             using Font bold = new Font("Segoe UI", 9F, FontStyle.Bold);
             using StringFormat text = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
@@ -157,20 +162,14 @@ public partial class CalendarControl : UserControl
             float y = e.Bounds.Top + 6;
             float width = Math.Max(1, e.Bounds.Width - 16);
             e.Graphics.FillRectangle(background, e.Bounds);
-            e.Graphics.DrawString(item.Assignment.Title, bold, Brushes.Black, new RectangleF(x, y, width, line), text);
+            e.Graphics.DrawString(item.Assignment.Title, bold, titleBrush, new RectangleF(x, y, width, line), text);
             e.Graphics.FillRectangle(courseBrush, x, y + line + 4, 9, 9);
             e.Graphics.DrawRectangle(Pens.Gray, x, y + line + 4, 9, 9);
-            e.Graphics.DrawString(item.CourseName, dailyListBox.Font, Brushes.DimGray,
+            e.Graphics.DrawString(item.CourseName, dailyListBox.Font, detailBrush,
                 new RectangleF(x + 16, y + line, Math.Max(1, width - 16), line), text);
             e.Graphics.DrawString(item.Assignment.DueDate.ToString("HH:mm"), dailyListBox.Font,
-                Brushes.DimGray, new RectangleF(x, y + line * 2, 48, line), text);
-            Color urgencyColor = item.Urgency switch
-            {
-                "Overdue" => Color.FromArgb(185, 28, 28),
-                "Due Today" or "Due Soon" => Color.FromArgb(146, 64, 14),
-                _ => Color.FromArgb(31, 41, 55)
-            };
-            using SolidBrush urgencyBrush = new SolidBrush(urgencyColor);
+                detailBrush, new RectangleF(x, y + line * 2, 48, line), text);
+            using SolidBrush urgencyBrush = new SolidBrush(palette.GetUrgencyText(item.Urgency));
             text.Alignment = StringAlignment.Far;
             e.Graphics.DrawString(item.Urgency, dailyListBox.Font, urgencyBrush,
                 new RectangleF(x + 50, y + line * 2, Math.Max(1, width - 50), line), text);

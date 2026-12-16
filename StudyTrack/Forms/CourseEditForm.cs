@@ -26,6 +26,7 @@ public partial class CourseEditForm : Form
             [nameof(Course.Credits)] = creditsNumeric,
             [nameof(Course.ColorHex)] = colorButton
         };
+        ThemeManager.Apply(this);
     }
 
     public CourseEditForm(int? courseId) : this()

@@ -15,6 +15,7 @@ public partial class DashboardControl : UserControl
     public DashboardControl()
     {
         InitializeComponent();
+        deadlinesGrid.CellFormatting += DeadlinesGrid_CellFormatting;
     }
 
     private bool IsInDesigner => DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime;
@@ -71,14 +72,6 @@ public partial class DashboardControl : UserControl
                 DataGridViewRow row = deadlinesGrid.Rows[index];
                 row.Cells[courseColumn.Index].Tag = ReadCourseColor(course?.ColorHex);
                 row.Cells[courseColumn.Index].ToolTipText = course?.Name ?? "Unknown course";
-
-                // Colors present the service's label; no date rules are duplicated here.
-                row.Cells[urgencyColumn.Index].Style.ForeColor = urgency switch
-                {
-                    "Overdue" => Color.FromArgb(185, 28, 28),
-                    "Due Today" or "Due Soon" => Color.FromArgb(146, 64, 14),
-                    _ => Color.FromArgb(31, 41, 55)
-                };
             }
 
             emptyDeadlinesLabel.Text = "No upcoming deadlines";
@@ -120,6 +113,12 @@ public partial class DashboardControl : UserControl
     {
         // Keep charts readable on shorter windows; AutoScroll exposes the remaining area.
         mainLayout.Height = Math.Max(660, ClientSize.Height - Padding.Vertical);
+    }
+
+    private void DeadlinesGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.ColumnIndex == urgencyColumn.Index && e.Value is string urgency && e.CellStyle != null)
+            e.CellStyle.ForeColor = ThemeManager.Current.GetUrgencyText(urgency);
     }
 
     private void DeadlinesGrid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)

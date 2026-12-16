@@ -1,0 +1,168 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using StudyTrack.Forms;
+
+namespace StudyTrack.Helpers;
+
+/// <summary>
+/// Applies the selected colours without changing control contents or layout.
+/// </summary>
+public static class ThemeManager
+{
+    public static string CurrentName { get; private set; } = "Light";
+    public static ThemePalette Current { get; private set; } = ThemePalette.Light;
+    public static event EventHandler? ThemeChanged;
+
+    // Remember Designer variations (such as muted captions and button hover colours).
+    // Weak keys let Windows release pages when the user navigates away.
+    private static readonly ConditionalWeakTable<Control, DesignerColors> originalColors = new();
+
+    private sealed class DesignerColors
+    {
+        public Color Back { get; }
+        public Color Fore { get; }
+        public Color MouseOver { get; }
+        public Color MouseDown { get; }
+
+        public DesignerColors(Control control)
+        {
+            Back = control.BackColor;
+            Fore = control.ForeColor;
+            if (control is Button button)
+            {
+                MouseOver = button.FlatAppearance.MouseOverBackColor;
+                MouseDown = button.FlatAppearance.MouseDownBackColor;
+            }
+        }
+    }
+
+    public static void SetTheme(string? name)
+    {
+        string nextName = string.Equals(name, "Dark", StringComparison.OrdinalIgnoreCase) ? "Dark" : "Light";
+        if (nextName == CurrentName) return;
+
+        CurrentName = nextName;
+        Current = nextName == "Dark" ? ThemePalette.Dark : ThemePalette.Light;
+        try
+        {
+            ThemeChanged?.Invoke(null, EventArgs.Empty);
+        }
+        catch (Exception exception) { Debug.WriteLine(exception); }
+    }
+
+    public static void Apply(Control? root)
+    {
+        if (root is null || root.IsDisposed || root.Disposing) return;
+
+        try
+        {
+            // The navigation bar, course colour picker and custom controls own their colours.
+            if (root.Name is "sidebarPanel" or "colorButton" ||
+                root is TasksPerCourseChart or CompletionDonutChart or CalendarGrid or CourseCardControl)
+                return;
+
+            // Visit children before changing the colours they inherit from their parent.
+            foreach (Control child in root.Controls) Apply(child);
+
+            DesignerColors original = originalColors.GetValue(root, control => new DesignerColors(control));
+            bool dark = Current == ThemePalette.Dark;
+            switch (root)
+            {
+                case Form or UserControl:
+                    root.BackColor = Current.WindowBack;
+                    root.ForeColor = dark ? Current.Text : original.Fore;
+                    break;
+                case Panel or GroupBox:
+                    // Keep the gaps around white cards the same colour as the page.
+                    if (original.Back == Current.Accent) break;
+                    root.BackColor = original.Back == ThemePalette.Light.WindowBack
+                        ? Current.WindowBack : Current.PanelBack;
+                    root.ForeColor = dark ? Current.Text : original.Fore;
+                    break;
+                case Label label:
+                    if (original.Fore == Current.Accent) break;
+                    if (original.Fore == ThemePalette.Light.Text || original.Fore.IsSystemColor ||
+                        original.Fore == Color.Black)
+                        label.ForeColor = dark ? Current.Text : original.Fore;
+                    else if (IsMutedCaption(original.Fore))
+                        label.ForeColor = dark ? Current.MutedText : original.Fore;
+                    break;
+                case CheckBox:
+                    root.ForeColor = dark ? Current.Text : original.Fore;
+                    break;
+                case TextBox or ComboBox or NumericUpDown or DateTimePicker or ListBox:
+                    root.BackColor = Current.InputBack;
+                    root.ForeColor = Current.InputText;
+                    if (root is ComboBox combo)
+                        combo.FlatStyle = dark ? FlatStyle.Flat : FlatStyle.Standard;
+                    if (root is DateTimePicker picker)
+                    {
+                        picker.CalendarMonthBackground = Current.InputBack;
+                        picker.CalendarForeColor = Current.InputText;
+                        picker.CalendarTitleBackColor = dark ? Current.GridHeaderBack : SystemColors.ActiveCaption;
+                        picker.CalendarTitleForeColor = dark ? Current.GridHeaderText : SystemColors.ActiveCaptionText;
+                        picker.CalendarTrailingForeColor = dark ? Current.MutedText : SystemColors.GrayText;
+                    }
+                    break;
+                case Button button:
+                    ApplyButton(button, original);
+                    break;
+                case DataGridView grid:
+                    ApplyGrid(grid);
+                    break;
+            }
+        }
+        catch (Exception exception)
+        {
+            // A control being closed or recreated must not interrupt navigation.
+            Debug.WriteLine(exception);
+        }
+    }
+
+    private static bool IsMutedCaption(Color color)
+    {
+        // Only replace the greys used for captions. Leave other deliberate colours alone.
+        return color == ThemePalette.Light.MutedText || color == Color.DimGray ||
+            color == Color.FromArgb(75, 75, 85) || color == Color.FromArgb(95, 95, 105);
+    }
+
+    private static void ApplyButton(Button button, DesignerColors original)
+    {
+        button.FlatStyle = FlatStyle.Flat;
+        button.UseVisualStyleBackColor = false;
+        if (original.Back == Current.Accent)
+        {
+            button.BackColor = Current.Accent;
+            button.ForeColor = Color.White;
+            return;
+        }
+
+        bool dark = Current == ThemePalette.Dark;
+        button.BackColor = !dark && original.Back == Current.WindowBack ? Current.WindowBack : Current.ButtonBack;
+        button.ForeColor = !dark && original.Fore == Current.Accent ? Current.Accent : Current.ButtonText;
+        button.FlatAppearance.MouseOverBackColor = dark ? Color.FromArgb(76, 80, 91) : original.MouseOver;
+        button.FlatAppearance.MouseDownBackColor = dark ? Current.InputBack : original.MouseDown;
+    }
+
+    private static void ApplyGrid(DataGridView grid)
+    {
+        // The dashboard has a quieter header than the other grids in Light mode.
+        bool lightDashboard = Current == ThemePalette.Light && grid.Name == "deadlinesGrid";
+        grid.EnableHeadersVisualStyles = false;
+        grid.BackgroundColor = Current.GridRowBack;
+        grid.GridColor = lightDashboard ? Color.FromArgb(235, 235, 239) : Current.Border;
+        DataGridViewCellStyle header = grid.ColumnHeadersDefaultCellStyle;
+        header.BackColor = lightDashboard ? Current.WindowBack : Current.GridHeaderBack;
+        header.ForeColor = lightDashboard ? Color.FromArgb(55, 55, 65) : Current.GridHeaderText;
+        header.SelectionBackColor = header.BackColor;
+        header.SelectionForeColor = header.ForeColor;
+
+        // Change just the colours so date formats, padding and alignment stay intact.
+        grid.DefaultCellStyle.BackColor = Current.GridRowBack;
+        grid.DefaultCellStyle.ForeColor = Current.Text;
+        grid.DefaultCellStyle.SelectionBackColor = Current.Accent;
+        grid.DefaultCellStyle.SelectionForeColor = Color.White;
+        grid.AlternatingRowsDefaultCellStyle.BackColor = Current.GridAltRowBack;
+        grid.Invalidate();
+    }
+}

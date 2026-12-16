@@ -43,12 +43,18 @@ partial class SettingsControl
         importButton = new Button();
         backupButton = new Button();
         restoreButton = new Button();
+        appearanceGroup = new GroupBox();
+        appearanceLayout = new TableLayoutPanel();
+        themeLabel = new Label();
+        themeComboBox = new ComboBox();
         mainLayout.SuspendLayout();
         remindersGroup.SuspendLayout();
         remindersLayout.SuspendLayout();
         savePanel.SuspendLayout();
         dataGroup.SuspendLayout();
         dataLayout.SuspendLayout();
+        appearanceGroup.SuspendLayout();
+        appearanceLayout.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)hoursNumeric).BeginInit();
         SuspendLayout();
         // mainLayout
@@ -58,13 +64,15 @@ partial class SettingsControl
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 212F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 164F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        mainLayout.Dock = DockStyle.Fill;
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 116F));
+        mainLayout.Dock = DockStyle.Top;
+        mainLayout.Height = 556;
         mainLayout.Margin = new Padding(0);
         mainLayout.Name = "mainLayout";
         mainLayout.Controls.Add(titleLabel, 0, 0);
         mainLayout.Controls.Add(remindersGroup, 0, 1);
         mainLayout.Controls.Add(dataGroup, 0, 2);
+        mainLayout.Controls.Add(appearanceGroup, 0, 3);
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = new Padding(0);
@@ -239,7 +247,43 @@ partial class SettingsControl
         restoreButton.Text = "Restore database";
         restoreButton.TabIndex = 3;
         restoreButton.Click += RestoreButton_Click;
+        // appearanceGroup
+        appearanceGroup.Dock = DockStyle.Fill;
+        appearanceGroup.BackColor = Color.White;
+        appearanceGroup.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        appearanceGroup.Margin = new Padding(0, 16, 0, 0);
+        appearanceGroup.Padding = new Padding(16);
+        appearanceGroup.Name = "appearanceGroup";
+        appearanceGroup.TabIndex = 3;
+        appearanceGroup.Text = "Appearance";
+        appearanceGroup.Controls.Add(appearanceLayout);
+        // appearanceLayout
+        appearanceLayout.Dock = DockStyle.Fill;
+        appearanceLayout.Name = "appearanceLayout";
+        appearanceLayout.ColumnCount = 2;
+        appearanceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 75F));
+        appearanceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        appearanceLayout.RowCount = 1;
+        appearanceLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        appearanceLayout.Controls.Add(themeLabel, 0, 0);
+        appearanceLayout.Controls.Add(themeComboBox, 1, 0);
+        // themeLabel
+        themeLabel.Dock = DockStyle.Fill;
+        themeLabel.Font = new Font("Segoe UI", 9F);
+        themeLabel.Name = "themeLabel";
+        themeLabel.Text = "Theme";
+        themeLabel.TextAlign = ContentAlignment.MiddleLeft;
+        // themeComboBox
+        themeComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        themeComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        themeComboBox.Font = new Font("Segoe UI", 9F);
+        themeComboBox.Items.AddRange(new object[] { "Light", "Dark" });
+        themeComboBox.Margin = new Padding(12, 4, 4, 4);
+        themeComboBox.Name = "themeComboBox";
+        themeComboBox.TabIndex = 0;
+        themeComboBox.SelectedIndexChanged += ThemeComboBox_SelectedIndexChanged;
         // SettingsControl
+        AutoScroll = true;
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
@@ -257,6 +301,8 @@ partial class SettingsControl
         savePanel.PerformLayout();
         dataGroup.ResumeLayout(false);
         dataLayout.ResumeLayout(false);
+        appearanceGroup.ResumeLayout(false);
+        appearanceLayout.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)hoursNumeric).EndInit();
         ResumeLayout(false);
     }
@@ -279,4 +325,8 @@ partial class SettingsControl
     private Button importButton;
     private Button backupButton;
     private Button restoreButton;
+    private GroupBox appearanceGroup;
+    private TableLayoutPanel appearanceLayout;
+    private Label themeLabel;
+    private ComboBox themeComboBox;
 }

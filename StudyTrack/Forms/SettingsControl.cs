@@ -6,7 +6,7 @@ using StudyTrack.Models;
 namespace StudyTrack.Forms;
 
 /// <summary>
-/// Edits reminder preferences and offers file transfers through the shared services.
+/// Edits reminder and appearance preferences and offers file transfers.
 /// </summary>
 public partial class SettingsControl : UserControl
 {
@@ -42,6 +42,7 @@ public partial class SettingsControl : UserControl
         try
         {
             loadedSettings = AppServices.SettingsService.Load();
+            themeComboBox.SelectedItem = ThemeManager.CurrentName;
             remindersCheckBox.Checked = loadedSettings.RemindersEnabled;
             hoursNumeric.Value = loadedSettings.ReminderHoursBefore;
             hoursNumeric.Enabled = remindersCheckBox.Checked;
@@ -54,6 +55,21 @@ public partial class SettingsControl : UserControl
     {
         hoursNumeric.Enabled = remindersCheckBox.Checked;
         savedLabel.Visible = false;
+    }
+
+    private void ThemeComboBox_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (IsInDesigner || themeComboBox.SelectedItem is not string theme ||
+            theme == ThemeManager.CurrentName) return;
+
+        try
+        {
+            ThemeManager.SetTheme(theme);
+            // Save only the theme. Reminder edits still require the Save button.
+            loadedSettings.Theme = ThemeManager.CurrentName;
+            AppServices.SettingsService.Save(loadedSettings);
+        }
+        catch (Exception exception) { Debug.WriteLine(exception); }
     }
 
     private void TestNotificationButton_Click(object? sender, EventArgs e)
@@ -69,8 +85,7 @@ public partial class SettingsControl : UserControl
             {
                 RemindersEnabled = remindersCheckBox.Checked,
                 ReminderHoursBefore = decimal.ToInt32(hoursNumeric.Value),
-                // This page does not edit the theme preference yet.
-                Theme = loadedSettings.Theme
+                Theme = ThemeManager.CurrentName
             };
             AppServices.SettingsService.Save(settings);
             loadedSettings = settings;
