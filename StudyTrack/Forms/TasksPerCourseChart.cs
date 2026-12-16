@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using StudyTrack.Helpers;
 using StudyTrack.Models;
 
 namespace StudyTrack.Forms;
@@ -16,8 +17,8 @@ public class TasksPerCourseChart : Control
     {
         DoubleBuffered = true;
         ResizeRedraw = true;
-        BackColor = Color.White;
         Font = new Font("Segoe UI", 9F);
+        ThemeManager.Apply(this);
     }
 
     public void SetData(IReadOnlyList<Course> courses, IReadOnlyDictionary<int, int> counts)
@@ -41,6 +42,8 @@ public class TasksPerCourseChart : Control
         base.OnPaint(e);
         if (Width < 32 || Height < 32) return;
 
+        ThemePalette palette = ThemeManager.Current;
+        using SolidBrush muted = new SolidBrush(palette.DrawingMutedText);
         try
         {
             Graphics graphics = e.Graphics;
@@ -48,7 +51,8 @@ public class TasksPerCourseChart : Control
             graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             using Font heading = new Font("Segoe UI", 11F, FontStyle.Bold);
             using Font labels = new Font("Segoe UI", 9F);
-            using SolidBrush accent = new SolidBrush(Color.FromArgb(139, 30, 63));
+            using SolidBrush accent = new SolidBrush(palette.AccentOnPanel);
+            using SolidBrush values = new SolidBrush(ForeColor);
             using StringFormat centered = new StringFormat
             {
                 Alignment = StringAlignment.Center,
@@ -61,13 +65,13 @@ public class TasksPerCourseChart : Control
 
             if (bars.Count == 0)
             {
-                graphics.DrawString("No data yet", labels, Brushes.DimGray, ClientRectangle, centered);
+                graphics.DrawString("No data yet", labels, muted, ClientRectangle, centered);
                 return;
             }
 
             RectangleF plot = new RectangleF(12, 58, Width - 24, Height - 96);
             if (plot.Height <= 0) return;
-            using Pen grid = new Pen(Color.FromArgb(229, 231, 235));
+            using Pen grid = new Pen(palette.DrawingLine);
             for (int line = 0; line <= 2; line++)
             {
                 float y = plot.Top + plot.Height * line / 2;
@@ -87,16 +91,16 @@ public class TasksPerCourseChart : Control
                 using SolidBrush brush = new SolidBrush(bar.Color);
                 if (height > 0)
                     graphics.FillRectangle(brush, x + (slotWidth - barWidth) / 2, y, barWidth, height);
-                graphics.DrawString(bar.Count.ToString(), labels, Brushes.Black,
+                graphics.DrawString(bar.Count.ToString(), labels, values,
                     new RectangleF(x, y - 22, slotWidth, 20), centered);
-                graphics.DrawString(bar.Code, labels, Brushes.DimGray,
+                graphics.DrawString(bar.Code, labels, muted,
                     new RectangleF(x, plot.Bottom + 6, slotWidth, 24), centered);
             }
         }
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
-            e.Graphics.DrawString("Chart unavailable. Please reopen Dashboard.", Font, Brushes.DimGray, ClientRectangle);
+            e.Graphics.DrawString("Chart unavailable. Please reopen Dashboard.", Font, muted, ClientRectangle);
         }
     }
 }

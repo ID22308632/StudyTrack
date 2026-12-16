@@ -56,10 +56,23 @@ public static class ThemeManager
 
         try
         {
-            // The navigation bar, course colour picker and custom controls own their colours.
-            if (root.Name is "sidebarPanel" or "colorButton" ||
-                root is TasksPerCourseChart or CompletionDonutChart or CalendarGrid or CourseCardControl)
+            if (root.Name is "sidebarPanel" or "colorButton") return;
+
+            // Let the card style its labels without recolouring the course strip.
+            if (root is CourseCardControl card)
+            {
+                card.ApplyTheme(Current);
                 return;
+            }
+
+            // These controls draw their own text and lines each time they repaint.
+            if (root is TasksPerCourseChart or CompletionDonutChart or CalendarGrid)
+            {
+                root.BackColor = Current.PanelBack;
+                root.ForeColor = Current.DrawingText;
+                root.Invalidate();
+                return;
+            }
 
             // Visit children before changing the colours they inherit from their parent.
             foreach (Control child in root.Controls) Apply(child);

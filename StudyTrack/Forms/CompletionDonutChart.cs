@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using StudyTrack.Helpers;
 
 namespace StudyTrack.Forms;
 
@@ -18,8 +19,8 @@ public class CompletionDonutChart : Control
     {
         DoubleBuffered = true;
         ResizeRedraw = true;
-        BackColor = Color.White;
         Font = new Font("Segoe UI", 9F);
+        ThemeManager.Apply(this);
     }
 
     public void SetData(int completedCount, int pendingCount)
@@ -34,6 +35,8 @@ public class CompletionDonutChart : Control
         base.OnPaint(e);
         if (Width < 32 || Height < 32) return;
 
+        ThemePalette palette = ThemeManager.Current;
+        using SolidBrush muted = new SolidBrush(palette.DrawingMutedText);
         try
         {
             Graphics graphics = e.Graphics;
@@ -41,6 +44,8 @@ public class CompletionDonutChart : Control
             graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             using Font heading = new Font("Segoe UI", 11F, FontStyle.Bold);
             using Font labels = new Font("Segoe UI", 9F);
+            using SolidBrush accent = new SolidBrush(palette.AccentOnPanel);
+            using SolidBrush value = new SolidBrush(ForeColor);
             using SolidBrush green = new SolidBrush(CompletedColor);
             using SolidBrush maroon = new SolidBrush(PendingColor);
             using SolidBrush holeBrush = new SolidBrush(BackColor);
@@ -49,12 +54,12 @@ public class CompletionDonutChart : Control
                 Alignment = StringAlignment.Center,
                 LineAlignment = StringAlignment.Center
             };
-            graphics.DrawString("Completed vs pending", heading, maroon,
+            graphics.DrawString("Completed vs pending", heading, accent,
                 new RectangleF(14, 10, Width - 28, 28));
             double total = (double)completed + pending;
             if (total == 0)
             {
-                graphics.DrawString("No data yet", labels, Brushes.DimGray, ClientRectangle, centered);
+                graphics.DrawString("No data yet", labels, muted, ClientRectangle, centered);
                 return;
             }
 
@@ -73,19 +78,19 @@ public class CompletionDonutChart : Control
             RectangleF hole = RectangleF.Inflate(ring, -diameter * 0.18F, -diameter * 0.18F);
             graphics.FillEllipse(holeBrush, hole);
             using Font percentage = new Font("Segoe UI", Math.Clamp(diameter / 8, 8, 20), FontStyle.Bold, GraphicsUnit.Pixel);
-            graphics.DrawString($"{completed / total * 100:0.#}%", percentage, Brushes.Black, hole, centered);
+            graphics.DrawString($"{completed / total * 100:0.#}%", percentage, value, hole, centered);
 
             int legendY = Height - 24;
             graphics.FillRectangle(green, 14, legendY + 3, 10, 10);
-            graphics.DrawString("Completed", labels, Brushes.DimGray, 30, legendY);
+            graphics.DrawString("Completed", labels, muted, 30, legendY);
             float pendingX = Width / 2F + 6;
             graphics.FillRectangle(maroon, pendingX, legendY + 3, 10, 10);
-            graphics.DrawString("Pending", labels, Brushes.DimGray, pendingX + 16, legendY);
+            graphics.DrawString("Pending", labels, muted, pendingX + 16, legendY);
         }
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
-            e.Graphics.DrawString("Chart unavailable. Please reopen Dashboard.", Font, Brushes.DimGray, ClientRectangle);
+            e.Graphics.DrawString("Chart unavailable. Please reopen Dashboard.", Font, muted, ClientRectangle);
         }
     }
 }

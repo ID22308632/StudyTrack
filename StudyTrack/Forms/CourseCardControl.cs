@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using StudyTrack.Helpers;
 using StudyTrack.Models;
 
 namespace StudyTrack.Forms;
@@ -14,6 +15,21 @@ public partial class CourseCardControl : UserControl
     {
         InitializeComponent();
         DoubleBuffered = true;
+        // Cards can be created after the Courses page has already been themed.
+        ThemeManager.Apply(this);
+    }
+
+    internal void ApplyTheme(ThemePalette palette)
+    {
+        BackColor = palette.PanelBack;
+        cardLayout.BackColor = palette.PanelBack;
+        courseNameLabel.ForeColor = palette.Text;
+        Color details = palette == ThemePalette.Dark ? palette.DrawingMutedText : Color.FromArgb(54, 54, 63);
+        codeLabel.ForeColor = details;
+        instructorLabel.ForeColor = details;
+        assignmentCountLabel.ForeColor = details;
+        averageLabel.ForeColor = palette.AccentOnPanel;
+        Invalidate(true);
     }
 
     public int CourseId { get; private set; }
@@ -63,7 +79,9 @@ public partial class CourseCardControl : UserControl
         base.OnPaint(e);
         if (Width < 3 || Height < 3) return;
 
-        Color borderColor = isSelected ? Color.FromArgb(139, 30, 63) : Color.FromArgb(220, 220, 227);
+        ThemePalette palette = ThemeManager.Current;
+        Color normalBorder = palette == ThemePalette.Dark ? palette.DrawingLine : Color.FromArgb(220, 220, 227);
+        Color borderColor = isSelected ? palette.AccentOnPanel : normalBorder;
         using Pen border = new Pen(borderColor, isSelected ? 2F : 1F);
         e.Graphics.DrawRectangle(border, new Rectangle(1, 1, Width - 3, Height - 3));
     }

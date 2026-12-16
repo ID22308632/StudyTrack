@@ -1,7 +1,7 @@
 namespace StudyTrack.Helpers;
 
 /// <summary>
-/// Colours shared by the standard Windows Forms controls.
+/// Colours shared by standard and custom Windows Forms controls.
 /// </summary>
 public sealed class ThemePalette
 {
@@ -19,6 +19,13 @@ public sealed class ThemePalette
     public Color ButtonBack { get; private init; }
     public Color ButtonText { get; private init; }
     public Color Accent { get; } = Color.FromArgb(139, 30, 63);
+
+    // Maroon works on white. Use a lighter rose for text and outlines on dark panels.
+    public Color AccentOnPanel => this == Dark ? Color.FromArgb(255, 166, 193) : Accent;
+    public Color DrawingText => this == Dark ? Text : Color.Black;
+    public Color DrawingMutedText => this == Dark ? Color.FromArgb(179, 183, 193) : Color.DimGray;
+    public Color DrawingLine => this == Dark ? Color.FromArgb(78, 82, 94) : Color.FromArgb(229, 231, 235);
+    public Color SelectedDayBack => this == Dark ? Color.FromArgb(103, 50, 73) : Color.FromArgb(248, 232, 238);
 
     private ThemePalette() { }
 
