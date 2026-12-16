@@ -5,5 +5,8 @@ namespace StudyTrack.Services;
 public interface IReminderService
 {
     List<Assignment> GetPendingReminders(DateTime now);
-    void MarkReminded(int assignmentId);
+    List<Assignment> RevalidateQueuedReminders(List<Assignment> queued, DateTime now);
+
+    // Record the deadline actually used in the notification request.
+    void MarkReminded(int assignmentId, DateTime dueDate);
 }

@@ -104,7 +104,7 @@ public class ReminderServiceTests
         int marked = Add(Now);
         int pending = Add(Now.AddHours(2));
         Assert.Equal(new[] { marked, pending }, PendingIds());
-        service.MarkReminded(marked);
+        service.MarkReminded(marked, Now);
 
         Configure(24, enabled: false);
         Assert.Empty(PendingIds());
@@ -208,7 +208,7 @@ public class ReminderServiceTests
 
         Assert.Equal(new[] { id }, PendingIds());
         Assert.Equal(new[] { id }, PendingIds());
-        service.MarkReminded(id);
+        service.MarkReminded(id, Now);
         Assert.Empty(PendingIds());
     }
 
@@ -219,10 +219,10 @@ public class ReminderServiceTests
         int second = Add(Now);
         int third = Add(Now);
 
-        service.MarkReminded(second);
-        service.MarkReminded(second);
+        service.MarkReminded(second, Now);
+        service.MarkReminded(second, Now);
         Assert.Equal(new[] { first, third }, PendingIds());
-        service.MarkReminded(first);
+        service.MarkReminded(first, Now);
         Assert.Equal(new[] { third }, PendingIds());
     }
 
@@ -231,7 +231,7 @@ public class ReminderServiceTests
     {
         int existing = Add(Now);
         // The fake generates consecutive IDs.
-        service.MarkReminded(existing + 1);
+        service.MarkReminded(existing + 1, Now);
         int later = Add(Now);
         Assert.Equal(existing + 1, later);
 
@@ -242,7 +242,7 @@ public class ReminderServiceTests
     public void NewServiceInstance_HasIndependentHistory()
     {
         int id = Add(Now);
-        service.MarkReminded(id);
+        service.MarkReminded(id, Now);
 
         var fresh = new ReminderService(assignmentService, settings);
 
@@ -281,19 +281,153 @@ public class ReminderServiceTests
     }
 
     [Fact]
-    public void MarkedTask_ReschedulingDoesNotResetHistoryForTheSameId()
+    public void MarkedTask_RescheduledOutsideWindowReturnsWhenNewDeadlineEntersWindow()
     {
         int id = Add(Now.AddHours(1));
-        service.MarkReminded(Assert.Single(service.GetPendingReminders(Now)).Id);
+        var original = Assert.Single(service.GetPendingReminders(Now));
+        service.MarkReminded(original.Id, original.DueDate);
         var task = assignments.GetById(id)!;
         task.DueDate = Now.AddDays(3);
         assignments.Update(task);
 
-        // At the new deadline's 24-hour boundary only a fresh instance sees it.
+        Assert.Empty(PendingIds());
         var later = Now.AddDays(2);
-        var fresh = new ReminderService(assignmentService, settings);
+        var current = Assert.Single(service.GetPendingReminders(later));
+        Assert.Equal(id, current.Id);
+        Assert.Equal(task.DueDate, current.DueDate);
+        service.MarkReminded(current.Id, current.DueDate);
         Assert.Empty(service.GetPendingReminders(later));
-        Assert.Equal(id, Assert.Single(fresh.GetPendingReminders(later)).Id);
+    }
+
+    [Fact]
+    public void MarkedTask_EligibleDeadlineChangeAllowsOneNewReminder()
+    {
+        int id = Add(Now);
+        service.MarkReminded(id, Now);
+        var task = assignments.GetById(id)!;
+        task.DueDate = Now.AddTicks(1);
+        assignments.Update(task);
+
+        var changed = Assert.Single(service.GetPendingReminders(Now));
+        Assert.Equal(task.DueDate, changed.DueDate);
+        service.MarkReminded(changed.Id, changed.DueDate);
+        Assert.Empty(PendingIds());
+    }
+
+    [Fact]
+    public void ReturningToOriginalDeadline_DependsOnLastNotificationNotLastEdit()
+    {
+        int id = Add(Now);
+        service.MarkReminded(id, Now);
+        var task = assignments.GetById(id)!;
+        DateTime later = Now.AddHours(1);
+
+        task.DueDate = later;
+        assignments.Update(task);
+        Assert.Equal(new[] { id }, PendingIds());
+        task.DueDate = Now;
+        assignments.Update(task);
+        Assert.Empty(PendingIds());
+
+        // Once the other deadline was notified, returning to the first is a new change.
+        task.DueDate = later;
+        assignments.Update(task);
+        service.MarkReminded(id, later);
+        task.DueDate = Now;
+        assignments.Update(task);
+        Assert.Equal(new[] { id }, PendingIds());
+    }
+
+    [Fact]
+    public void MarkingAnOldSnapshot_DoesNotSuppressTheUpdatedDeadline()
+    {
+        int id = Add(Now);
+        var notified = Assert.Single(service.GetPendingReminders(Now));
+        var task = assignments.GetById(id)!;
+        task.DueDate = Now.AddHours(3);
+        assignments.Update(task);
+
+        service.MarkReminded(notified.Id, notified.DueDate);
+
+        Assert.Equal(task.DueDate, Assert.Single(service.GetPendingReminders(Now)).DueDate);
+    }
+
+    [Fact]
+    public void ReopeningWithSameDeadline_DoesNotRepeatAnExistingReminder()
+    {
+        int id = Add(Now);
+        service.MarkReminded(id, Now);
+        var task = assignments.GetById(id)!;
+        task.Status = Status.Completed;
+        assignments.Update(task);
+        Assert.Empty(PendingIds());
+
+        task.Status = Status.Open;
+        assignments.Update(task);
+
+        Assert.Empty(PendingIds());
+    }
+
+    // Revalidation uses the original queue only to identify the deadlines to keep.
+
+    [Fact]
+    public void Revalidate_UsesFreshDetailsButDefersNewAndRescheduledDeadlines()
+    {
+        int keep = Add(Now.AddHours(1));
+        int moved = Add(Now.AddHours(2));
+        var queued = service.GetPendingReminders(Now);
+        var edited = assignments.GetById(keep)!;
+        edited.Title = "Updated title";
+        edited.CourseId = otherCourseId;
+        assignments.Update(edited);
+        var changed = assignments.GetById(moved)!;
+        changed.DueDate = Now.AddHours(3);
+        assignments.Update(changed);
+        int added = Add(Now.AddHours(4));
+
+        var current = Assert.Single(service.RevalidateQueuedReminders(queued, Now));
+
+        Assert.Equal(keep, current.Id);
+        Assert.Equal("Updated title", current.Title);
+        Assert.Equal(otherCourseId, current.CourseId);
+        Assert.Equal(new[] { keep, moved, added }, PendingIds());
+    }
+
+    [Fact]
+    public void Revalidate_RemovesDeletedCompletedExpiredAndAlreadyRemindedItems()
+    {
+        Add(Now);
+        int deleted = Add(Now.AddMinutes(1));
+        int completed = Add(Now.AddMinutes(2));
+        int marked = Add(Now.AddMinutes(3));
+        int keep = Add(Now.AddMinutes(4));
+        var queued = service.GetPendingReminders(Now);
+
+        assignments.Delete(deleted);
+        var task = assignments.GetById(completed)!;
+        task.Status = Status.Completed;
+        assignments.Update(task);
+        service.MarkReminded(marked, Now.AddMinutes(3));
+
+        var current = service.RevalidateQueuedReminders(queued, Now.AddSeconds(6));
+
+        Assert.Equal(keep, Assert.Single(current).Id);
+        Assert.Empty(service.RevalidateQueuedReminders(queued, Now.AddMinutes(5)));
+    }
+
+    [Fact]
+    public void Revalidate_UsesLatestWindowAndDisabledSettingWithoutMarkingSkippedItems()
+    {
+        int near = Add(Now.AddMinutes(10));
+        int far = Add(Now.AddHours(2));
+        var queued = service.GetPendingReminders(Now);
+
+        Configure(1);
+        Assert.Equal(near, Assert.Single(service.RevalidateQueuedReminders(queued, Now)).Id);
+        Configure(24, enabled: false);
+        Assert.Empty(service.RevalidateQueuedReminders(queued, Now));
+        Configure(24);
+        Assert.Equal(new[] { near, far }, PendingIds());
     }
 
     [Fact]

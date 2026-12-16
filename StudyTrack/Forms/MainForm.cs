@@ -95,33 +95,38 @@ public partial class MainForm : Form
         try
         {
             showingReminders = true;
-            List<Assignment> pending = AppServices.ReminderService.GetPendingReminders(DateTime.Now);
-            for (int i = 0; i < pending.Count; i++)
+            var reminders = AppServices.ReminderService;
+            List<Assignment> pending = reminders.GetPendingReminders(DateTime.Now);
+            int displayed = 0;
+            while (pending.Count > 0 && displayed < MaxIndividualReminders)
             {
-                // Back-to-back balloons on the same icon can replace each other.
-                if (i > 0)
-                {
-                    await Task.Delay(6000);
-                    if (IsDisposed || Disposing) return;
-                }
-
-                if (i == MaxIndividualReminders)
-                {
-                    trayIcon.ShowBalloonTip(5000, "StudyTrack",
-                        $"and {pending.Count - i} more deadlines coming up", ToolTipIcon.Info);
-                    foreach (Assignment remaining in pending.Skip(i))
-                    {
-                        AppServices.ReminderService.MarkReminded(remaining.Id);
-                    }
-                    break;
-                }
-
-                Assignment assignment = pending[i];
+                Assignment assignment = pending[0];
                 Course? course = AppServices.CourseService.GetById(assignment.CourseId);
                 string courseName = course?.Name ?? "Unknown course";
                 trayIcon.ShowBalloonTip(5000, assignment.Title,
                     $"{courseName}\nDue {assignment.DueDate:g}", ToolTipIcon.Info);
-                AppServices.ReminderService.MarkReminded(assignment.Id);
+                reminders.MarkReminded(assignment.Id, assignment.DueDate);
+                displayed++;
+                pending.RemoveAt(0);
+                if (pending.Count == 0) return;
+
+                // Space display requests apart, then refresh the queue before the next
+                // individual balloon or the summary. Skipped items use no extra delay.
+                await Task.Delay(6000);
+                if (IsDisposed || Disposing) return;
+                pending = reminders.RevalidateQueuedReminders(pending, DateTime.Now);
+            }
+
+            if (pending.Count > 0)
+            {
+                string summary = pending.Count == 1
+                    ? "and 1 more deadline coming up"
+                    : $"and {pending.Count} more deadlines coming up";
+                trayIcon.ShowBalloonTip(5000, "StudyTrack", summary, ToolTipIcon.Info);
+                foreach (Assignment remaining in pending)
+                {
+                    reminders.MarkReminded(remaining.Id, remaining.DueDate);
+                }
             }
         }
         catch (Exception exception)

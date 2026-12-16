@@ -9,7 +9,9 @@ public class ReminderService : IReminderService
 {
     private readonly IAssignmentService assignmentService;
     private readonly ISettingsService settingsService;
-    private readonly HashSet<int> remindedIds = new HashSet<int>();
+    // Keep only the last notified deadline per assignment. Returning to an older
+    // deadline is eligible again once a different deadline has been notified.
+    private readonly Dictionary<int, DateTime> lastRemindedDeadline = new();
 
     public ReminderService(IAssignmentService assignmentService, ISettingsService settingsService)
     {
@@ -28,7 +30,9 @@ public class ReminderService : IReminderService
             DateTime end = now > DateTime.MaxValue.AddHours(-settings.ReminderHoursBefore)
                 ? DateTime.MaxValue : now.AddHours(settings.ReminderHoursBefore);
             return assignmentService.GetDueBetween(now, end)
-                .Where(assignment => assignment.Status != Status.Completed && !remindedIds.Contains(assignment.Id))
+                .Where(assignment => assignment.Status != Status.Completed)
+                .Where(assignment => !lastRemindedDeadline.TryGetValue(assignment.Id, out DateTime deadline)
+                    || deadline != assignment.DueDate)
                 .OrderBy(assignment => assignment.DueDate)
                 .ThenBy(assignment => assignment.Id)
                 .ToList();
@@ -39,8 +43,18 @@ public class ReminderService : IReminderService
         }
     }
 
-    public void MarkReminded(int assignmentId)
+    public List<Assignment> RevalidateQueuedReminders(List<Assignment> queued, DateTime now)
     {
-        remindedIds.Add(assignmentId);
+        // Use fresh settings and assignment details. New or rescheduled deadlines
+        // belong to the next timer cycle, even if they are already eligible.
+        var queuedDeadlines = queued.Select(item => (item.Id, item.DueDate)).ToHashSet();
+        return GetPendingReminders(now)
+            .Where(item => queuedDeadlines.Contains((item.Id, item.DueDate)))
+            .ToList();
+    }
+
+    public void MarkReminded(int assignmentId, DateTime dueDate)
+    {
+        lastRemindedDeadline[assignmentId] = dueDate;
     }
 }
