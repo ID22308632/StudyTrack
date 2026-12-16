@@ -22,7 +22,14 @@ internal class FakeCourseRepository : ICourseRepository
         if (index >= 0) courses[index] = Copy(course);
     }
 
-    public void Delete(int id) => courses.RemoveAll(course => course.Id == id);
+    public Exception? DeleteFailure { get; set; }
+
+    public void Delete(int id)
+    {
+        if (DeleteFailure != null) throw DeleteFailure;
+
+        courses.RemoveAll(course => course.Id == id);
+    }
 
     public Course? GetById(int id)
     {
