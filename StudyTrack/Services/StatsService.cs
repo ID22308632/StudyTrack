@@ -23,6 +23,32 @@ public class StatsService : IStatsService
         this.studySessionRepository = studySessionRepository;
     }
 
+    public int GetTotalTaskCount()
+    {
+        return assignmentRepository.GetAll().Count;
+    }
+
+    public int GetDueThisWeekCount()
+    {
+        return GetTasksDueThisWeek().Count;
+    }
+
+    public List<Assignment> GetPendingDeadlines(int count)
+    {
+        if (count < 0)
+        {
+            throw new ValidationException("The number of deadlines cannot be negative.");
+        }
+
+        // Keep overdue work visible on the dashboard until it is completed.
+        return assignmentRepository.GetAll()
+            .Where(assignment => assignment.Status != Status.Completed)
+            .OrderBy(assignment => assignment.DueDate)
+            .ThenBy(assignment => assignment.Id)
+            .Take(count)
+            .ToList();
+    }
+
     public double GetCompletionRate()
     {
         List<Assignment> assignments = assignmentRepository.GetAll();

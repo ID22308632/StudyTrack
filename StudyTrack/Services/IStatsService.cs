@@ -7,6 +7,12 @@ namespace StudyTrack.Services;
 /// </summary>
 public interface IStatsService
 {
+    int GetTotalTaskCount();
+    int GetDueThisWeekCount();
+
+    // Earliest unfinished deadlines, including overdue assignments.
+    List<Assignment> GetPendingDeadlines(int count);
+
     // Percentage of all assignments that are completed; zero when there are none.
     double GetCompletionRate();
 
