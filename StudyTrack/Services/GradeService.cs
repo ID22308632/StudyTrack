@@ -102,6 +102,13 @@ public class GradeService : IGradeService
         double finalWeight = finalWeightPercent / 100.0;
         double needed = (targetPercent - currentAverage * (1 - finalWeight)) / finalWeight;
 
+        // Rounding can push a perfect score just over 100. Allow only a billionth of a percentage point.
+        const double roundingTolerance = 1e-9;
+        if (needed > 100 && needed <= 100 + roundingTolerance)
+        {
+            return 100;
+        }
+
         // Zero means the target is already secured. Above 100 means it cannot be reached.
         return Math.Max(0, needed);
     }

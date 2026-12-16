@@ -284,17 +284,29 @@ public class GradeServiceTests
 
     // Final exam estimates
 
+    [Fact]
+    public void GetNeededOnFinal_ReturnsExactlyOneHundredWhenAPerfectScoreMeetsTheTarget()
+    {
+        int courseId = AddCourse();
+        grades.Add(Grade(courseId, 90, weight: 70));
+
+        double needed = service.GetNeededOnFinal(courseId, finalWeightPercent: 30, targetPercent: 93);
+
+        // Even a tiny excess would make the calculator report an unreachable target.
+        Assert.Equal(100.0, needed);
+    }
+
     [Theory]
     [InlineData(80, 40, 81, 82.5)]
     [InlineData(80, 40, 88, 100)]
-    // The raw result is currently 100.00000000000003. A strict > 100 check misclassifies it.
-    [InlineData(90, 30, 93, 100)]
+    [InlineData(80, 50, 89.99999999975, 99.9999999995)]
+    [InlineData(80, 50, 90.000000005, 100.00000001)]
     [InlineData(80, 40, 100, 130)]
     [InlineData(80, 40, 48, 0)]
     [InlineData(80, 40, 45, 0)]
     [InlineData(80, 40, 0, 0)]
     [InlineData(80, 100, 92, 92)]
-    public void GetNeededOnFinal_UsesPercentUnitsAndOnlyClampsNegativeResults(
+    public void GetNeededOnFinal_PreservesAchievableAndUnreachableScoresAndFloorsNegativeResultsAtZero(
         double average, double finalWeight, double target, double expected)
     {
         int courseId = AddCourse();
