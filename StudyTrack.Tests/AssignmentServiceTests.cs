@@ -68,7 +68,9 @@ public class AssignmentServiceTests
     [Theory]
     [InlineData(0, "")]
     [InlineData(1.75, "Include the diagram")]
-    public void Validation_AcceptsNonnegativeHoursAndOptionalDescriptions(double hours, string description)
+    [InlineData(999_999.5, "")]
+    [InlineData(1_000_000, "")]
+    public void Validation_AcceptsSupportedHoursAndOptionalDescriptions(double hours, string description)
     {
         var item = NewAssignment();
         item.EstimatedHours = hours;
@@ -105,10 +107,13 @@ public class AssignmentServiceTests
 
     [Theory]
     [InlineData(-0.25)]
+    [InlineData(1_000_000.01)]
+    [InlineData(1_000_001)]
+    [InlineData(double.MaxValue)]
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
     [InlineData(double.NegativeInfinity)]
-    public void Validation_RejectsNegativeOrNonfiniteHours(double hours)
+    public void Validation_RejectsOutOfRangeOrNonfiniteHours(double hours)
     {
         var item = NewAssignment();
         item.EstimatedHours = hours;
@@ -165,17 +170,67 @@ public class AssignmentServiceTests
     }
 
     [Fact]
-    public void Validation_CurrentlyAcceptsHoursAboveTheEditorsMaximum()
+    public void AddWithSubTasks_ExcessiveHoursPreventParentAndChildWrites()
     {
-        // Documents a mismatch with the editor's 1,000,000 limit for imported assignments.
         var item = NewAssignment();
         item.EstimatedHours = 1_000_001;
 
-        var errors = service.GetValidationErrors(item, isNew: true);
-        int id = service.Add(item, isImport: true);
+        Assert.Throws<ValidationException>(() => service.AddWithSubTasks(item, PendingSteps()));
 
-        Assert.Empty(errors);
-        Assert.Equal(1_000_001, assignments.GetById(id)!.EstimatedHours);
+        Assert.Equal(0, assignments.AddAttempts);
+        Assert.Equal(0, subTasks.AddAttempts);
+    }
+
+    [Fact]
+    public void Update_LegacyHoursRemainUnchangedUntilAValidReplacementIsSaved()
+    {
+        // Seed an old record directly, bypassing the validation used for new records.
+        var legacy = NewAssignment();
+        legacy.EstimatedHours = double.MaxValue;
+        int id = assignments.Add(legacy);
+        var edited = service.GetById(id)!;
+        edited.Title = "Revised report";
+
+        Assert.Throws<ValidationException>(() => service.Update(edited));
+        Assert.Equal(0, assignments.UpdateAttempts);
+        Assert.Equal(double.MaxValue, assignments.GetById(id)!.EstimatedHours);
+
+        edited.EstimatedHours = 0;
+        service.Update(edited);
+
+        Assert.Equal(0, assignments.GetById(id)!.EstimatedHours);
+        Assert.Equal(1, assignments.UpdateAttempts);
+    }
+
+    [Fact]
+    public void CsvImport_SkipsExcessiveHoursAndContinuesWithAValidHistoricalRow()
+    {
+        var transfer = new DataTransferService(service, new CourseService(courses));
+        string path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                Title,Course,DueDate,Priority,Category,Status,EstimatedHours,Description
+                Too large,Databases,2001-01-02 12:00,Medium,Homework,Open,1000001,
+                Valid,Databases,2001-01-03 12:00,Medium,Homework,Open,1000000,
+                """);
+
+            var result = transfer.ImportAssignmentsFromCsv(path);
+
+            Assert.Equal(1, result.ImportedCount);
+            Assert.Equal(1, result.SkippedCount);
+            string message = Assert.Single(result.Messages);
+            Assert.StartsWith("Row 2: Estimated hours", message);
+            Assert.Contains(1_000_000.ToString("N0"), message);
+            var stored = Assert.Single(assignments.GetAll());
+            Assert.Equal("Valid", stored.Title);
+            Assert.Equal(1_000_000, stored.EstimatedHours);
+            Assert.Equal(new DateTime(2001, 1, 3, 12, 0, 0), stored.DueDate);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     // Calendar dates

@@ -286,6 +286,11 @@ public class AssignmentService : IAssignmentService
         subTaskRepository.Delete(subTaskId);
     }
 
+    internal static bool IsSupportedEstimate(double hours)
+    {
+        return double.IsFinite(hours) && hours >= 0 && hours <= Assignment.MaxEstimatedHours;
+    }
+
     /// <summary>
     /// Returns every field error so the dialog can place messages next to the correct inputs.
     /// </summary>
@@ -303,9 +308,10 @@ public class AssignmentService : IAssignmentService
             errors[nameof(Assignment.Title)] = "The assignment title cannot be empty.";
         }
 
-        if (!double.IsFinite(assignment.EstimatedHours) || assignment.EstimatedHours < 0)
+        if (!IsSupportedEstimate(assignment.EstimatedHours))
         {
-            errors[nameof(Assignment.EstimatedHours)] = "Estimated hours must be a finite number greater than or equal to zero.";
+            errors[nameof(Assignment.EstimatedHours)] =
+                $"Estimated hours must be a number between 0 and {Assignment.MaxEstimatedHours:N0}, inclusive.";
         }
 
         // Only new assignments have this restriction; older records can still be updated.

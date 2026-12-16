@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using StudyTrack.Helpers;
 using StudyTrack.Models;
+using StudyTrack.Services;
 
 namespace StudyTrack.Forms;
 
@@ -17,10 +18,12 @@ public partial class AssignmentEditForm : Form
     private bool isLoading;
     private bool isPrepared;
     private bool hasValidationErrors;
+    private bool requiresHoursCorrection;
 
     public AssignmentEditForm()
     {
         InitializeComponent();
+        estimatedHoursNumeric.Maximum = Assignment.MaxEstimatedHours;
         priorityComboBox.Items.AddRange(Enum.GetValues<Priority>().Cast<object>().ToArray());
         categoryComboBox.Items.AddRange(Enum.GetValues<Category>().Cast<object>().ToArray());
         statusComboBox.Items.AddRange(Enum.GetValues<Status>().Cast<object>().ToArray());
@@ -86,7 +89,12 @@ public partial class AssignmentEditForm : Form
             priorityComboBox.SelectedItem = assignment.Priority;
             categoryComboBox.SelectedItem = assignment.Category;
             statusComboBox.SelectedItem = assignment.Status;
-            estimatedHoursNumeric.Value = Convert.ToDecimal(assignment.EstimatedHours);
+
+            // Check before converting. Some old values are too large even for decimal.
+            requiresHoursCorrection = !AssignmentService.IsSupportedEstimate(assignment.EstimatedHours);
+            estimatedHoursNumeric.Value = requiresHoursCorrection ? 0M : Convert.ToDecimal(assignment.EstimatedHours);
+            replaceHoursCheckBox.Checked = false;
+            replaceHoursCheckBox.Visible = requiresHoursCorrection;
 
             pendingSubTasks.Clear();
             subTasksCheckedListBox.Items.Clear();
@@ -102,6 +110,15 @@ public partial class AssignmentEditForm : Form
             hasValidationErrors = false;
             isPrepared = true;
             UpdateRemoveButton();
+            if (requiresHoursCorrection)
+            {
+                MessageBox.Show(owner,
+                    $"The stored estimate ({assignment.EstimatedHours} hours) is outside the supported range " +
+                    $"of 0 to {Assignment.MaxEstimatedHours:N0} hours.\n\n" +
+                    "The editor shows zero for now. Enter the correct hours and check the replacement box " +
+                    "before saving, or cancel to keep the original estimate.",
+                    "Check estimated hours", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             return true;
         }
         catch (Exception exception)
@@ -133,13 +150,23 @@ public partial class AssignmentEditForm : Form
         };
     }
 
-    private void ApplyValidationErrors(Dictionary<string, string> errors)
+    private Dictionary<string, string> ValidateFields(Assignment assignment)
     {
+        var errors = AppServices.AssignmentService.GetValidationErrors(assignment, isNew: !assignmentId.HasValue);
+
+        // Even zero can be a deliberate replacement, so require confirmation before saving.
+        if (requiresHoursCorrection && !replaceHoursCheckBox.Checked)
+        {
+            errors[nameof(Assignment.EstimatedHours)] = "Check the box below to confirm the replacement hours.";
+        }
+
         hasValidationErrors = errors.Count > 0;
         foreach (KeyValuePair<string, Control> field in validationFields)
         {
             errorProvider.SetError(field.Value, errors.GetValueOrDefault(field.Key, string.Empty));
         }
+
+        return errors;
     }
 
     private void SaveButton_Click(object? sender, EventArgs e)
@@ -149,9 +176,7 @@ public partial class AssignmentEditForm : Form
         try
         {
             Assignment assignment = ReadFields();
-            Dictionary<string, string> errors = AppServices.AssignmentService.GetValidationErrors(
-                assignment, isNew: !assignmentId.HasValue);
-            ApplyValidationErrors(errors);
+            var errors = ValidateFields(assignment);
             if (errors.Count > 0)
             {
                 validationFields.First(field => errors.ContainsKey(field.Key)).Value.Focus();
@@ -174,12 +199,18 @@ public partial class AssignmentEditForm : Form
 
     private void FormField_Changed(object? sender, EventArgs e)
     {
-        if (isLoading || !isPrepared || !hasValidationErrors) return;
+        if (isLoading || !isPrepared) return;
+        if (sender == estimatedHoursNumeric && replaceHoursCheckBox.Checked)
+        {
+            // The previous confirmation only applied to the previous value.
+            replaceHoursCheckBox.Checked = false;
+            return;
+        }
+        if (!hasValidationErrors) return;
 
         try
         {
-            ApplyValidationErrors(AppServices.AssignmentService.GetValidationErrors(
-                ReadFields(), isNew: !assignmentId.HasValue));
+            ValidateFields(ReadFields());
         }
         catch (Exception exception)
         {

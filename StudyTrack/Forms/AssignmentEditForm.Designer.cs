@@ -44,6 +44,7 @@ partial class AssignmentEditForm
         categoryComboBox = new ComboBox();
         statusComboBox = new ComboBox();
         estimatedHoursNumeric = new NumericUpDown();
+        replaceHoursCheckBox = new CheckBox();
         subTasksGroupBox = new GroupBox();
         subTasksLayout = new TableLayoutPanel();
         subTasksCheckedListBox = new CheckedListBox();
@@ -104,6 +105,8 @@ partial class AssignmentEditForm
         fieldsLayout.Controls.Add(statusComboBox, 1, 6);
         fieldsLayout.Controls.Add(estimatedHoursLabel, 0, 7);
         fieldsLayout.Controls.Add(estimatedHoursNumeric, 1, 7);
+        fieldsLayout.Controls.Add(replaceHoursCheckBox, 0, 8);
+        fieldsLayout.SetColumnSpan(replaceHoursCheckBox, 2);
         fieldsLayout.Dock = DockStyle.Fill;
         fieldsLayout.Margin = new Padding(0);
         fieldsLayout.Name = "fieldsLayout";
@@ -304,11 +307,19 @@ partial class AssignmentEditForm
         estimatedHoursNumeric.DecimalPlaces = 1;
         estimatedHoursNumeric.Increment = 0.5M;
         estimatedHoursNumeric.Margin = new Padding(0, 4, 20, 8);
-        estimatedHoursNumeric.Maximum = 1000000M;
         estimatedHoursNumeric.Minimum = 0M;
         estimatedHoursNumeric.Name = "estimatedHoursNumeric";
         estimatedHoursNumeric.TabIndex = 7;
         estimatedHoursNumeric.ValueChanged += FormField_Changed;
+        //
+        // replaceHoursCheckBox
+        //
+        replaceHoursCheckBox.AutoSize = true;
+        replaceHoursCheckBox.Name = "replaceHoursCheckBox";
+        replaceHoursCheckBox.TabIndex = 8;
+        replaceHoursCheckBox.Text = "Replace the invalid stored estimate with the hours above";
+        replaceHoursCheckBox.Visible = false;
+        replaceHoursCheckBox.CheckedChanged += FormField_Changed;
         //
         // subTasksGroupBox
         //
@@ -532,6 +543,7 @@ partial class AssignmentEditForm
     private ComboBox categoryComboBox;
     private ComboBox statusComboBox;
     private NumericUpDown estimatedHoursNumeric;
+    private CheckBox replaceHoursCheckBox;
     private GroupBox subTasksGroupBox;
     private TableLayoutPanel subTasksLayout;
     private CheckedListBox subTasksCheckedListBox;
