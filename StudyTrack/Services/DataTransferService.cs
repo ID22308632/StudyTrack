@@ -135,9 +135,7 @@ public class DataTransferService : IDataTransferService
         if (!matches.Any()) throw new ValidationException($"course '{courseName}' not found.");
         if (matches.Count() > 1) throw new ValidationException($"More than one course is named '{courseName}'.");
 
-        if (!DateTime.TryParseExact(fields[columns["DueDate"]].Trim(), DateFormat,
-            CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dueDate))
-            throw new ValidationException($"Use {DateFormat} for the due date.");
+        DateTime dueDate = ReadDueDate(fields[columns["DueDate"]].Trim());
 
         if (!double.TryParse(fields[columns["EstimatedHours"]], NumberStyles.Float,
             CultureInfo.InvariantCulture, out double hours) || !double.IsFinite(hours) || hours < 0)
@@ -154,6 +152,35 @@ public class DataTransferService : IDataTransferService
             EstimatedHours = hours,
             Description = fields[columns["Description"]]
         };
+    }
+
+    private static DateTime ReadDueDate(string text)
+    {
+        CultureInfo invariant = CultureInfo.InvariantCulture;
+        if (DateTime.TryParseExact(text, DateFormat, invariant, DateTimeStyles.None, out DateTime dueDate) ||
+            DateTime.TryParseExact(text, "yyyy-MM-dd HH:mm:ss", invariant, DateTimeStyles.None, out dueDate))
+            return dueDate;
+
+        TimeOnly endOfDay = new TimeOnly(23, 59);
+        if (DateOnly.TryParseExact(text, "yyyy-MM-dd", invariant, DateTimeStyles.None, out DateOnly date))
+            return date.ToDateTime(endOfDay);
+
+        if (DateTime.TryParse(text, invariant, DateTimeStyles.None, out dueDate) ||
+            DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out dueDate))
+        {
+            // Only default a missing time. An explicit midnight must stay at midnight.
+            if (dueDate.TimeOfDay == TimeSpan.Zero &&
+                (DateOnly.TryParse(text, invariant, out _) || DateOnly.TryParse(text, CultureInfo.CurrentCulture, out _)))
+                return dueDate.Date.Add(endOfDay.ToTimeSpan());
+
+            return dueDate;
+        }
+
+        // A day-first Excel file can come from a different region than the current computer.
+        if (DateTime.TryParseExact(text, "d/M/yyyy H:mm", invariant, DateTimeStyles.None, out dueDate))
+            return dueDate;
+
+        throw new ValidationException($"could not read the due date '{text}'.");
     }
 
     private static T ReadEnum<T>(string text) where T : struct, Enum
