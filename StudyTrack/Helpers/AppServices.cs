@@ -20,6 +20,8 @@ public static class AppServices
     public static IAssignmentService AssignmentService { get; } = new AssignmentService(
         AssignmentRepository, CourseRepository, SubTaskRepository);
     public static IGradeService GradeService { get; } = new GradeService(GradeRepository, CourseRepository);
+    public static IStudySessionService StudySessionService { get; } = new StudySessionService(
+        StudySessionRepository, CourseRepository);
     public static IStatsService StatsService { get; } = new StatsService(
         AssignmentRepository, CourseRepository, StudySessionRepository);
     public static ISettingsService SettingsService { get; } = new SettingsService();

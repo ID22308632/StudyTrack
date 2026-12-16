@@ -12,6 +12,7 @@ public partial class MainForm : Form
     private const int MaxIndividualReminders = 3;
     private FormWindowState restoreState = FormWindowState.Normal;
     private bool showingReminders;
+    private StudyTimerControl? studyTimerPage;
 
     public MainForm()
     {
@@ -135,16 +136,24 @@ public partial class MainForm : Form
     {
         contentPanel.SuspendLayout();
 
-        // Dispose the previous page so repeated navigation releases its resources.
-        while (contentPanel.Controls.Count > 0)
+        // Keep the timer attached so it can finish in the background and is disposed with the form.
+        for (int i = contentPanel.Controls.Count - 1; i >= 0; i--)
         {
-            Control previousPage = contentPanel.Controls[0];
+            Control previousPage = contentPanel.Controls[i];
+            if (previousPage == page) continue;
+            if (previousPage == studyTimerPage)
+            {
+                previousPage.Hide();
+                continue;
+            }
+
             contentPanel.Controls.Remove(previousPage);
             previousPage.Dispose();
         }
 
         page.Dock = DockStyle.Fill;
-        contentPanel.Controls.Add(page);
+        if (page.Parent != contentPanel) contentPanel.Controls.Add(page);
+        page.Show();
         contentPanel.ResumeLayout();
 
         foreach (Control control in sidebarPanel.Controls)
@@ -191,7 +200,8 @@ public partial class MainForm : Form
 
     private void StudyTimerButton_Click(object? sender, EventArgs e)
     {
-        ShowSection(new StudyTimerControl(), studyTimerButton);
+        studyTimerPage ??= new StudyTimerControl();
+        ShowSection(studyTimerPage, studyTimerButton);
     }
 
     private void SettingsButton_Click(object? sender, EventArgs e)
