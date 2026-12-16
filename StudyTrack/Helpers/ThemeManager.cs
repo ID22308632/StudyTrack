@@ -28,12 +28,21 @@ public static class ThemeManager
         {
             Back = control.BackColor;
             Fore = control.ForeColor;
+            // This runs once per control. WinForms draws disabled text differently.
+            if (control is Button or NumericUpDown)
+                control.EnabledChanged += Control_EnabledChanged;
+
             if (control is Button button)
             {
                 MouseOver = button.FlatAppearance.MouseOverBackColor;
                 MouseDown = button.FlatAppearance.MouseDownBackColor;
             }
         }
+    }
+
+    private static void Control_EnabledChanged(object? sender, EventArgs e)
+    {
+        Apply(sender as Control);
     }
 
     public static void SetTheme(string? name)
@@ -93,8 +102,9 @@ public static class ThemeManager
                     root.ForeColor = dark ? Current.Text : original.Fore;
                     break;
                 case Label label:
-                    if (original.Fore == Current.Accent) break;
-                    if (original.Fore == ThemePalette.Light.Text || original.Fore.IsSystemColor ||
+                    if (original.Fore == Current.Accent)
+                        label.ForeColor = Current.AccentOnPanel;
+                    else if (original.Fore == ThemePalette.Light.Text || original.Fore.IsSystemColor ||
                         original.Fore == Color.Black)
                         label.ForeColor = dark ? Current.Text : original.Fore;
                     else if (IsMutedCaption(original.Fore))
@@ -102,6 +112,11 @@ public static class ThemeManager
                     break;
                 case CheckBox:
                     root.ForeColor = dark ? Current.Text : original.Fore;
+                    break;
+                case NumericUpDown when !root.Enabled:
+                    // Pair the native grey disabled text with its system background.
+                    root.BackColor = SystemColors.Control;
+                    root.ForeColor = SystemColors.GrayText;
                     break;
                 case TextBox or ComboBox or NumericUpDown or DateTimePicker or ListBox:
                     root.BackColor = Current.InputBack;
@@ -143,6 +158,18 @@ public static class ThemeManager
     {
         button.FlatStyle = FlatStyle.Flat;
         button.UseVisualStyleBackColor = false;
+        bool dark = Current == ThemePalette.Dark;
+        if (original.Fore == Current.Accent)
+            button.FlatAppearance.BorderColor = Current.AccentOnPanel;
+
+        // Disabled flat buttons draw dark text even when ForeColor is white.
+        if (!button.Enabled && (dark || original.Back == Current.Accent))
+        {
+            button.BackColor = dark ? Current.MutedText : Current.Border;
+            button.ForeColor = Color.Black;
+            return;
+        }
+
         if (original.Back == Current.Accent)
         {
             button.BackColor = Current.Accent;
@@ -150,7 +177,6 @@ public static class ThemeManager
             return;
         }
 
-        bool dark = Current == ThemePalette.Dark;
         button.BackColor = !dark && original.Back == Current.WindowBack ? Current.WindowBack : Current.ButtonBack;
         button.ForeColor = !dark && original.Fore == Current.Accent ? Current.Accent : Current.ButtonText;
         button.FlatAppearance.MouseOverBackColor = dark ? Color.FromArgb(76, 80, 91) : original.MouseOver;
@@ -170,11 +196,13 @@ public static class ThemeManager
         header.SelectionBackColor = header.BackColor;
         header.SelectionForeColor = header.ForeColor;
 
-        // Change just the colours so date formats, padding and alignment stay intact.
-        grid.DefaultCellStyle.BackColor = Current.GridRowBack;
-        grid.DefaultCellStyle.ForeColor = Current.Text;
-        grid.DefaultCellStyle.SelectionBackColor = Current.Accent;
-        grid.DefaultCellStyle.SelectionForeColor = Color.White;
+        // WinForms can return a copy of the default style. Assign it back after editing.
+        DataGridViewCellStyle rows = grid.DefaultCellStyle;
+        rows.BackColor = Current.GridRowBack;
+        rows.ForeColor = Current.Text;
+        rows.SelectionBackColor = Current.Accent;
+        rows.SelectionForeColor = Color.White;
+        grid.DefaultCellStyle = rows;
         grid.AlternatingRowsDefaultCellStyle.BackColor = Current.GridAltRowBack;
         grid.Invalidate();
     }

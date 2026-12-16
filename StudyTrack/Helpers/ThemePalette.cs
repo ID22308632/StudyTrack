@@ -63,6 +63,23 @@ public sealed class ThemePalette
         ButtonText = Color.White
     };
 
+    // Choose the more readable text colour without changing the course colour.
+    public static Color GetContrastingText(Color background)
+    {
+        // Convert sRGB channels to linear values before calculating relative luminance.
+        static double Linear(byte channel)
+        {
+            double value = channel / 255.0;
+            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+
+        double luminance = 0.2126 * Linear(background.R) + 0.7152 * Linear(background.G)
+            + 0.0722 * Linear(background.B);
+        double blackContrast = (luminance + 0.05) / 0.05;
+        double whiteContrast = 1.05 / (luminance + 0.05);
+        return blackContrast >= whiteContrast ? Color.Black : Color.White;
+    }
+
     // The dashboard and calendar both show urgency as coloured text.
     public Color GetUrgencyText(string urgency)
     {

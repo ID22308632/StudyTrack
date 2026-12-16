@@ -176,7 +176,7 @@ public partial class CourseEditForm : Form
 
         colorButton.Text = selectedColorHex;
         colorButton.BackColor = color;
-        colorButton.ForeColor = color.GetBrightness() > 0.6F ? Color.Black : Color.White;
+        colorButton.ForeColor = ThemePalette.GetContrastingText(color);
     }
 
     private static void ShowError(string context, Exception exception, IWin32Window owner)

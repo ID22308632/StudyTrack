@@ -89,7 +89,7 @@ public partial class GradesControl : UserControl
             messageLabel.Visible = false;
             gradesGrid.Visible = true;
             actionsPanel.Enabled = true;
-            calculatorLayout.Enabled = true;
+            SetCalculatorEnabled(true);
         }
         catch (Exception exception)
         {
@@ -105,10 +105,18 @@ public partial class GradesControl : UserControl
         messageLabel.Text = message;
         messageLabel.Visible = true;
         actionsPanel.Enabled = false;
-        calculatorLayout.Enabled = false;
+        SetCalculatorEnabled(false);
         averageLabel.Text = "—";
         weightLabel.Text = string.Empty;
         resultLabel.Text = string.Empty;
+    }
+
+    private void SetCalculatorEnabled(bool enabled)
+    {
+        // Disabling the whole panel makes WinForms draw the captions too dark to read.
+        finalWeightNumeric.Enabled = enabled;
+        targetNumeric.Enabled = enabled;
+        calculateButton.Enabled = enabled;
     }
 
     private GradeItem? GetSelectedGrade()
