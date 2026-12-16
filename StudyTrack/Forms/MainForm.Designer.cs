@@ -38,7 +38,13 @@ partial class MainForm
         studyTimerButton = new Button();
         settingsButton = new Button();
         contentPanel = new Panel();
+        trayMenu = new ContextMenuStrip(components);
+        openMenuItem = new ToolStripMenuItem();
+        exitMenuItem = new ToolStripMenuItem();
+        trayIcon = new NotifyIcon(components);
+        reminderTimer = new System.Windows.Forms.Timer(components);
         sidebarPanel.SuspendLayout();
+        trayMenu.SuspendLayout();
         SuspendLayout();
         //
         // sidebarPanel
@@ -205,6 +211,29 @@ partial class MainForm
         contentPanel.Size = new Size(964, 711);
         contentPanel.TabIndex = 1;
         //
+        // trayMenu
+        //
+        trayMenu.Items.AddRange(new ToolStripItem[] { openMenuItem, exitMenuItem });
+        trayMenu.Name = "trayMenu";
+        openMenuItem.Name = "openMenuItem";
+        openMenuItem.Text = "Open StudyTrack";
+        openMenuItem.Click += OpenStudyTrack_Click;
+        exitMenuItem.Name = "exitMenuItem";
+        exitMenuItem.Text = "Exit";
+        exitMenuItem.Click += ExitMenuItem_Click;
+        //
+        // trayIcon
+        //
+        trayIcon.ContextMenuStrip = trayMenu;
+        trayIcon.Text = "StudyTrack";
+        trayIcon.DoubleClick += OpenStudyTrack_Click;
+        trayIcon.BalloonTipClicked += TrayIcon_BalloonTipClicked;
+        //
+        // reminderTimer
+        //
+        reminderTimer.Interval = 5000;
+        reminderTimer.Tick += ReminderTimer_Tick;
+        //
         // MainForm
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
@@ -218,7 +247,11 @@ partial class MainForm
         Size = new Size(1200, 750);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "StudyTrack";
+        FormClosed += MainForm_FormClosed;
+        Shown += MainForm_Shown;
+        Resize += MainForm_Resize;
         sidebarPanel.ResumeLayout(false);
+        trayMenu.ResumeLayout(false);
         ResumeLayout(false);
     }
 
@@ -234,4 +267,9 @@ partial class MainForm
     private Button studyTimerButton;
     private Button settingsButton;
     private Panel contentPanel;
+    private ContextMenuStrip trayMenu;
+    private ToolStripMenuItem openMenuItem;
+    private ToolStripMenuItem exitMenuItem;
+    private NotifyIcon trayIcon;
+    private System.Windows.Forms.Timer reminderTimer;
 }

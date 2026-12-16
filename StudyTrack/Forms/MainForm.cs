@@ -1,3 +1,7 @@
+using System.Diagnostics;
+using StudyTrack.Helpers;
+using StudyTrack.Models;
+
 namespace StudyTrack.Forms;
 
 /// <summary>
@@ -5,10 +9,126 @@ namespace StudyTrack.Forms;
 /// </summary>
 public partial class MainForm : Form
 {
+    private const int MaxIndividualReminders = 3;
+    private FormWindowState restoreState = FormWindowState.Normal;
+    private bool showingReminders;
+
     public MainForm()
     {
         InitializeComponent();
         ShowSection(new DashboardControl(), dashboardButton);
+    }
+
+    private void MainForm_Shown(object? sender, EventArgs e)
+    {
+        trayIcon.Icon = SystemIcons.Application;
+        trayIcon.Visible = true;
+        reminderTimer.Start();
+    }
+
+    private void MainForm_Resize(object? sender, EventArgs e)
+    {
+        if (WindowState == FormWindowState.Minimized)
+        {
+            Hide();
+            ShowInTaskbar = false;
+        }
+        else
+        {
+            restoreState = WindowState;
+        }
+    }
+
+    private void RestoreWindow()
+    {
+        ShowInTaskbar = true;
+        if (WindowState == FormWindowState.Minimized) WindowState = restoreState;
+        Show();
+        BringToFront();
+        Activate();
+    }
+
+    private void OpenStudyTrack_Click(object? sender, EventArgs e)
+    {
+        RestoreWindow();
+    }
+
+    private void ExitMenuItem_Click(object? sender, EventArgs e)
+    {
+        Close();
+    }
+
+    private void MainForm_FormClosed(object? sender, FormClosedEventArgs e)
+    {
+        // Remove the icon immediately. The designer's components container disposes both.
+        reminderTimer.Stop();
+        trayIcon.Visible = false;
+    }
+
+    private void TrayIcon_BalloonTipClicked(object? sender, EventArgs e)
+    {
+        RestoreWindow();
+        ShowSection(new AssignmentsControl(), assignmentsButton);
+    }
+
+    private async void ReminderTimer_Tick(object? sender, EventArgs e)
+    {
+        // The first check runs after five seconds, then once a minute.
+        reminderTimer.Interval = 60_000;
+        if (showingReminders) return;
+
+        try
+        {
+            showingReminders = true;
+            List<Assignment> pending = AppServices.ReminderService.GetPendingReminders(DateTime.Now);
+            for (int i = 0; i < pending.Count; i++)
+            {
+                // Back-to-back balloons on the same icon can replace each other.
+                if (i > 0)
+                {
+                    await Task.Delay(6000);
+                    if (IsDisposed || Disposing) return;
+                }
+
+                if (i == MaxIndividualReminders)
+                {
+                    trayIcon.ShowBalloonTip(5000, "StudyTrack",
+                        $"and {pending.Count - i} more deadlines coming up", ToolTipIcon.Info);
+                    foreach (Assignment remaining in pending.Skip(i))
+                    {
+                        AppServices.ReminderService.MarkReminded(remaining.Id);
+                    }
+                    break;
+                }
+
+                Assignment assignment = pending[i];
+                Course? course = AppServices.CourseService.GetById(assignment.CourseId);
+                string courseName = course?.Name ?? "Unknown course";
+                trayIcon.ShowBalloonTip(5000, assignment.Title,
+                    $"{courseName}\nDue {assignment.DueDate:g}", ToolTipIcon.Info);
+                AppServices.ReminderService.MarkReminded(assignment.Id);
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine(exception);
+        }
+        finally
+        {
+            showingReminders = false;
+        }
+    }
+
+    private void Settings_TestNotificationRequested(object? sender, EventArgs e)
+    {
+        try
+        {
+            trayIcon.ShowBalloonTip(5000, "StudyTrack", "This is a test notification.", ToolTipIcon.Info);
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine(exception);
+        }
     }
 
     private void ShowSection(UserControl page, Button activeButton)
@@ -76,6 +196,8 @@ public partial class MainForm : Form
 
     private void SettingsButton_Click(object? sender, EventArgs e)
     {
-        ShowSection(new SettingsControl(), settingsButton);
+        SettingsControl settings = new SettingsControl();
+        settings.TestNotificationRequested += Settings_TestNotificationRequested;
+        ShowSection(settings, settingsButton);
     }
 }

@@ -35,6 +35,7 @@ partial class SettingsControl
         hoursNumeric = new NumericUpDown();
         savePanel = new FlowLayoutPanel();
         saveButton = new Button();
+        testNotificationButton = new Button();
         savedLabel = new Label();
         mainLayout.SuspendLayout();
         remindersGroup.SuspendLayout();
@@ -116,6 +117,7 @@ partial class SettingsControl
         savePanel.Name = "savePanel";
         savePanel.WrapContents = false;
         savePanel.Controls.Add(saveButton);
+        savePanel.Controls.Add(testNotificationButton);
         savePanel.Controls.Add(savedLabel);
         saveButton.BackColor = Color.FromArgb(139, 30, 63);
         saveButton.ForeColor = Color.White;
@@ -129,6 +131,18 @@ partial class SettingsControl
         saveButton.Size = new Size(90, 32);
         saveButton.TabIndex = 2;
         saveButton.Click += SaveButton_Click;
+        testNotificationButton.BackColor = Color.White;
+        testNotificationButton.ForeColor = Color.FromArgb(139, 30, 63);
+        testNotificationButton.FlatStyle = FlatStyle.Flat;
+        testNotificationButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
+        testNotificationButton.UseVisualStyleBackColor = false;
+        testNotificationButton.Cursor = Cursors.Hand;
+        testNotificationButton.Font = new Font("Segoe UI", 9F);
+        testNotificationButton.Name = "testNotificationButton";
+        testNotificationButton.Text = "Send test notification";
+        testNotificationButton.Size = new Size(168, 32);
+        testNotificationButton.TabIndex = 3;
+        testNotificationButton.Click += TestNotificationButton_Click;
         savedLabel.AutoSize = true;
         savedLabel.Margin = new Padding(12, 10, 0, 0);
         savedLabel.Font = new Font("Segoe UI", 9F);
@@ -166,5 +180,6 @@ partial class SettingsControl
     private NumericUpDown hoursNumeric;
     private FlowLayoutPanel savePanel;
     private Button saveButton;
+    private Button testNotificationButton;
     private Label savedLabel;
 }

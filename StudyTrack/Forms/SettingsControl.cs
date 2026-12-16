@@ -13,6 +13,8 @@ public partial class SettingsControl : UserControl
     private AppSettings loadedSettings = new AppSettings();
     private bool needsRefresh = true;
 
+    public event EventHandler? TestNotificationRequested;
+
     public SettingsControl()
     {
         InitializeComponent();
@@ -50,6 +52,11 @@ public partial class SettingsControl : UserControl
     {
         hoursNumeric.Enabled = remindersCheckBox.Checked;
         savedLabel.Visible = false;
+    }
+
+    private void TestNotificationButton_Click(object? sender, EventArgs e)
+    {
+        TestNotificationRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void SaveButton_Click(object? sender, EventArgs e)
