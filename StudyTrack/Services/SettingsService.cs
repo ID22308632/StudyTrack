@@ -48,18 +48,31 @@ public class SettingsService : ISettingsService
     public void Save(AppSettings settings)
     {
         Validate(settings);
+        string? temporaryPath = null;
         try
         {
             string? directory = Path.GetDirectoryName(filePath);
             if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
 
-            // Finish writing a temporary file before replacing the previous settings.
-            string temporaryPath = filePath + ".tmp";
-            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(settings, JsonOptions));
+            // Only take ownership after creating a new file beside the destination.
+            string candidate = $"{filePath}.{Guid.NewGuid():N}.tmp";
+            using (var stream = new FileStream(candidate, FileMode.CreateNew, FileAccess.Write))
+            {
+                temporaryPath = candidate;
+                JsonSerializer.Serialize(stream, settings, JsonOptions);
+            }
+
             File.Move(temporaryPath, filePath, overwrite: true);
         }
         catch (Exception exception)
         {
+            // Cleanup must never hide the original save error.
+            if (temporaryPath != null)
+            {
+                try { File.Delete(temporaryPath); }
+                catch (Exception cleanupError) { Debug.WriteLine(cleanupError); }
+            }
+
             throw new InvalidOperationException("Could not save your settings. Please try again.", exception);
         }
     }

@@ -62,14 +62,25 @@ public partial class SettingsControl : UserControl
         if (IsInDesigner || themeComboBox.SelectedItem is not string theme ||
             theme == ThemeManager.CurrentName) return;
 
+        ThemeManager.SetTheme(theme);
         try
         {
-            ThemeManager.SetTheme(theme);
-            // Save only the theme. Reminder edits still require the Save button.
-            loadedSettings.Theme = ThemeManager.CurrentName;
-            AppServices.SettingsService.Save(loadedSettings);
+            // Keep unsaved reminder edits in the controls until the user clicks Save.
+            var settings = new AppSettings
+            {
+                RemindersEnabled = loadedSettings.RemindersEnabled,
+                ReminderHoursBefore = loadedSettings.ReminderHoursBefore,
+                Theme = ThemeManager.CurrentName
+            };
+            AppServices.SettingsService.Save(settings);
+            loadedSettings = settings;
         }
-        catch (Exception exception) { Debug.WriteLine(exception); }
+        catch (Exception exception)
+        {
+            savedLabel.Visible = false;
+            ShowError("Your theme has been applied, but we couldn't save it. " +
+                "StudyTrack may restore your previously saved theme the next time it starts.", exception);
+        }
     }
 
     private void TestNotificationButton_Click(object? sender, EventArgs e)

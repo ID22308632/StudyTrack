@@ -249,7 +249,7 @@ public class SettingsServiceTests : IDisposable
     }
 
     [Fact]
-    public void Save_BlockedReplacementLeavesOriginalAndTemporaryFileUntilSuccessfulRetry()
+    public void Save_BlockedReplacementPreservesOriginalCleansUpAndAllowsRetry()
     {
         service.Save(Preferences(true, 12, "Light"));
         // Allow reads but deny replacement of the destination on Windows.
@@ -261,10 +261,30 @@ public class SettingsServiceTests : IDisposable
         }
 
         AssertPreferences(service.Load(), true, 12, "Light");
-        AssertPreferences(new SettingsService(path + ".tmp").Load(), true, 12, "Dark");
+        Assert.Equal(path, Assert.Single(folder.GetFiles()).FullName);
 
         service.Save(Preferences(false, 36, "Light"));
         AssertPreferences(service.Load(), false, 36, "Light");
-        Assert.False(File.Exists(path + ".tmp"));
+        Assert.Equal(path, Assert.Single(folder.GetFiles()).FullName);
+    }
+
+    [Fact]
+    public void Save_LeavesUnrelatedTemporaryFileAloneOnFailureAndSuccess()
+    {
+        service.Save(Preferences(true, 12, "Light"));
+        string unrelated = path + ".tmp";
+        File.WriteAllText(unrelated, "another writer");
+
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.Throws<InvalidOperationException>(() => service.Save(Preferences(false, 6, "Dark")));
+        }
+
+        Assert.Equal("another writer", File.ReadAllText(unrelated));
+        service.Save(Preferences(false, 6, "Dark"));
+
+        Assert.Equal("another writer", File.ReadAllText(unrelated));
+        AssertPreferences(service.Load(), false, 6, "Dark");
+        Assert.Equal(2, folder.GetFiles().Length);
     }
 }
