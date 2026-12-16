@@ -10,6 +10,7 @@ namespace StudyTrack.Forms;
 public partial class AssignmentEditForm : Form
 {
     private readonly int? assignmentId;
+    private readonly DateTime? initialDueDate;
     private readonly List<SubTask> pendingSubTasks = new List<SubTask>();
     private readonly Dictionary<string, Control> validationFields;
     private Assignment loadedAssignment = new Assignment();
@@ -33,9 +34,10 @@ public partial class AssignmentEditForm : Form
         };
     }
 
-    public AssignmentEditForm(int? assignmentId) : this()
+    public AssignmentEditForm(int? assignmentId, DateTime? initialDueDate = null) : this()
     {
         this.assignmentId = assignmentId;
+        this.initialDueDate = initialDueDate;
     }
 
     /// <summary>
@@ -63,6 +65,10 @@ public partial class AssignmentEditForm : Form
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return false;
             }
+
+            // A calendar selection supplies only the date; preserve the service's default time.
+            if (!assignmentId.HasValue && initialDueDate.HasValue)
+                assignment.DueDate = initialDueDate.Value.Date.Add(assignment.DueDate.TimeOfDay);
 
             loadedAssignment = assignment;
             Text = assignmentId.HasValue ? "Edit Assignment" : "Add Assignment";
