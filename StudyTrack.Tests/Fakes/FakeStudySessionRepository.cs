@@ -8,8 +8,12 @@ internal class FakeStudySessionRepository : IStudySessionRepository
     private readonly List<StudySession> sessions = new();
     private int nextId = 1;
 
+    public Exception? AddFailure { get; set; }
+
     public int Add(StudySession studySession)
     {
+        if (AddFailure != null) throw AddFailure;
+
         StudySession stored = Copy(studySession);
         stored.Id = nextId++;
         sessions.Add(stored);
