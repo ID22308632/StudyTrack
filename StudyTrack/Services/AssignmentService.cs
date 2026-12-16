@@ -41,9 +41,10 @@ public class AssignmentService : IAssignmentService
         };
     }
 
-    public int Add(Assignment assignment)
+    public int Add(Assignment assignment, bool isImport = false)
     {
-        Validate(assignment, isNew: true);
+        // Historical imports use the same validation as edits, including all rules except the date limit.
+        Validate(assignment, isNew: !isImport);
         SetCompletionDate(assignment);
         return assignmentRepository.Add(assignment);
     }

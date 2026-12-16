@@ -26,6 +26,8 @@ public static class AppServices
         AssignmentRepository, CourseRepository, StudySessionRepository);
     public static ISettingsService SettingsService { get; } = new SettingsService();
     public static IReminderService ReminderService { get; } = new ReminderService(AssignmentService, SettingsService);
+    public static IDataTransferService DataTransferService { get; } = new DataTransferService(AssignmentService, CourseService);
+    public static IBackupService BackupService { get; } = new BackupService();
 
     /// <summary>
     /// Called once from Program before the main form opens to prepare the database.

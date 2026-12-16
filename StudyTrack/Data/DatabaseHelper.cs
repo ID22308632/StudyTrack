@@ -13,7 +13,37 @@ public static class DatabaseHelper
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "StudyTrack");
 
-    private static readonly string DatabaseFilePath = Path.Combine(DatabaseFolder, "studytrack.db");
+    public static string DatabaseFilePath { get; } = Path.Combine(DatabaseFolder, "studytrack.db");
+
+    /// <summary>
+    /// Inspect a backup without creating a database or keeping the file open afterwards.
+    /// </summary>
+    public static bool IsValidBackup(string filePath)
+    {
+        SqliteConnectionStringBuilder connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = filePath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false
+        };
+
+        using SqliteConnection connection = new SqliteConnection(connectionString.ToString());
+        connection.Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "PRAGMA quick_check;";
+        if (command.ExecuteScalar() as string != "ok") return false;
+
+        command.CommandText = "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table' AND name = $name COLLATE NOCASE;";
+        SqliteParameter name = command.Parameters.Add("$name", SqliteType.Text);
+        string[] requiredTables = { "Courses", "Assignments", "SubTasks", "GradeItems", "StudySessions" };
+        foreach (string table in requiredTables)
+        {
+            name.Value = table;
+            if (Convert.ToInt32(command.ExecuteScalar()) != 1) return false;
+        }
+
+        return true;
+    }
 
     /// <summary>
     /// Prepares the database before the main form opens. Safe to call again.

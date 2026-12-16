@@ -37,24 +37,34 @@ partial class SettingsControl
         saveButton = new Button();
         testNotificationButton = new Button();
         savedLabel = new Label();
+        dataGroup = new GroupBox();
+        dataLayout = new TableLayoutPanel();
+        exportButton = new Button();
+        importButton = new Button();
+        backupButton = new Button();
+        restoreButton = new Button();
         mainLayout.SuspendLayout();
         remindersGroup.SuspendLayout();
         remindersLayout.SuspendLayout();
         savePanel.SuspendLayout();
+        dataGroup.SuspendLayout();
+        dataLayout.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)hoursNumeric).BeginInit();
         SuspendLayout();
-        // mainLayout: the last row is reserved for later settings sections.
+        // mainLayout
         mainLayout.ColumnCount = 1;
         mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        mainLayout.RowCount = 3;
+        mainLayout.RowCount = 4;
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 212F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 164F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         mainLayout.Dock = DockStyle.Fill;
         mainLayout.Margin = new Padding(0);
         mainLayout.Name = "mainLayout";
         mainLayout.Controls.Add(titleLabel, 0, 0);
         mainLayout.Controls.Add(remindersGroup, 0, 1);
+        mainLayout.Controls.Add(dataGroup, 0, 2);
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = new Padding(0);
@@ -150,6 +160,85 @@ partial class SettingsControl
         savedLabel.Name = "savedLabel";
         savedLabel.Text = "Settings saved";
         savedLabel.Visible = false;
+        // dataGroup
+        dataGroup.Dock = DockStyle.Fill;
+        dataGroup.BackColor = Color.White;
+        dataGroup.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        dataGroup.Margin = new Padding(0, 16, 0, 0);
+        dataGroup.Padding = new Padding(16);
+        dataGroup.Name = "dataGroup";
+        dataGroup.TabIndex = 2;
+        dataGroup.Text = "Data";
+        dataGroup.Controls.Add(dataLayout);
+        // dataLayout
+        dataLayout.Dock = DockStyle.Fill;
+        dataLayout.Name = "dataLayout";
+        dataLayout.ColumnCount = 2;
+        dataLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        dataLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        dataLayout.RowCount = 2;
+        dataLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        dataLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        dataLayout.Controls.Add(exportButton, 0, 0);
+        dataLayout.Controls.Add(importButton, 1, 0);
+        dataLayout.Controls.Add(backupButton, 0, 1);
+        dataLayout.Controls.Add(restoreButton, 1, 1);
+        // exportButton
+        exportButton.Dock = DockStyle.Fill;
+        exportButton.Margin = new Padding(3, 6, 6, 6);
+        exportButton.BackColor = Color.FromArgb(139, 30, 63);
+        exportButton.ForeColor = Color.White;
+        exportButton.FlatStyle = FlatStyle.Flat;
+        exportButton.FlatAppearance.BorderSize = 0;
+        exportButton.UseVisualStyleBackColor = false;
+        exportButton.Cursor = Cursors.Hand;
+        exportButton.Font = new Font("Segoe UI", 9F);
+        exportButton.Name = "exportButton";
+        exportButton.Text = "Export assignments to CSV";
+        exportButton.TabIndex = 0;
+        exportButton.Click += ExportButton_Click;
+        // importButton
+        importButton.Dock = DockStyle.Fill;
+        importButton.Margin = new Padding(6, 6, 3, 6);
+        importButton.BackColor = Color.White;
+        importButton.ForeColor = Color.FromArgb(139, 30, 63);
+        importButton.FlatStyle = FlatStyle.Flat;
+        importButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
+        importButton.UseVisualStyleBackColor = false;
+        importButton.Cursor = Cursors.Hand;
+        importButton.Font = new Font("Segoe UI", 9F);
+        importButton.Name = "importButton";
+        importButton.Text = "Import assignments from CSV";
+        importButton.TabIndex = 1;
+        importButton.Click += ImportButton_Click;
+        // backupButton
+        backupButton.Dock = DockStyle.Fill;
+        backupButton.Margin = new Padding(3, 6, 6, 6);
+        backupButton.BackColor = Color.FromArgb(139, 30, 63);
+        backupButton.ForeColor = Color.White;
+        backupButton.FlatStyle = FlatStyle.Flat;
+        backupButton.FlatAppearance.BorderSize = 0;
+        backupButton.UseVisualStyleBackColor = false;
+        backupButton.Cursor = Cursors.Hand;
+        backupButton.Font = new Font("Segoe UI", 9F);
+        backupButton.Name = "backupButton";
+        backupButton.Text = "Backup database";
+        backupButton.TabIndex = 2;
+        backupButton.Click += BackupButton_Click;
+        // restoreButton
+        restoreButton.Dock = DockStyle.Fill;
+        restoreButton.Margin = new Padding(6, 6, 3, 6);
+        restoreButton.BackColor = Color.White;
+        restoreButton.ForeColor = Color.FromArgb(139, 30, 63);
+        restoreButton.FlatStyle = FlatStyle.Flat;
+        restoreButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
+        restoreButton.UseVisualStyleBackColor = false;
+        restoreButton.Cursor = Cursors.Hand;
+        restoreButton.Font = new Font("Segoe UI", 9F);
+        restoreButton.Name = "restoreButton";
+        restoreButton.Text = "Restore database";
+        restoreButton.TabIndex = 3;
+        restoreButton.Click += RestoreButton_Click;
         // SettingsControl
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
@@ -166,6 +255,8 @@ partial class SettingsControl
         remindersLayout.ResumeLayout(false);
         savePanel.ResumeLayout(false);
         savePanel.PerformLayout();
+        dataGroup.ResumeLayout(false);
+        dataLayout.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)hoursNumeric).EndInit();
         ResumeLayout(false);
     }
@@ -182,4 +273,10 @@ partial class SettingsControl
     private Button saveButton;
     private Button testNotificationButton;
     private Label savedLabel;
+    private GroupBox dataGroup;
+    private TableLayoutPanel dataLayout;
+    private Button exportButton;
+    private Button importButton;
+    private Button backupButton;
+    private Button restoreButton;
 }

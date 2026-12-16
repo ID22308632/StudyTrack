@@ -9,7 +9,7 @@ public interface IAssignmentService
 {
     Assignment CreateNewAssignment();
     Dictionary<string, string> GetValidationErrors(Assignment assignment, bool isNew);
-    int Add(Assignment assignment);
+    int Add(Assignment assignment, bool isImport = false);
     int AddWithSubTasks(Assignment assignment, List<SubTask> subTasks);
     void Update(Assignment assignment);
     void Delete(int id);

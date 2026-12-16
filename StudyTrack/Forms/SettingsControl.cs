@@ -6,10 +6,12 @@ using StudyTrack.Models;
 namespace StudyTrack.Forms;
 
 /// <summary>
-/// Edits reminder preferences using the shared settings service.
+/// Edits reminder preferences and offers file transfers through the shared services.
 /// </summary>
 public partial class SettingsControl : UserControl
 {
+    private const string CsvFilter = "CSV files (*.csv)|*.csv";
+    private const string DatabaseFilter = "StudyTrack database (*.db)|*.db";
     private AppSettings loadedSettings = new AppSettings();
     private bool needsRefresh = true;
 
@@ -79,6 +81,117 @@ public partial class SettingsControl : UserControl
             savedLabel.Visible = false;
             ShowError("We couldn't save your settings. Please try again.", exception);
         }
+    }
+
+    private void ExportButton_Click(object? sender, EventArgs e)
+    {
+        try
+        {
+            using SaveFileDialog dialog = new SaveFileDialog
+            {
+                Title = "Export assignments to CSV",
+                Filter = CsvFilter,
+                FileName = "assignments.csv"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            AppServices.DataTransferService.ExportAssignmentsToCsv(dialog.FileName);
+            ShowInformation("Assignments exported to CSV.");
+        }
+        catch (Exception exception)
+        {
+            ShowError("We couldn't export the assignments. Try saving to another folder.", exception);
+        }
+    }
+
+    private void ImportButton_Click(object? sender, EventArgs e)
+    {
+        try
+        {
+            using OpenFileDialog dialog = new OpenFileDialog
+            {
+                Title = "Import assignments from CSV",
+                Filter = CsvFilter
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            ImportResult result = AppServices.DataTransferService.ImportAssignmentsFromCsv(dialog.FileName);
+            string rows = result.ImportedCount == 1 ? "row" : "rows";
+            string summary = $"{result.ImportedCount} {rows} imported, {result.SkippedCount} skipped.";
+            if (result.Messages.Count > 0)
+            {
+                summary += "\n\n" + string.Join(Environment.NewLine, result.Messages.Take(10));
+            }
+            ShowInformation(summary);
+        }
+        catch (Exception exception)
+        {
+            ShowError("We couldn't import the assignments. Check the CSV file and try again.", exception);
+        }
+    }
+
+    private void BackupButton_Click(object? sender, EventArgs e)
+    {
+        try
+        {
+            using SaveFileDialog dialog = new SaveFileDialog
+            {
+                Title = "Backup database",
+                Filter = DatabaseFilter,
+                FileName = $"studytrack-backup-{DateTime.Today:yyyy-MM-dd}.db"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            AppServices.BackupService.BackupDatabase(dialog.FileName);
+            ShowInformation("Database backup saved.");
+        }
+        catch (Exception exception)
+        {
+            ShowError("We couldn't save the backup. Try saving to another folder.", exception);
+        }
+    }
+
+    private void RestoreButton_Click(object? sender, EventArgs e)
+    {
+        try
+        {
+            using OpenFileDialog dialog = new OpenFileDialog
+            {
+                Title = "Restore database",
+                Filter = DatabaseFilter
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            DialogResult answer = MessageBox.Show(this,
+                "Restoring this backup will replace all current StudyTrack data and restart the app.\n\nContinue?",
+                "Restore database", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            if (answer != DialogResult.Yes) return;
+
+            AppServices.BackupService.RestoreDatabase(dialog.FileName);
+        }
+        catch (Exception exception)
+        {
+            ShowError("We couldn't restore the database. Check the backup file and try again.", exception);
+            return;
+        }
+
+        // The data has already been restored even if Windows cannot restart the app.
+        try
+        {
+            ShowInformation("Database restored. StudyTrack will now restart.");
+            Application.Restart();
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine(exception);
+            MessageBox.Show("The database was restored, but StudyTrack couldn't restart. Please close and reopen the app.",
+                "StudyTrack", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void ShowInformation(string message)
+    {
+        MessageBox.Show(this, message, "StudyTrack", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void ShowError(string message, Exception exception)
