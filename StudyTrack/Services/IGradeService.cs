@@ -7,11 +7,15 @@ namespace StudyTrack.Services;
 /// </summary>
 public interface IGradeService
 {
+    Dictionary<string, string> GetValidationErrors(GradeItem gradeItem);
     int Add(GradeItem gradeItem);
     void Update(GradeItem gradeItem);
     void Delete(int id);
     List<GradeItem> GetAll();
     GradeItem? GetById(int id);
+    List<GradeItem> GetByCourse(int courseId);
+    double GetPercentage(GradeItem gradeItem);
+    double GetTotalWeight(IEnumerable<GradeItem> gradeItems);
 
     // Normalize by the total entered weight; return 0 when there is no positive weight.
     double GetCurrentAverage(int courseId);

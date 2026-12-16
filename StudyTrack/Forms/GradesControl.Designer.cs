@@ -3,11 +3,7 @@ namespace StudyTrack.Forms;
 partial class GradesControl
 {
     private System.ComponentModel.IContainer components = null;
-    private Label titleLabel;
 
-    /// <summary>
-    /// Release the resources used by this control.
-    /// </summary>
     protected override void Dispose(bool disposing)
     {
         if (disposing && (components != null))
@@ -21,39 +17,444 @@ partial class GradesControl
     #region Windows Form Designer generated code
 
     /// <summary>
-    /// Required method for Designer support. Use the Designer to edit controls.
+    /// Required method for Designer support. Use the Designer to edit the layout.
     /// </summary>
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
+        DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
+        DataGridViewCellStyle rowStyle = new DataGridViewCellStyle();
+        mainLayout = new TableLayoutPanel();
         titleLabel = new Label();
+        courseLayout = new TableLayoutPanel();
+        courseLabel = new Label();
+        courseComboBox = new ComboBox();
+        gpaLabel = new Label();
+        gradesLayout = new TableLayoutPanel();
+        actionsPanel = new FlowLayoutPanel();
+        addButton = new Button();
+        editButton = new Button();
+        deleteButton = new Button();
+        gridPanel = new Panel();
+        gradesGrid = new DataGridView();
+        nameColumn = new DataGridViewTextBoxColumn();
+        scoreColumn = new DataGridViewTextBoxColumn();
+        maxColumn = new DataGridViewTextBoxColumn();
+        percentColumn = new DataGridViewTextBoxColumn();
+        weightColumn = new DataGridViewTextBoxColumn();
+        messageLabel = new Label();
+        summaryLayout = new TableLayoutPanel();
+        accentPanel = new Panel();
+        averageTitleLabel = new Label();
+        averageLabel = new Label();
+        weightLabel = new Label();
+        calculatorLayout = new TableLayoutPanel();
+        calculatorTitleLabel = new Label();
+        finalWeightLabel = new Label();
+        finalWeightNumeric = new NumericUpDown();
+        targetLabel = new Label();
+        targetNumeric = new NumericUpDown();
+        calculateButton = new Button();
+        resultLabel = new Label();
+        mainLayout.SuspendLayout();
+        courseLayout.SuspendLayout();
+        gradesLayout.SuspendLayout();
+        actionsPanel.SuspendLayout();
+        gridPanel.SuspendLayout();
+        summaryLayout.SuspendLayout();
+        accentPanel.SuspendLayout();
+        calculatorLayout.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)gradesGrid).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)finalWeightNumeric).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)targetNumeric).BeginInit();
         SuspendLayout();
-        //
+        // mainLayout
+        mainLayout.ColumnCount = 2;
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 288F));
+        mainLayout.Controls.Add(titleLabel, 0, 0);
+        mainLayout.SetColumnSpan(titleLabel, 2);
+        mainLayout.Controls.Add(courseLayout, 0, 1);
+        mainLayout.Controls.Add(gpaLabel, 1, 1);
+        mainLayout.Controls.Add(gradesLayout, 0, 2);
+        mainLayout.Controls.Add(summaryLayout, 1, 2);
+        mainLayout.Dock = DockStyle.Fill;
+        mainLayout.Margin = new Padding(0);
+        mainLayout.Name = "mainLayout";
+        mainLayout.RowCount = 3;
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         // titleLabel
-        //
-        titleLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        titleLabel.AutoSize = false;
-        titleLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold, GraphicsUnit.Point);
+        titleLabel.Dock = DockStyle.Fill;
+        titleLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
         titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
-        titleLabel.Location = new Point(32, 24);
+        titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
-        titleLabel.Size = new Size(736, 64);
-        titleLabel.TabIndex = 0;
         titleLabel.Text = "Grades";
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-        //
+        // courseLayout
+        courseLayout.ColumnCount = 2;
+        courseLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 60F));
+        courseLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        courseLayout.Controls.Add(courseLabel, 0, 0);
+        courseLayout.Controls.Add(courseComboBox, 1, 0);
+        courseLayout.Dock = DockStyle.Fill;
+        courseLayout.Margin = new Padding(0, 0, 16, 10);
+        courseLayout.Name = "courseLayout";
+        courseLayout.RowCount = 1;
+        courseLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        courseLayout.TabIndex = 0;
+        courseLabel.Dock = DockStyle.Fill;
+        courseLabel.Margin = new Padding(0);
+        courseLabel.Name = "courseLabel";
+        courseLabel.Text = "Course";
+        courseLabel.TextAlign = ContentAlignment.MiddleLeft;
+        courseComboBox.AccessibleName = "Course";
+        courseComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        courseComboBox.DisplayMember = "Name";
+        courseComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        courseComboBox.FormattingEnabled = true;
+        courseComboBox.Margin = new Padding(0);
+        courseComboBox.Name = "courseComboBox";
+        courseComboBox.TabIndex = 0;
+        courseComboBox.SelectionChangeCommitted += CourseComboBox_SelectionChangeCommitted;
+        // gpaLabel
+        gpaLabel.Dock = DockStyle.Fill;
+        gpaLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        gpaLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        gpaLabel.Margin = new Padding(0, 0, 0, 10);
+        gpaLabel.Name = "gpaLabel";
+        gpaLabel.Text = "Estimated overall GPA: —";
+        gpaLabel.TextAlign = ContentAlignment.MiddleRight;
+        // gradesLayout
+        gradesLayout.ColumnCount = 1;
+        gradesLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        gradesLayout.Controls.Add(actionsPanel, 0, 0);
+        gradesLayout.Controls.Add(gridPanel, 0, 1);
+        gradesLayout.Dock = DockStyle.Fill;
+        gradesLayout.Margin = new Padding(0, 0, 16, 0);
+        gradesLayout.Name = "gradesLayout";
+        gradesLayout.RowCount = 2;
+        gradesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+        gradesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        gradesLayout.TabIndex = 1;
+        // actionsPanel
+        actionsPanel.Controls.Add(addButton);
+        actionsPanel.Controls.Add(editButton);
+        actionsPanel.Controls.Add(deleteButton);
+        actionsPanel.Dock = DockStyle.Fill;
+        actionsPanel.Margin = new Padding(0);
+        actionsPanel.Name = "actionsPanel";
+        actionsPanel.TabIndex = 0;
+        actionsPanel.WrapContents = false;
+        // addButton
+        addButton.BackColor = Color.FromArgb(139, 30, 63);
+        addButton.Cursor = Cursors.Hand;
+        addButton.FlatAppearance.BorderSize = 0;
+        addButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
+        addButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
+        addButton.FlatStyle = FlatStyle.Flat;
+        addButton.ForeColor = Color.White;
+        addButton.Margin = new Padding(0, 0, 8, 0);
+        addButton.Name = "addButton";
+        addButton.Size = new Size(76, 32);
+        addButton.TabIndex = 0;
+        addButton.Text = "Add";
+        addButton.UseVisualStyleBackColor = false;
+        addButton.Click += AddButton_Click;
+        // editButton
+        editButton.BackColor = Color.White;
+        editButton.Cursor = Cursors.Hand;
+        editButton.FlatAppearance.BorderSize = 0;
+        editButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(220, 220, 227);
+        editButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(231, 231, 235);
+        editButton.FlatStyle = FlatStyle.Flat;
+        editButton.ForeColor = Color.FromArgb(54, 54, 63);
+        editButton.Margin = new Padding(0, 0, 8, 0);
+        editButton.Name = "editButton";
+        editButton.Size = new Size(76, 32);
+        editButton.TabIndex = 1;
+        editButton.Text = "Edit";
+        editButton.UseVisualStyleBackColor = false;
+        editButton.Click += EditButton_Click;
+        // deleteButton
+        deleteButton.BackColor = Color.White;
+        deleteButton.Cursor = Cursors.Hand;
+        deleteButton.FlatAppearance.BorderSize = 0;
+        deleteButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(220, 220, 227);
+        deleteButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(231, 231, 235);
+        deleteButton.FlatStyle = FlatStyle.Flat;
+        deleteButton.ForeColor = Color.FromArgb(54, 54, 63);
+        deleteButton.Margin = new Padding(0, 0, 8, 0);
+        deleteButton.Name = "deleteButton";
+        deleteButton.Size = new Size(76, 32);
+        deleteButton.TabIndex = 2;
+        deleteButton.Text = "Delete";
+        deleteButton.UseVisualStyleBackColor = false;
+        deleteButton.Click += DeleteButton_Click;
+        // gridPanel
+        gridPanel.BackColor = Color.White;
+        gridPanel.Controls.Add(gradesGrid);
+        gridPanel.Controls.Add(messageLabel);
+        gridPanel.Dock = DockStyle.Fill;
+        gridPanel.Margin = new Padding(0);
+        gridPanel.Name = "gridPanel";
+        gridPanel.TabIndex = 1;
+        // gradesGrid
+        gradesGrid.AllowUserToAddRows = false;
+        gradesGrid.AllowUserToDeleteRows = false;
+        gradesGrid.AllowUserToResizeRows = false;
+        gradesGrid.AutoGenerateColumns = false;
+        gradesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        gradesGrid.BackgroundColor = Color.White;
+        gradesGrid.BorderStyle = BorderStyle.None;
+        gradesGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+        headerStyle.BackColor = Color.FromArgb(139, 30, 63);
+        headerStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        headerStyle.ForeColor = Color.White;
+        headerStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
+        headerStyle.SelectionForeColor = Color.White;
+        gradesGrid.ColumnHeadersDefaultCellStyle = headerStyle;
+        gradesGrid.ColumnHeadersHeight = 40;
+        gradesGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+        gradesGrid.Columns.AddRange(new DataGridViewColumn[] {
+            nameColumn, scoreColumn, maxColumn, percentColumn, weightColumn });
+        rowStyle.BackColor = Color.White;
+        rowStyle.ForeColor = Color.FromArgb(31, 41, 55);
+        rowStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
+        rowStyle.SelectionForeColor = Color.White;
+        gradesGrid.DefaultCellStyle = rowStyle;
+        gradesGrid.Dock = DockStyle.Fill;
+        gradesGrid.EnableHeadersVisualStyles = false;
+        gradesGrid.GridColor = Color.FromArgb(229, 229, 235);
+        gradesGrid.Margin = new Padding(0);
+        gradesGrid.MultiSelect = false;
+        gradesGrid.Name = "gradesGrid";
+        gradesGrid.ReadOnly = true;
+        gradesGrid.RowHeadersVisible = false;
+        gradesGrid.RowTemplate.Height = 38;
+        gradesGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        gradesGrid.TabIndex = 0;
+        // Grade columns
+        nameColumn.FillWeight = 34F;
+        nameColumn.HeaderText = "Name";
+        nameColumn.MinimumWidth = 88;
+        nameColumn.Name = "nameColumn";
+        nameColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+        scoreColumn.FillWeight = 15F;
+        scoreColumn.HeaderText = "Score";
+        scoreColumn.MinimumWidth = 52;
+        scoreColumn.Name = "scoreColumn";
+        scoreColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+        scoreColumn.DefaultCellStyle.Format = "0.##";
+        maxColumn.FillWeight = 13F;
+        maxColumn.HeaderText = "Max";
+        maxColumn.MinimumWidth = 48;
+        maxColumn.Name = "maxColumn";
+        maxColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+        maxColumn.DefaultCellStyle.Format = "0.##";
+        percentColumn.FillWeight = 18F;
+        percentColumn.HeaderText = "Percent";
+        percentColumn.MinimumWidth = 70;
+        percentColumn.Name = "percentColumn";
+        percentColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+        percentColumn.DefaultCellStyle.Format = "0.##'%'";
+        weightColumn.FillWeight = 20F;
+        weightColumn.HeaderText = "Weight %";
+        weightColumn.MinimumWidth = 80;
+        weightColumn.Name = "weightColumn";
+        weightColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+        weightColumn.DefaultCellStyle.Format = "0.##'%'";
+        // messageLabel
+        messageLabel.Dock = DockStyle.Fill;
+        messageLabel.ForeColor = Color.FromArgb(90, 90, 100);
+        messageLabel.Name = "messageLabel";
+        messageLabel.Padding = new Padding(24);
+        messageLabel.TextAlign = ContentAlignment.MiddleCenter;
+        messageLabel.Visible = false;
+        // summaryLayout
+        summaryLayout.BackColor = Color.White;
+        summaryLayout.ColumnCount = 1;
+        summaryLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        summaryLayout.Controls.Add(accentPanel, 0, 0);
+        summaryLayout.Controls.Add(averageTitleLabel, 0, 1);
+        summaryLayout.Controls.Add(averageLabel, 0, 2);
+        summaryLayout.Controls.Add(weightLabel, 0, 3);
+        summaryLayout.Controls.Add(calculatorLayout, 0, 4);
+        summaryLayout.Dock = DockStyle.Fill;
+        summaryLayout.Margin = new Padding(0);
+        summaryLayout.Name = "summaryLayout";
+        summaryLayout.RowCount = 5;
+        summaryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 4F));
+        summaryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+        summaryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
+        summaryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+        summaryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        summaryLayout.TabIndex = 2;
+        accentPanel.BackColor = Color.FromArgb(139, 30, 63);
+        accentPanel.Dock = DockStyle.Fill;
+        accentPanel.Margin = new Padding(0);
+        accentPanel.Name = "accentPanel";
+        averageTitleLabel.Dock = DockStyle.Fill;
+        averageTitleLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        averageTitleLabel.Margin = new Padding(16, 0, 16, 0);
+        averageTitleLabel.Name = "averageTitleLabel";
+        averageTitleLabel.Text = "Current weighted average";
+        averageTitleLabel.TextAlign = ContentAlignment.BottomLeft;
+        averageLabel.Dock = DockStyle.Fill;
+        averageLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        averageLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        averageLabel.Margin = new Padding(16, 0, 16, 0);
+        averageLabel.Name = "averageLabel";
+        averageLabel.Text = "No grades yet";
+        averageLabel.TextAlign = ContentAlignment.MiddleLeft;
+        weightLabel.Dock = DockStyle.Fill;
+        weightLabel.ForeColor = Color.FromArgb(90, 90, 100);
+        weightLabel.Margin = new Padding(16, 0, 16, 0);
+        weightLabel.Name = "weightLabel";
+        weightLabel.Text = "0% of the course graded";
+        // calculatorLayout
+        calculatorLayout.ColumnCount = 2;
+        calculatorLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        calculatorLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
+        calculatorLayout.Controls.Add(calculatorTitleLabel, 0, 0);
+        calculatorLayout.SetColumnSpan(calculatorTitleLabel, 2);
+        calculatorLayout.Controls.Add(finalWeightLabel, 0, 1);
+        calculatorLayout.Controls.Add(finalWeightNumeric, 1, 1);
+        calculatorLayout.Controls.Add(targetLabel, 0, 2);
+        calculatorLayout.Controls.Add(targetNumeric, 1, 2);
+        calculatorLayout.Controls.Add(calculateButton, 0, 3);
+        calculatorLayout.SetColumnSpan(calculateButton, 2);
+        calculatorLayout.Controls.Add(resultLabel, 0, 4);
+        calculatorLayout.SetColumnSpan(resultLabel, 2);
+        calculatorLayout.Dock = DockStyle.Fill;
+        calculatorLayout.Margin = new Padding(16, 0, 16, 12);
+        calculatorLayout.Name = "calculatorLayout";
+        calculatorLayout.RowCount = 5;
+        calculatorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+        calculatorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+        calculatorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+        calculatorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
+        calculatorLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        calculatorLayout.TabIndex = 0;
+        calculatorTitleLabel.Dock = DockStyle.Fill;
+        calculatorTitleLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        calculatorTitleLabel.Margin = new Padding(0);
+        calculatorTitleLabel.Name = "calculatorTitleLabel";
+        calculatorTitleLabel.Text = "What do I need on the final?";
+        calculatorTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        finalWeightLabel.Dock = DockStyle.Fill;
+        finalWeightLabel.Margin = new Padding(0);
+        finalWeightLabel.Name = "finalWeightLabel";
+        finalWeightLabel.Text = "Final exam weight %";
+        finalWeightLabel.TextAlign = ContentAlignment.MiddleLeft;
+        // finalWeightNumeric
+        finalWeightNumeric.AccessibleName = "Final exam weight %";
+        finalWeightNumeric.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        finalWeightNumeric.DecimalPlaces = 2;
+        finalWeightNumeric.Margin = new Padding(0);
+        finalWeightNumeric.Maximum = 100M;
+        finalWeightNumeric.Name = "finalWeightNumeric";
+        finalWeightNumeric.TabIndex = 0;
+        finalWeightNumeric.TextAlign = HorizontalAlignment.Right;
+        finalWeightNumeric.Value = 40M;
+        finalWeightNumeric.ValueChanged += CalculatorInput_ValueChanged;
+        targetLabel.Dock = DockStyle.Fill;
+        targetLabel.Margin = new Padding(0);
+        targetLabel.Name = "targetLabel";
+        targetLabel.Text = "Target grade %";
+        targetLabel.TextAlign = ContentAlignment.MiddleLeft;
+        // targetNumeric
+        targetNumeric.AccessibleName = "Target grade %";
+        targetNumeric.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        targetNumeric.DecimalPlaces = 2;
+        targetNumeric.Margin = new Padding(0);
+        targetNumeric.Maximum = 100M;
+        targetNumeric.Name = "targetNumeric";
+        targetNumeric.TabIndex = 1;
+        targetNumeric.TextAlign = HorizontalAlignment.Right;
+        targetNumeric.Value = 80M;
+        targetNumeric.ValueChanged += CalculatorInput_ValueChanged;
+        // calculateButton
+        calculateButton.BackColor = Color.FromArgb(139, 30, 63);
+        calculateButton.Cursor = Cursors.Hand;
+        calculateButton.FlatAppearance.BorderSize = 0;
+        calculateButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
+        calculateButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
+        calculateButton.FlatStyle = FlatStyle.Flat;
+        calculateButton.ForeColor = Color.White;
+        calculateButton.Margin = new Padding(0, 10, 0, 6);
+        calculateButton.Name = "calculateButton";
+        calculateButton.Dock = DockStyle.Fill;
+        calculateButton.TabIndex = 2;
+        calculateButton.Text = "Calculate";
+        calculateButton.UseVisualStyleBackColor = false;
+        calculateButton.Click += CalculateButton_Click;
+        // resultLabel
+        resultLabel.Dock = DockStyle.Fill;
+        resultLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        resultLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        resultLabel.Margin = new Padding(0, 8, 0, 0);
+        resultLabel.Name = "resultLabel";
         // GradesControl
-        //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
-        Controls.Add(titleLabel);
-        Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        Controls.Add(mainLayout);
+        Font = new Font("Segoe UI", 9F);
+        ForeColor = Color.FromArgb(31, 41, 55);
         Name = "GradesControl";
         Padding = new Padding(32);
-        Size = new Size(800, 600);
+        Size = new Size(964, 711);
+        Load += GradesControl_Load;
+        VisibleChanged += GradesControl_VisibleChanged;
+        mainLayout.ResumeLayout(false);
+        courseLayout.ResumeLayout(false);
+        gradesLayout.ResumeLayout(false);
+        actionsPanel.ResumeLayout(false);
+        gridPanel.ResumeLayout(false);
+        summaryLayout.ResumeLayout(false);
+        accentPanel.ResumeLayout(false);
+        calculatorLayout.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)gradesGrid).EndInit();
+        ((System.ComponentModel.ISupportInitialize)finalWeightNumeric).EndInit();
+        ((System.ComponentModel.ISupportInitialize)targetNumeric).EndInit();
         ResumeLayout(false);
     }
 
     #endregion
+
+    private TableLayoutPanel mainLayout;
+    private Label titleLabel;
+    private TableLayoutPanel courseLayout;
+    private Label courseLabel;
+    private ComboBox courseComboBox;
+    private Label gpaLabel;
+    private TableLayoutPanel gradesLayout;
+    private FlowLayoutPanel actionsPanel;
+    private Button addButton;
+    private Button editButton;
+    private Button deleteButton;
+    private Panel gridPanel;
+    private DataGridView gradesGrid;
+    private DataGridViewTextBoxColumn nameColumn;
+    private DataGridViewTextBoxColumn scoreColumn;
+    private DataGridViewTextBoxColumn maxColumn;
+    private DataGridViewTextBoxColumn percentColumn;
+    private DataGridViewTextBoxColumn weightColumn;
+    private Label messageLabel;
+    private TableLayoutPanel summaryLayout;
+    private Panel accentPanel;
+    private Label averageTitleLabel;
+    private Label averageLabel;
+    private Label weightLabel;
+    private TableLayoutPanel calculatorLayout;
+    private Label calculatorTitleLabel;
+    private Label finalWeightLabel;
+    private NumericUpDown finalWeightNumeric;
+    private Label targetLabel;
+    private NumericUpDown targetNumeric;
+    private Button calculateButton;
+    private Label resultLabel;
 }

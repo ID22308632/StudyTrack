@@ -45,6 +45,21 @@ public class GradeService : IGradeService
         return gradeRepository.GetById(id);
     }
 
+    public List<GradeItem> GetByCourse(int courseId)
+    {
+        return gradeRepository.GetByCourse(courseId);
+    }
+
+    public double GetPercentage(GradeItem gradeItem)
+    {
+        return gradeItem.ScoreObtained / gradeItem.MaxScore * 100.0;
+    }
+
+    public double GetTotalWeight(IEnumerable<GradeItem> gradeItems)
+    {
+        return gradeItems.Sum(item => item.WeightPercent);
+    }
+
     public double GetCurrentAverage(int courseId)
     {
         return CalculateCurrentAverage(gradeRepository.GetByCourse(courseId));
@@ -77,7 +92,7 @@ public class GradeService : IGradeService
         }
 
         List<GradeItem> gradeItems = gradeRepository.GetByCourse(courseId);
-        if (finalWeightPercent < 100 && gradeItems.Sum(item => item.WeightPercent) <= 0)
+        if (finalWeightPercent < 100 && GetTotalWeight(gradeItems) <= 0)
         {
             throw new ValidationException("Enter at least one grade with a positive weight before estimating the final score.");
         }
@@ -99,7 +114,7 @@ public class GradeService : IGradeService
         foreach (Course course in courseRepository.GetAll())
         {
             List<GradeItem> gradeItems = gradeRepository.GetByCourse(course.Id);
-            if (course.Credits <= 0 || gradeItems.Sum(item => item.WeightPercent) <= 0)
+            if (course.Credits <= 0 || GetTotalWeight(gradeItems) <= 0)
             {
                 continue;
             }
@@ -113,26 +128,47 @@ public class GradeService : IGradeService
         return totalCredits > 0 ? weightedPoints / totalCredits : 0;
     }
 
-    private void Validate(GradeItem gradeItem)
+    /// <summary>
+    /// Share the same field errors between the editor and both save operations.
+    /// </summary>
+    public Dictionary<string, string> GetValidationErrors(GradeItem gradeItem)
     {
+        Dictionary<string, string> errors = new Dictionary<string, string>();
         if (gradeItem is null)
         {
-            throw new ValidationException("A grade item is required.");
+            errors[nameof(GradeItem)] = "A grade item is required.";
+            return errors;
+        }
+
+        if (string.IsNullOrWhiteSpace(gradeItem.Name))
+        {
+            errors[nameof(GradeItem.Name)] = "Enter a name for this grade.";
         }
 
         if (!double.IsFinite(gradeItem.MaxScore) || gradeItem.MaxScore <= 0)
         {
-            throw new ValidationException("Maximum score must be greater than 0.");
+            errors[nameof(GradeItem.MaxScore)] = "Maximum score must be greater than 0.";
         }
 
         if (!double.IsFinite(gradeItem.ScoreObtained) || gradeItem.ScoreObtained < 0 || gradeItem.ScoreObtained > gradeItem.MaxScore)
         {
-            throw new ValidationException("Score must be between 0 and the maximum score.");
+            errors[nameof(GradeItem.ScoreObtained)] = "Score must be between 0 and the maximum score.";
         }
 
         if (!double.IsFinite(gradeItem.WeightPercent) || gradeItem.WeightPercent < 0 || gradeItem.WeightPercent > 100)
         {
-            throw new ValidationException("Grade weight must be between 0 and 100 percent.");
+            errors[nameof(GradeItem.WeightPercent)] = "Grade weight must be between 0 and 100 percent.";
+        }
+
+        return errors;
+    }
+
+    private void Validate(GradeItem gradeItem)
+    {
+        Dictionary<string, string> errors = GetValidationErrors(gradeItem);
+        if (errors.Count > 0)
+        {
+            throw new ValidationException(errors.Values.First());
         }
 
         if (courseRepository.GetById(gradeItem.CourseId) is null)
@@ -141,16 +177,15 @@ public class GradeService : IGradeService
         }
     }
 
-    private static double CalculateCurrentAverage(List<GradeItem> gradeItems)
+    private double CalculateCurrentAverage(List<GradeItem> gradeItems)
     {
-        double totalWeight = gradeItems.Sum(item => item.WeightPercent);
+        double totalWeight = GetTotalWeight(gradeItems);
         if (totalWeight <= 0)
         {
             return 0;
         }
 
-        double weightedPercentages = gradeItems.Sum(item =>
-            (item.ScoreObtained / item.MaxScore * 100.0) * item.WeightPercent);
+        double weightedPercentages = gradeItems.Sum(item => GetPercentage(item) * item.WeightPercent);
 
         return weightedPercentages / totalWeight;
     }
