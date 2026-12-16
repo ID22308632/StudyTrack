@@ -27,9 +27,7 @@ partial class CourseCardControl
         courseNameLabel = new Label();
         codeLabel = new Label();
         instructorLabel = new Label();
-        creditsLabel = new Label();
         assignmentCountLabel = new Label();
-        completedCountLabel = new Label();
         averageLabel = new Label();
         cardToolTip = new ToolTip(components);
         cardLayout.SuspendLayout();
@@ -40,7 +38,7 @@ partial class CourseCardControl
         colorBarPanel.BackColor = Color.FromArgb(139, 30, 63);
         colorBarPanel.Dock = DockStyle.Left;
         colorBarPanel.Name = "colorBarPanel";
-        colorBarPanel.Size = new Size(6, 246);
+        colorBarPanel.Size = new Size(8, 186);
         colorBarPanel.TabIndex = 0;
         colorBarPanel.Click += CardPart_Click;
         colorBarPanel.DoubleClick += CardPart_DoubleClick;
@@ -52,22 +50,18 @@ partial class CourseCardControl
         cardLayout.Controls.Add(courseNameLabel, 0, 0);
         cardLayout.Controls.Add(codeLabel, 0, 1);
         cardLayout.Controls.Add(instructorLabel, 0, 2);
-        cardLayout.Controls.Add(creditsLabel, 0, 3);
-        cardLayout.Controls.Add(assignmentCountLabel, 0, 4);
-        cardLayout.Controls.Add(completedCountLabel, 0, 5);
-        cardLayout.Controls.Add(averageLabel, 0, 6);
+        cardLayout.Controls.Add(assignmentCountLabel, 0, 3);
+        cardLayout.Controls.Add(averageLabel, 0, 4);
         cardLayout.Dock = DockStyle.Fill;
         cardLayout.Margin = new Padding(0);
         cardLayout.Name = "cardLayout";
-        cardLayout.Padding = new Padding(14, 12, 12, 12);
-        cardLayout.RowCount = 7;
-        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
-        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
-        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+        cardLayout.Padding = new Padding(12);
+        cardLayout.RowCount = 5;
+        cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 24F));
+        cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 19F));
+        cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 19F));
+        cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 19F));
+        cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 19F));
         cardLayout.TabIndex = 1;
         cardLayout.Click += CardPart_Click;
         cardLayout.DoubleClick += CardPart_DoubleClick;
@@ -75,13 +69,15 @@ partial class CourseCardControl
         // courseNameLabel
         //
         courseNameLabel.AutoEllipsis = true;
+        courseNameLabel.AutoSize = false;
         courseNameLabel.Dock = DockStyle.Fill;
-        courseNameLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point);
+        courseNameLabel.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Point);
         courseNameLabel.ForeColor = Color.FromArgb(31, 41, 55);
         courseNameLabel.Margin = new Padding(0);
         courseNameLabel.Name = "courseNameLabel";
         courseNameLabel.Text = "Course name";
         courseNameLabel.TextAlign = ContentAlignment.MiddleLeft;
+        courseNameLabel.UseMnemonic = false;
         courseNameLabel.Click += CardPart_Click;
         courseNameLabel.DoubleClick += CardPart_DoubleClick;
         //
@@ -89,11 +85,12 @@ partial class CourseCardControl
         //
         codeLabel.AutoEllipsis = true;
         codeLabel.Dock = DockStyle.Fill;
-        codeLabel.ForeColor = Color.FromArgb(95, 95, 105);
+        codeLabel.ForeColor = Color.FromArgb(54, 54, 63);
         codeLabel.Margin = new Padding(0);
         codeLabel.Name = "codeLabel";
-        codeLabel.Text = "Code:";
+        codeLabel.Text = "Code: | Credits: 0";
         codeLabel.TextAlign = ContentAlignment.MiddleLeft;
+        codeLabel.UseMnemonic = false;
         codeLabel.Click += CardPart_Click;
         codeLabel.DoubleClick += CardPart_DoubleClick;
         //
@@ -101,24 +98,14 @@ partial class CourseCardControl
         //
         instructorLabel.AutoEllipsis = true;
         instructorLabel.Dock = DockStyle.Fill;
-        instructorLabel.ForeColor = Color.FromArgb(95, 95, 105);
+        instructorLabel.ForeColor = Color.FromArgb(54, 54, 63);
         instructorLabel.Margin = new Padding(0);
         instructorLabel.Name = "instructorLabel";
         instructorLabel.Text = "Instructor:";
         instructorLabel.TextAlign = ContentAlignment.MiddleLeft;
+        instructorLabel.UseMnemonic = false;
         instructorLabel.Click += CardPart_Click;
         instructorLabel.DoubleClick += CardPart_DoubleClick;
-        //
-        // creditsLabel
-        //
-        creditsLabel.Dock = DockStyle.Fill;
-        creditsLabel.ForeColor = Color.FromArgb(54, 54, 63);
-        creditsLabel.Margin = new Padding(0);
-        creditsLabel.Name = "creditsLabel";
-        creditsLabel.Text = "Credits: 0";
-        creditsLabel.TextAlign = ContentAlignment.MiddleLeft;
-        creditsLabel.Click += CardPart_Click;
-        creditsLabel.DoubleClick += CardPart_DoubleClick;
         //
         // assignmentCountLabel
         //
@@ -126,21 +113,10 @@ partial class CourseCardControl
         assignmentCountLabel.ForeColor = Color.FromArgb(54, 54, 63);
         assignmentCountLabel.Margin = new Padding(0);
         assignmentCountLabel.Name = "assignmentCountLabel";
-        assignmentCountLabel.Text = "Assignments: 0";
+        assignmentCountLabel.Text = "Assignments: 0  |  Completed: 0";
         assignmentCountLabel.TextAlign = ContentAlignment.MiddleLeft;
         assignmentCountLabel.Click += CardPart_Click;
         assignmentCountLabel.DoubleClick += CardPart_DoubleClick;
-        //
-        // completedCountLabel
-        //
-        completedCountLabel.Dock = DockStyle.Fill;
-        completedCountLabel.ForeColor = Color.FromArgb(54, 54, 63);
-        completedCountLabel.Margin = new Padding(0);
-        completedCountLabel.Name = "completedCountLabel";
-        completedCountLabel.Text = "Completed: 0";
-        completedCountLabel.TextAlign = ContentAlignment.MiddleLeft;
-        completedCountLabel.Click += CardPart_Click;
-        completedCountLabel.DoubleClick += CardPart_DoubleClick;
         //
         // averageLabel
         //
@@ -162,12 +138,13 @@ partial class CourseCardControl
         Controls.Add(colorBarPanel);
         Cursor = Cursors.Hand;
         Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-        Margin = new Padding(0, 0, 16, 16);
+        Margin = new Padding(10);
+        MinimumSize = new Size(420, 190);
         Name = "CourseCardControl";
         Padding = new Padding(2);
-        Size = new Size(310, 250);
-        cardLayout.ResumeLayout(false);
-        ResumeLayout(false);
+        Size = new Size(420, 190);
+        cardLayout.ResumeLayout(true);
+        ResumeLayout(true);
     }
 
     #endregion
@@ -177,9 +154,7 @@ partial class CourseCardControl
     private Label courseNameLabel;
     private Label codeLabel;
     private Label instructorLabel;
-    private Label creditsLabel;
     private Label assignmentCountLabel;
-    private Label completedCountLabel;
     private Label averageLabel;
     private ToolTip cardToolTip;
 }

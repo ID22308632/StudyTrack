@@ -35,13 +35,11 @@ public partial class CourseCardControl : UserControl
     {
         CourseId = course.Id;
         courseNameLabel.Text = course.Name;
-        codeLabel.Text = $"Code: {course.Code}";
+        codeLabel.Text = $"Code: {course.Code} | Credits: {course.Credits}";
         instructorLabel.Text = $"Instructor: {course.Instructor}";
-        creditsLabel.Text = $"Credits: {course.Credits}";
-        assignmentCountLabel.Text = $"Assignments: {assignmentCount}";
-        completedCountLabel.Text = $"Completed: {completedCount}";
+        assignmentCountLabel.Text = $"Assignments: {assignmentCount}  |  Completed: {completedCount}";
         averageLabel.Text = currentAverage.HasValue
-            ? $"Average: {currentAverage.Value:0.#}%"
+            ? $"Grade average: {currentAverage.Value:0.#}%"
             : "No grades yet";
         cardToolTip.SetToolTip(courseNameLabel, course.Name);
         cardToolTip.SetToolTip(codeLabel, codeLabel.Text);
