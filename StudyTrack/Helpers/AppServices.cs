@@ -22,6 +22,8 @@ public static class AppServices
     public static IGradeService GradeService { get; } = new GradeService(GradeRepository, CourseRepository);
     public static IStatsService StatsService { get; } = new StatsService(
         AssignmentRepository, CourseRepository, StudySessionRepository);
+    public static ISettingsService SettingsService { get; } = new SettingsService();
+    public static IReminderService ReminderService { get; } = new ReminderService(AssignmentService, SettingsService);
 
     /// <summary>
     /// Called once from Program before the main form opens to prepare the database.
