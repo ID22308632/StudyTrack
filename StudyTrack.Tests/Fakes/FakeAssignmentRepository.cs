@@ -77,7 +77,7 @@ internal class FakeAssignmentRepository : IAssignmentRepository
     }
 
     public List<Assignment> GetDueBetween(DateTime startDate, DateTime endDate) =>
-        assignments.Where(item => item.DueDate >= startDate && item.DueDate <= endDate).Select(Copy).ToList();
+        GetAll().Where(item => item.DueDate >= startDate && item.DueDate <= endDate).ToList();
 
     // Keep edits separate from stored values until the service calls Update.
     private static Assignment Copy(Assignment item) => new Assignment
