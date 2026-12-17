@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using StudyTrack.Forms;
 
 namespace StudyTrack.Helpers;
@@ -32,6 +33,10 @@ public static class ThemeManager
             if (control is Button or NumericUpDown)
                 control.EnabledChanged += Control_EnabledChanged;
 
+            // Windows forgets the scroll bar style when it recreates a control's window.
+            if (HasNativeScrollBars(control))
+                control.HandleCreated += Control_HandleCreated;
+
             if (control is Button button)
             {
                 MouseOver = button.FlatAppearance.MouseOverBackColor;
@@ -43,6 +48,30 @@ public static class ThemeManager
     private static void Control_EnabledChanged(object? sender, EventArgs e)
     {
         Apply(sender as Control);
+    }
+
+    private static void Control_HandleCreated(object? sender, EventArgs e)
+    {
+        if (sender is Control control) ApplyNativeScrollBars(control);
+    }
+
+    // Scroll bars are drawn by Windows, not by WinForms, so BackColor does not change them.
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    private static extern int SetWindowTheme(IntPtr window, string? subAppName, string? subIdList);
+
+    private static bool HasNativeScrollBars(Control control) =>
+        control is ScrollBar or TextBoxBase or ListBox ||
+        (control is ScrollableControl scrollable && scrollable.AutoScroll && control is not Form);
+
+    /// <summary>
+    /// Uses the dark scroll bars built into Windows 10 and 11 in Dark mode, and the normal
+    /// ones in Light mode. Older Windows versions simply keep the normal style.
+    /// </summary>
+    private static void ApplyNativeScrollBars(Control control)
+    {
+        if (!control.IsHandleCreated || control.IsDisposed) return;
+        bool dark = Current == ThemePalette.Dark;
+        SetWindowTheme(control.Handle, dark ? "DarkMode_Explorer" : null, null);
     }
 
     public static void SetTheme(string? name)
@@ -145,6 +174,8 @@ public static class ThemeManager
                     ApplyGrid(grid);
                     break;
             }
+
+            if (HasNativeScrollBars(root)) ApplyNativeScrollBars(root);
         }
         catch (Exception exception)
         {
