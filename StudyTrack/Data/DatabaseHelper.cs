@@ -64,9 +64,9 @@ public static class DatabaseHelper
         }
         catch (Exception exception)
         {
-            throw new InvalidOperationException(
-                $"Could not initialize the StudyTrack database at '{databasePath}'. {exception.Message}",
-                exception);
+            // Covers every startup step: creating the folder, opening the file and the first
+            // query (a non-SQLite file only fails once SQLite reads it). The file is left untouched.
+            throw new DatabaseStartupException(databasePath, exception);
         }
     }
 
