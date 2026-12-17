@@ -64,11 +64,9 @@ partial class DashboardControl
         mainLayout.RowCount = 4;
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 112F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 264F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        mainLayout.Dock = DockStyle.Top;
-        // 440 for the fixed rows, 12 for the gap and 208 for both charts.
-        mainLayout.MinimumSize = new Size(0, 660);
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 53F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 47F));
+        mainLayout.Dock = DockStyle.Fill;
         mainLayout.Margin = new Padding(0);
         mainLayout.Name = "mainLayout";
         mainLayout.Controls.Add(titleLabel, 0, 0);
@@ -242,7 +240,8 @@ partial class DashboardControl
         deadlinesGrid.DefaultCellStyle = rowStyle;
         deadlinesGrid.ColumnHeadersHeight = 32;
         deadlinesGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        deadlinesGrid.RowTemplate.Height = 36;
+        deadlinesGrid.RowTemplate.MinimumHeight = 36;
+        deadlinesGrid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
         deadlinesGrid.AutoGenerateColumns = false;
         deadlinesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         deadlinesGrid.Columns.AddRange(new DataGridViewColumn[] { titleColumn, courseColumn, dueDateColumn, urgencyColumn });
@@ -263,6 +262,7 @@ partial class DashboardControl
         deadlinesGrid.CellPainting += DeadlinesGrid_CellPainting;
         deadlinesGrid.DataError += DeadlinesGrid_DataError;
         titleColumn.Name = "titleColumn";
+        titleColumn.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
         titleColumn.HeaderText = "Title";
         titleColumn.FillWeight = 38F;
         titleColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -271,6 +271,7 @@ partial class DashboardControl
         courseColumn.FillWeight = 27F;
         courseColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         courseStyle.Padding = new Padding(20, 0, 0, 0);
+        courseStyle.WrapMode = DataGridViewTriState.True;
         courseColumn.DefaultCellStyle = courseStyle;
         dueDateColumn.Name = "dueDateColumn";
         dueDateColumn.HeaderText = "Due date";
@@ -292,7 +293,6 @@ partial class DashboardControl
         // DashboardControl
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        AutoScroll = true;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
         Font = new Font("Segoe UI", 9F);
@@ -301,7 +301,6 @@ partial class DashboardControl
         Size = new Size(900, 650);
         Load += DashboardControl_Load;
         VisibleChanged += DashboardControl_VisibleChanged;
-        Resize += DashboardControl_Resize;
         mainLayout.ResumeLayout(false);
         summaryLayout.ResumeLayout(false);
         deadlinesGroup.ResumeLayout(false);

@@ -122,7 +122,13 @@ public static class ThemeManager
                     root.BackColor = Current.InputBack;
                     root.ForeColor = Current.InputText;
                     if (root is ComboBox combo)
+                    {
                         combo.FlatStyle = dark ? FlatStyle.Flat : FlatStyle.Standard;
+                        // Windows otherwise paints the closed dropdown in system colours.
+                        combo.DrawItem -= DrawDarkItem;
+                        if (dark) combo.DrawItem += DrawDarkItem;
+                        combo.DrawMode = dark ? DrawMode.OwnerDrawFixed : DrawMode.Normal;
+                    }
                     if (root is DateTimePicker picker)
                     {
                         picker.CalendarMonthBackground = Current.InputBack;
@@ -145,6 +151,25 @@ public static class ThemeManager
             // A control being closed or recreated must not interrupt navigation.
             Debug.WriteLine(exception);
         }
+    }
+
+    private static void DrawDarkItem(object? sender, DrawItemEventArgs e)
+    {
+        if (sender is not ComboBox combo) return;
+
+        bool highlight = e.State.HasFlag(DrawItemState.Selected) &&
+                         !e.State.HasFlag(DrawItemState.ComboBoxEdit);
+        using var background = new SolidBrush(highlight ? Current.Accent : Current.InputBack);
+        e.Graphics.FillRectangle(background, e.Bounds);
+
+        string? text = e.Index >= 0 && e.Index < combo.Items.Count
+            ? combo.GetItemText(combo.Items[e.Index])
+            : combo.Text;
+        TextRenderer.DrawText(e.Graphics, text, combo.Font, e.Bounds,
+            highlight ? Color.White : Current.InputText,
+            TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter |
+            TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+        e.DrawFocusRectangle();
     }
 
     private static bool IsMutedCaption(Color color)

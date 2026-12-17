@@ -109,14 +109,6 @@ public partial class DashboardControl : UserControl
         return Color.Gray;
     }
 
-    private void DashboardControl_Resize(object? sender, EventArgs e)
-    {
-        // WinForms scales the minimum with the fixed rows. AutoScroll handles shorter windows.
-        int height = Math.Max(mainLayout.MinimumSize.Height, ClientSize.Height - Padding.Vertical);
-        if (mainLayout.Height != height)
-            mainLayout.Height = height;
-    }
-
     private void DeadlinesGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
     {
         if (e.ColumnIndex == urgencyColumn.Index && e.Value is string urgency && e.CellStyle != null)

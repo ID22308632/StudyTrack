@@ -328,7 +328,8 @@ partial class AssignmentsControl
         assignmentsGrid.Name = "assignmentsGrid";
         assignmentsGrid.ReadOnly = true;
         assignmentsGrid.RowHeadersVisible = false;
-        assignmentsGrid.RowTemplate.Height = 38;
+        assignmentsGrid.RowTemplate.MinimumHeight = 38;
+        assignmentsGrid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
         assignmentsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         assignmentsGrid.TabIndex = 2;
         assignmentsGrid.CellContentClick += AssignmentsGrid_CellContentClick;
@@ -351,8 +352,9 @@ partial class AssignmentsControl
         // titleColumn
         //
         textStyle.Padding = new Padding(4, 0, 4, 0);
-        titleColumn.DefaultCellStyle = textStyle;
-        titleColumn.FillWeight = 19F;
+        titleColumn.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+        titleColumn.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        titleColumn.FillWeight = 18F;
         titleColumn.HeaderText = "Title";
         titleColumn.MinimumWidth = 90;
         titleColumn.Name = "titleColumn";
@@ -362,6 +364,7 @@ partial class AssignmentsControl
         // courseColumn
         //
         courseStyle.Padding = new Padding(20, 0, 0, 0);
+        courseStyle.WrapMode = DataGridViewTriState.True;
         courseColumn.DefaultCellStyle = courseStyle;
         courseColumn.FillWeight = 17F;
         courseColumn.HeaderText = "Course";
@@ -394,7 +397,7 @@ partial class AssignmentsControl
         //
         // categoryColumn
         //
-        categoryColumn.DefaultCellStyle = textStyle;
+        categoryColumn.DefaultCellStyle.Padding = new Padding(1, 0, 1, 0);
         categoryColumn.FillWeight = 11F;
         categoryColumn.HeaderText = "Category";
         categoryColumn.MinimumWidth = 75;
@@ -404,7 +407,7 @@ partial class AssignmentsControl
         //
         // urgencyColumn
         //
-        urgencyColumn.DefaultCellStyle = textStyle;
+        urgencyColumn.DefaultCellStyle.Padding = new Padding(1, 0, 1, 0);
         urgencyColumn.FillWeight = 12F;
         urgencyColumn.HeaderText = "Urgency";
         urgencyColumn.MinimumWidth = 80;
@@ -417,7 +420,7 @@ partial class AssignmentsControl
         progressStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
         progressStyle.Padding = new Padding(4, 0, 4, 0);
         progressColumn.DefaultCellStyle = progressStyle;
-        progressColumn.FillWeight = 10F;
+        progressColumn.FillWeight = 11F;
         progressColumn.HeaderText = "Progress";
         progressColumn.MinimumWidth = 65;
         progressColumn.Name = "progressColumn";
