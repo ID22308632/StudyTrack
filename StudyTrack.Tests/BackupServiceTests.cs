@@ -9,18 +9,26 @@ public class BackupServiceTests : IDisposable
     private readonly DirectoryInfo folder = Directory.CreateTempSubdirectory("StudyTrackBackupTests-");
     private readonly string database;
     private readonly string backup;
-    private readonly string safety;
+    // The single safety file older versions overwrote on every restore. It must be left alone now.
+    private readonly string legacySafety;
     private readonly BackupService service;
+    private DateTime now = new DateTime(2026, 12, 17, 20, 15, 30, 123);
 
     public BackupServiceTests()
     {
         database = Path.Combine(folder.FullName, "studytrack.db");
         backup = Path.Combine(folder.FullName, "backup.db");
-        safety = Path.Combine(folder.FullName, "studytrack.before-restore.db");
-        service = new BackupService(database);
+        legacySafety = Path.Combine(folder.FullName, "studytrack.before-restore.db");
+        service = new BackupService(database, () => now);
     }
 
     public void Dispose() => folder.Delete(recursive: true);
+
+    // Timestamped safety copies, oldest name first.
+    private string[] SafetyCopies() => folder.GetFiles("studytrack.before-restore-*.db")
+        .Select(file => file.Name).Order(StringComparer.Ordinal).ToArray();
+
+    private string SafetyPath(string name) => Path.Combine(folder.FullName, name);
 
     // Small SQLite fixtures with the table names checked by the restore service.
     // The course name identifies which version of the database we are reading.
@@ -78,7 +86,7 @@ public class BackupServiceTests : IDisposable
 
         Assert.Equal("Current", ReadName(backup));
         Assert.Equal("Current", ReadName(database));
-        Assert.False(File.Exists(safety));
+        Assert.Empty(SafetyCopies());
     }
 
     [Fact]
@@ -88,12 +96,14 @@ public class BackupServiceTests : IDisposable
         service.BackupDatabase(backup);
         File.Delete(database);
         CreateDatabase(database, "Updated");
-        CreateDatabase(safety, "Older safety copy");
+        CreateDatabase(legacySafety, "Older safety copy");
 
         service.RestoreDatabase(backup);
 
         Assert.Equal("Original", ReadName(database));
-        Assert.Equal("Updated", ReadName(safety));
+        Assert.Equal(new[] { "studytrack.before-restore-20261217-201530-123.db" }, SafetyCopies());
+        Assert.Equal("Updated", ReadName(SafetyPath(SafetyCopies()[0])));
+        Assert.Equal("Older safety copy", ReadName(legacySafety));
         Assert.Equal("Original", ReadName(backup));
         Assert.Empty(folder.GetFiles("*.tmp"));
     }
@@ -102,13 +112,64 @@ public class BackupServiceTests : IDisposable
     public void Restore_FromSafetyCopySwapsVersionsWithoutLosingEither()
     {
         CreateDatabase(database, "Current");
-        CreateDatabase(safety, "Previous");
+        CreateDatabase(legacySafety, "Previous");
 
-        service.RestoreDatabase(safety);
+        service.RestoreDatabase(legacySafety);
 
         Assert.Equal("Previous", ReadName(database));
-        Assert.Equal("Current", ReadName(safety));
+        Assert.Equal("Previous", ReadName(legacySafety));
+        Assert.Equal("Current", ReadName(SafetyPath(Assert.Single(SafetyCopies()))));
         Assert.Empty(folder.GetFiles("*.tmp"));
+    }
+
+    [Fact]
+    public void RestoreTwice_KeepsTheOriginalDataInTheFirstSafetyCopy()
+    {
+        // The reported bug: the second restore used to overwrite the only copy of the original data.
+        string backupA = Path.Combine(folder.FullName, "backup-a.db");
+        string backupB = Path.Combine(folder.FullName, "backup-b.db");
+        CreateDatabase(database, "Original");
+        CreateDatabase(backupA, "Backup A");
+        CreateDatabase(backupB, "Backup B");
+
+        service.RestoreDatabase(backupA);
+        now = now.AddMinutes(1);
+        service.RestoreDatabase(backupB);
+
+        Assert.Equal("Backup B", ReadName(database));
+        string[] copies = SafetyCopies();
+        Assert.Equal(new[]
+        {
+            "studytrack.before-restore-20261217-201530-123.db",
+            "studytrack.before-restore-20261217-201630-123.db"
+        }, copies);
+        Assert.Equal("Original", ReadName(SafetyPath(copies[0])));
+        Assert.Equal("Backup A", ReadName(SafetyPath(copies[1])));
+    }
+
+    [Fact]
+    public void RestoresWithinTheSameMillisecond_GetNumberedNamesInsteadOfOverwriting()
+    {
+        CreateDatabase(database, "First");
+        CreateDatabase(backup, "Backup");
+
+        service.RestoreDatabase(backup);
+        File.Delete(database);
+        CreateDatabase(database, "Second");
+        service.RestoreDatabase(backup);
+        File.Delete(database);
+        CreateDatabase(database, "Third");
+        service.RestoreDatabase(backup);
+
+        Assert.Equal(new[]
+        {
+            "studytrack.before-restore-20261217-201530-123-2.db",
+            "studytrack.before-restore-20261217-201530-123-3.db",
+            "studytrack.before-restore-20261217-201530-123.db"
+        }, SafetyCopies());
+        Assert.Equal("First", ReadName(SafetyPath("studytrack.before-restore-20261217-201530-123.db")));
+        Assert.Equal("Second", ReadName(SafetyPath("studytrack.before-restore-20261217-201530-123-2.db")));
+        Assert.Equal("Third", ReadName(SafetyPath("studytrack.before-restore-20261217-201530-123-3.db")));
     }
 
     [Theory]
@@ -153,7 +214,7 @@ public class BackupServiceTests : IDisposable
     public void Restore_InvalidBackupPreservesCurrentAndSafetyFiles(string kind)
     {
         CreateDatabase(database, "Current");
-        CreateDatabase(safety, "Previous");
+        CreateDatabase(legacySafety, "Previous");
         if (kind == "missing table")
             CreateDatabase(backup, "Incomplete", complete: false);
         else
@@ -163,30 +224,31 @@ public class BackupServiceTests : IDisposable
         Assert.Throws<ValidationException>(() => service.RestoreDatabase(backup));
 
         Assert.Equal("Current", ReadName(database));
-        Assert.Equal("Previous", ReadName(safety));
+        Assert.Equal("Previous", ReadName(legacySafety));
+        Assert.Empty(SafetyCopies());
         Assert.Equal(source, File.ReadAllBytes(backup));
         Assert.Empty(folder.GetFiles("*.tmp"));
     }
 
     [Fact]
-    public void Restore_LockedSafetyCopyStopsReplacementAndAllowsRetry()
+    public void Restore_WhenSafetyCopyCannotBeMadeStopsReplacementAndAllowsRetry()
     {
         CreateDatabase(database, "Current");
         CreateDatabase(backup, "Backup");
-        CreateDatabase(safety, "Previous");
 
-        using (File.Open(safety, FileMode.Open, FileAccess.Read, FileShare.None))
+        // Locking the live database stops the safety copy from being written.
+        using (File.Open(database, FileMode.Open, FileAccess.Read, FileShare.None))
         {
             Assert.ThrowsAny<IOException>(() => service.RestoreDatabase(backup));
         }
 
         Assert.Equal("Current", ReadName(database));
-        Assert.Equal("Previous", ReadName(safety));
+        Assert.Empty(SafetyCopies());
         Assert.Empty(folder.GetFiles("*.tmp"));
 
         service.RestoreDatabase(backup);
         Assert.Equal("Backup", ReadName(database));
-        Assert.Equal("Current", ReadName(safety));
+        Assert.Equal("Current", ReadName(SafetyPath(Assert.Single(SafetyCopies()))));
     }
 
     [Fact]
