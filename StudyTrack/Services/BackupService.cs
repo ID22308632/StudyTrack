@@ -9,11 +9,23 @@ namespace StudyTrack.Services;
 /// </summary>
 public class BackupService : IBackupService
 {
+    private readonly string databasePath;
+
+    public BackupService() : this(DatabaseHelper.DatabaseFilePath)
+    {
+    }
+
+    // A separate database path lets tests exercise restore without touching user data.
+    public BackupService(string databasePath)
+    {
+        this.databasePath = Path.GetFullPath(databasePath);
+    }
+
     public void BackupDatabase(string destinationPath)
     {
         CheckPath(destinationPath);
         SqliteConnection.ClearAllPools();
-        File.Copy(DatabaseHelper.DatabaseFilePath, destinationPath, overwrite: true);
+        File.Copy(databasePath, destinationPath, overwrite: true);
     }
 
     public void RestoreDatabase(string sourcePath)
@@ -24,7 +36,6 @@ public class BackupService : IBackupService
             throw new ValidationException("The selected backup could not be found. Please choose another file.");
         }
 
-        string databasePath = DatabaseHelper.DatabaseFilePath;
         string safetyPath = Path.ChangeExtension(databasePath, "before-restore.db");
         string temporaryPath = databasePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
@@ -46,10 +57,10 @@ public class BackupService : IBackupService
         }
     }
 
-    private static void CheckPath(string path)
+    private void CheckPath(string path)
     {
         if (string.IsNullOrWhiteSpace(path) ||
-            string.Equals(Path.GetFullPath(path), DatabaseHelper.DatabaseFilePath, StringComparison.OrdinalIgnoreCase))
+            string.Equals(Path.GetFullPath(path), databasePath, StringComparison.OrdinalIgnoreCase))
         {
             throw new ValidationException("Choose a backup file separate from the current StudyTrack database.");
         }
