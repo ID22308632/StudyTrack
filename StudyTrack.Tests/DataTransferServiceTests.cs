@@ -101,11 +101,14 @@ public class DataTransferServiceTests : IDisposable
         Assert.Equal((task.Priority, task.Category, task.Status), (saved.Priority, saved.Category, saved.Status));
     }
 
-    [Fact]
-    public void RoundTrip_CurrentlyDropsDeadlineSeconds()
+    [Theory]
+    [InlineData(59, 0)]
+    [InlineData(0, 1)]
+    [InlineData(12, 1234567)]
+    public void RoundTrip_PreservesDeadlineSecondsAndFractionalTicks(int seconds, int extraTicks)
     {
         var task = Sample();
-        task.DueDate = new DateTime(2001, 1, 2, 12, 30, 59);
+        task.DueDate = new DateTime(2001, 1, 2, 12, 30, seconds).AddTicks(extraTicks);
         int id = assignments.Add(task);
         service.ExportAssignmentsToCsv(path);
         assignments.Delete(id);
@@ -113,7 +116,7 @@ public class DataTransferServiceTests : IDisposable
         var result = service.ImportAssignmentsFromCsv(path);
 
         Assert.Equal(1, result.ImportedCount);
-        Assert.Equal(new DateTime(2001, 1, 2, 12, 30, 0), Assert.Single(assignments.GetAll()).DueDate);
+        Assert.Equal(task.DueDate, Assert.Single(assignments.GetAll()).DueDate);
     }
 
     [Fact]
@@ -195,10 +198,13 @@ public class DataTransferServiceTests : IDisposable
         Assert.Equal(0, assignments.AddAttempts);
     }
 
-    [Fact]
-    public void ExportedCourseWithAmbiguousName_CannotBeReimported()
+    [Theory]
+    [InlineData("Math")]
+    [InlineData("MATH")]
+    [InlineData(" Math ")]
+    public void ExportedCourseWithAmbiguousName_CannotBeReimported(string otherName)
     {
-        courses.Add(new Course { Name = " MATH " });
+        courses.Add(new Course { Name = otherName, Code = "MATH2" });
         int id = assignments.Add(Sample());
         service.ExportAssignmentsToCsv(path);
         assignments.Delete(id);

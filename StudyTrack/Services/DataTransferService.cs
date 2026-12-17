@@ -12,6 +12,7 @@ namespace StudyTrack.Services;
 public class DataTransferService : IDataTransferService
 {
     private const string DateFormat = "yyyy-MM-dd HH:mm";
+    private const string PreciseDateFormat = DateFormat + ":ss.FFFFFFF";
     private static readonly string[] Headers =
     {
         "Title", "Course", "DueDate", "Priority", "Category", "Status", "EstimatedHours", "Description"
@@ -41,7 +42,7 @@ public class DataTransferService : IDataTransferService
             {
                 assignment.Title,
                 courses[assignment.CourseId],
-                assignment.DueDate.ToString(DateFormat, CultureInfo.InvariantCulture),
+                FormatDueDate(assignment.DueDate),
                 assignment.Priority.ToString(),
                 assignment.Category.ToString(),
                 assignment.Status.ToString(),
@@ -154,11 +155,18 @@ public class DataTransferService : IDataTransferService
         };
     }
 
+    private static string FormatDueDate(DateTime dueDate)
+    {
+        // Keep whole-minute deadlines compact and preserve any finer precision.
+        string format = dueDate.Ticks % TimeSpan.TicksPerMinute == 0 ? DateFormat : PreciseDateFormat;
+        return dueDate.ToString(format, CultureInfo.InvariantCulture);
+    }
+
     private static DateTime ReadDueDate(string text)
     {
         CultureInfo invariant = CultureInfo.InvariantCulture;
         if (DateTime.TryParseExact(text, DateFormat, invariant, DateTimeStyles.None, out DateTime dueDate) ||
-            DateTime.TryParseExact(text, "yyyy-MM-dd HH:mm:ss", invariant, DateTimeStyles.None, out dueDate))
+            DateTime.TryParseExact(text, PreciseDateFormat, invariant, DateTimeStyles.None, out dueDate))
             return dueDate;
 
         TimeOnly endOfDay = new TimeOnly(23, 59);
