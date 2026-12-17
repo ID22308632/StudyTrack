@@ -53,6 +53,7 @@ public class TasksPerCourseChart : Control
             using Font labels = new Font("Segoe UI", 9F);
             using SolidBrush accent = new SolidBrush(palette.AccentOnPanel);
             using SolidBrush values = new SolidBrush(ForeColor);
+            using SolidBrush badgeBack = new SolidBrush(CourseAccent.BadgeBack);
             using StringFormat centered = new StringFormat
             {
                 Alignment = StringAlignment.Center,
@@ -88,13 +89,25 @@ public class TasksPerCourseChart : Control
                 float height = plot.Height * (bar.Count / (float)maximum);
                 float x = plot.Left + index * slotWidth;
                 float y = plot.Bottom - height;
-                using SolidBrush brush = new SolidBrush(bar.Color);
                 if (height > 0)
-                    graphics.FillRectangle(brush, x + (slotWidth - barWidth) / 2, y, barWidth, height);
+                {
+                    float left = x + (slotWidth - barWidth) / 2;
+                    using SolidBrush brush = new SolidBrush(bar.Color);
+                    graphics.FillRectangle(brush, left, y, barWidth, height);
+                    RectangleF barTop = new RectangleF(left, y, barWidth, Math.Min(18, height));
+                    CourseAccent.DrawStripes(graphics, barTop, stripeCount: 3);
+                }
+
                 graphics.DrawString(bar.Count.ToString(), labels, values,
                     new RectangleF(x, y - 22, slotWidth, 20), centered);
-                graphics.DrawString(bar.Code, labels, muted,
-                    new RectangleF(x, plot.Bottom + 6, slotWidth, 24), centered);
+                float badgeWidth = Math.Min(84, slotWidth - 4);
+                if (badgeWidth > 0)
+                {
+                    RectangleF badge = new RectangleF(x + (slotWidth - badgeWidth) / 2,
+                        plot.Bottom + 6, badgeWidth, 24);
+                    graphics.FillRectangle(badgeBack, badge);
+                    graphics.DrawString(bar.Code, labels, Brushes.White, badge, centered);
+                }
             }
         }
         catch (Exception exception)

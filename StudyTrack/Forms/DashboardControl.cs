@@ -122,11 +122,14 @@ public partial class DashboardControl : UserControl
         {
             e.Paint(e.ClipBounds, DataGridViewPaintParts.All);
             Color color = deadlinesGrid.Rows[e.RowIndex].Cells[e.ColumnIndex].Tag is Color value ? value : Color.Gray;
-            Rectangle square = new Rectangle(e.CellBounds.Left + 5, e.CellBounds.Top + (e.CellBounds.Height - 10) / 2, 10, 10);
+            int size = LogicalToDeviceUnits(14);
+            Rectangle swatch = new Rectangle(e.CellBounds.Left + LogicalToDeviceUnits(5),
+                e.CellBounds.Top + (e.CellBounds.Height - size) / 2, size, size);
             using SolidBrush brush = new SolidBrush(color);
-            using Pen border = new Pen(Color.Gray);
-            e.Graphics.FillRectangle(brush, square);
-            e.Graphics.DrawRectangle(border, square);
+            using Pen border = new Pen(ThemeManager.Current.DrawingLine);
+            e.Graphics.FillRectangle(brush, swatch);
+            CourseAccent.DrawStripes(e.Graphics, swatch, stripeCount: 2);
+            e.Graphics.DrawRectangle(border, swatch);
             e.Handled = true;
         }
         catch (Exception exception)

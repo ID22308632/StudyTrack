@@ -23,6 +23,7 @@ partial class CourseCardControl
     {
         components = new System.ComponentModel.Container();
         colorBarPanel = new Panel();
+        courseCodeLabel = new Label();
         cardLayout = new TableLayoutPanel();
         courseNameLabel = new Label();
         codeLabel = new Label();
@@ -30,18 +31,36 @@ partial class CourseCardControl
         assignmentCountLabel = new Label();
         averageLabel = new Label();
         cardToolTip = new ToolTip(components);
+        colorBarPanel.SuspendLayout();
         cardLayout.SuspendLayout();
         SuspendLayout();
         //
         // colorBarPanel
         //
         colorBarPanel.BackColor = Color.FromArgb(139, 30, 63);
-        colorBarPanel.Dock = DockStyle.Left;
+        colorBarPanel.Controls.Add(courseCodeLabel);
+        colorBarPanel.Dock = DockStyle.Top;
+        colorBarPanel.Height = 44;
         colorBarPanel.Name = "colorBarPanel";
-        colorBarPanel.Size = new Size(8, 186);
         colorBarPanel.TabIndex = 0;
+        colorBarPanel.Paint += ColorBarPanel_Paint;
         colorBarPanel.Click += CardPart_Click;
         colorBarPanel.DoubleClick += CardPart_DoubleClick;
+        //
+        // courseCodeLabel
+        //
+        courseCodeLabel.AutoEllipsis = true;
+        courseCodeLabel.BackColor = Color.FromArgb(32, 36, 45);
+        courseCodeLabel.ForeColor = Color.White;
+        courseCodeLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+        courseCodeLabel.Location = new Point(12, 9);
+        courseCodeLabel.Name = "courseCodeLabel";
+        courseCodeLabel.Size = new Size(136, 26);
+        courseCodeLabel.Text = "Course code";
+        courseCodeLabel.TextAlign = ContentAlignment.MiddleCenter;
+        courseCodeLabel.UseMnemonic = false;
+        courseCodeLabel.Click += CardPart_Click;
+        courseCodeLabel.DoubleClick += CardPart_DoubleClick;
         //
         // cardLayout
         //
@@ -88,7 +107,7 @@ partial class CourseCardControl
         codeLabel.ForeColor = Color.FromArgb(54, 54, 63);
         codeLabel.Margin = new Padding(0);
         codeLabel.Name = "codeLabel";
-        codeLabel.Text = "Code: | Credits: 0";
+        codeLabel.Text = "Credits: 0";
         codeLabel.TextAlign = ContentAlignment.MiddleLeft;
         codeLabel.UseMnemonic = false;
         codeLabel.Click += CardPart_Click;
@@ -139,10 +158,11 @@ partial class CourseCardControl
         Cursor = Cursors.Hand;
         Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
         Margin = new Padding(10);
-        MinimumSize = new Size(420, 190);
+        MinimumSize = new Size(420, 230);
         Name = "CourseCardControl";
         Padding = new Padding(2);
-        Size = new Size(420, 190);
+        Size = new Size(420, 230);
+        colorBarPanel.ResumeLayout(false);
         cardLayout.ResumeLayout(true);
         ResumeLayout(true);
     }
@@ -150,6 +170,7 @@ partial class CourseCardControl
     #endregion
 
     private Panel colorBarPanel;
+    private Label courseCodeLabel;
     private TableLayoutPanel cardLayout;
     private Label courseNameLabel;
     private Label codeLabel;

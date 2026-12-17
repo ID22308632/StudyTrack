@@ -25,6 +25,7 @@ public partial class CourseCardControl : UserControl
         cardLayout.BackColor = palette.PanelBack;
         courseNameLabel.ForeColor = palette.Text;
         Color details = palette == ThemePalette.Dark ? palette.DrawingMutedText : Color.FromArgb(54, 54, 63);
+        courseCodeLabel.BackColor = CourseAccent.BadgeBack;
         codeLabel.ForeColor = details;
         instructorLabel.ForeColor = details;
         assignmentCountLabel.ForeColor = details;
@@ -51,14 +52,15 @@ public partial class CourseCardControl : UserControl
     {
         CourseId = course.Id;
         courseNameLabel.Text = course.Name;
-        codeLabel.Text = $"Code: {course.Code} | Credits: {course.Credits}";
+        courseCodeLabel.Text = course.Code;
+        codeLabel.Text = $"Credits: {course.Credits}";
         instructorLabel.Text = $"Instructor: {course.Instructor}";
         assignmentCountLabel.Text = $"Assignments: {assignmentCount}  |  Completed: {completedCount}";
         averageLabel.Text = currentAverage.HasValue
             ? $"Grade average: {currentAverage.Value:0.#}%"
             : "No grades yet";
         cardToolTip.SetToolTip(courseNameLabel, course.Name);
-        cardToolTip.SetToolTip(codeLabel, codeLabel.Text);
+        cardToolTip.SetToolTip(courseCodeLabel, course.Code);
         cardToolTip.SetToolTip(instructorLabel, instructorLabel.Text);
         AccessibleName = course.Name;
 
@@ -72,6 +74,11 @@ public partial class CourseCardControl : UserControl
             Debug.WriteLine(exception);
             colorBarPanel.BackColor = Color.Gray;
         }
+    }
+
+    private void ColorBarPanel_Paint(object? sender, PaintEventArgs e)
+    {
+        CourseAccent.DrawStripes(e.Graphics, colorBarPanel.ClientRectangle, stripeCount: 3);
     }
 
     protected override void OnPaint(PaintEventArgs e)
