@@ -252,6 +252,40 @@ public class GradeServiceTests
         AssertAverage(second, 45);
     }
 
+    [Fact]
+    public void WeightedAverageOrNull_IsNullWithoutAnyGrades()
+    {
+        int courseId = AddCourse();
+
+        Assert.Null(service.GetWeightedAverageOrNull(courseId));
+    }
+
+    [Fact]
+    public void WeightedAverageOrNull_IsNullWhenEveryGradeHasZeroWeight()
+    {
+        int courseId = AddCourse();
+        grades.Add(Grade(courseId, 90, weight: 0));
+        grades.Add(Grade(courseId, 40, weight: 0));
+
+        Assert.Null(service.GetWeightedAverageOrNull(courseId));
+        // The stored calculation is unchanged: it still reports 0 here.
+        Assert.Equal(0, service.GetCurrentAverage(courseId), Precision);
+    }
+
+    [Fact]
+    public void WeightedAverageOrNull_MatchesTheNormalAverageWhenWeighted()
+    {
+        int courseId = AddCourse();
+        grades.Add(Grade(courseId, 80, weight: 20));
+        grades.Add(Grade(courseId, 90, weight: 30));
+
+        double? average = service.GetWeightedAverageOrNull(courseId);
+
+        Assert.NotNull(average);
+        Assert.Equal(86, average.Value, Precision);
+        Assert.Equal(service.GetCurrentAverage(courseId), average.Value, Precision);
+    }
+
     // Total weight
 
     [Theory]

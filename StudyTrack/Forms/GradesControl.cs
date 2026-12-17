@@ -83,7 +83,10 @@ public partial class GradesControl : UserControl
 
             gradesGrid.ClearSelection();
             gradesGrid.CurrentCell = null;
-            averageLabel.Text = grades.Count == 0 ? "No grades yet" : $"{service.GetCurrentAverage(course.Id):0.##}%";
+            // "—" when grades exist but none has a positive weight yet, instead of 0%.
+            averageLabel.Text = grades.Count == 0
+                ? "No grades yet"
+                : GradeDisplay.FormatAverage(service.GetWeightedAverageOrNull(course.Id));
             weightLabel.Text = $"{service.GetTotalWeight(grades):0.##}% of the course graded";
             resultLabel.Text = string.Empty;
             messageLabel.Visible = false;

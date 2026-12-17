@@ -23,6 +23,9 @@ public interface IGradeService
     // Return null only when no grade items have been entered.
     double? GetCurrentAverageOrNull(int courseId);
 
+    // Return null when no grade has a positive weight yet, so pages can show "—".
+    double? GetWeightedAverageOrNull(int courseId);
+
     // Entered grades represent non-final coursework. A result above 100 is unreachable.
     double GetNeededOnFinal(int courseId, double finalWeightPercent, double targetPercent);
 

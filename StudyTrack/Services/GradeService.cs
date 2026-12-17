@@ -74,6 +74,16 @@ public class GradeService : IGradeService
         return gradeItems.Count == 0 ? null : CalculateCurrentAverage(gradeItems);
     }
 
+    /// <summary>
+    /// The weighted average, or null when no grade has a positive weight yet.
+    /// Lets pages show "—" instead of a misleading 0%. The calculation itself is unchanged.
+    /// </summary>
+    public double? GetWeightedAverageOrNull(int courseId)
+    {
+        List<GradeItem> gradeItems = gradeRepository.GetByCourse(courseId);
+        return GetTotalWeight(gradeItems) > 0 ? CalculateCurrentAverage(gradeItems) : null;
+    }
+
     public double GetNeededOnFinal(int courseId, double finalWeightPercent, double targetPercent)
     {
         if (!double.IsFinite(finalWeightPercent) || finalWeightPercent <= 0 || finalWeightPercent > 100)
