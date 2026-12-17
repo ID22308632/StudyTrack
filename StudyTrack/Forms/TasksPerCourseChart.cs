@@ -26,11 +26,9 @@ public class TasksPerCourseChart : Control
         List<(string Code, int Count, Color Color)> updated = new();
         foreach (Course course in courses)
         {
-            Color color = Color.Gray;
-            try { color = ColorTranslator.FromHtml(course.ColorHex); }
-            catch (Exception exception) { Debug.WriteLine(exception); }
             counts.TryGetValue(course.Id, out int count);
-            updated.Add((course.Code, Math.Max(0, count), color));
+            // A course without a code is labelled with its name, so no bar is unlabelled.
+            updated.Add((CourseDisplay.GetShortLabel(course), Math.Max(0, count), CourseDisplay.ParseColor(course.ColorHex)));
         }
 
         bars = updated;

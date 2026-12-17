@@ -186,7 +186,7 @@ public partial class AssignmentsControl : UserControl
 
                 DataGridViewRow row = assignmentsGrid.Rows[index];
                 row.Tag = assignment;
-                row.Cells[courseColumn.Index].Tag = GetCourseColor(course?.ColorHex);
+                row.Cells[courseColumn.Index].Tag = CourseDisplay.ParseColor(course?.ColorHex);
                 row.Cells[courseColumn.Index].ToolTipText = course?.Name ?? "Unknown course";
             }
 
@@ -378,25 +378,6 @@ public partial class AssignmentsControl : UserControl
         }
     }
 
-    private static Color GetCourseColor(string? colorHex)
-    {
-        try
-        {
-            if (!string.IsNullOrWhiteSpace(colorHex))
-            {
-                Color color = ColorTranslator.FromHtml(colorHex);
-                if (!color.IsEmpty) return color;
-            }
-        }
-        catch (Exception exception)
-        {
-            // A bad color must not prevent the assignments from being displayed.
-            Debug.WriteLine(exception);
-        }
-
-        return Color.Gray;
-    }
-
     private void AssignmentsGrid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
     {
         if (e.RowIndex < 0 || e.ColumnIndex != courseColumn.Index || e.Graphics is null) return;
@@ -406,11 +387,10 @@ public partial class AssignmentsControl : UserControl
             e.Paint(e.ClipBounds, DataGridViewPaintParts.All);
             Color color = assignmentsGrid.Rows[e.RowIndex].Cells[e.ColumnIndex].Tag is Color courseColor
                 ? courseColor : Color.Gray;
-            Rectangle square = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top + (e.CellBounds.Height - 10) / 2, 10, 10);
-            using SolidBrush brush = new SolidBrush(color);
-            using Pen border = new Pen(Color.FromArgb(110, 110, 110));
-            e.Graphics.FillRectangle(brush, square);
-            e.Graphics.DrawRectangle(border, square);
+            int size = LogicalToDeviceUnits(CourseDisplay.MarkerSize);
+            Rectangle marker = new Rectangle(e.CellBounds.Left + LogicalToDeviceUnits(5),
+                e.CellBounds.Top + (e.CellBounds.Height - size) / 2, size, size);
+            CourseDisplay.DrawMarker(e.Graphics, marker, color);
             e.Handled = true;
         }
         catch (Exception exception)

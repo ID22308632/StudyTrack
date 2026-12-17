@@ -363,7 +363,7 @@ partial class AssignmentsControl
         //
         // courseColumn
         //
-        courseStyle.Padding = new Padding(20, 0, 0, 0);
+        courseStyle.Padding = new Padding(24, 0, 0, 0);
         courseStyle.WrapMode = DataGridViewTriState.True;
         courseColumn.DefaultCellStyle = courseStyle;
         courseColumn.FillWeight = 17F;

@@ -50,7 +50,7 @@ public partial class CalendarControl : UserControl
             Dictionary<DateTime, List<Color>> colors = visibleAssignments
                 .GroupBy(assignment => assignment.DueDate.Date)
                 .ToDictionary(group => group.Key, group => group.Select(assignment =>
-                    ReadCourseColor(courses.GetValueOrDefault(assignment.CourseId)?.ColorHex)).ToList());
+                    CourseDisplay.ParseColor(courses.GetValueOrDefault(assignment.CourseId)?.ColorHex)).ToList());
             calendarGrid.SetData(displayedMonth, selectedDate, colors);
             RefreshSelectedDay();
         }
@@ -76,7 +76,7 @@ public partial class CalendarControl : UserControl
             {
                 courses.TryGetValue(assignment.CourseId, out Course? course);
                 dailyListBox.Items.Add(new DayItem(assignment, course?.Name ?? "Unknown course",
-                    ReadCourseColor(course?.ColorHex), AppServices.AssignmentService.GetUrgencyLabel(assignment)));
+                    CourseDisplay.ParseColor(course?.ColorHex), AppServices.AssignmentService.GetUrgencyLabel(assignment)));
             }
 
             emptyDayLabel.Text = "No deadlines on this day";
@@ -154,7 +154,6 @@ public partial class CalendarControl : UserControl
             using SolidBrush background = new SolidBrush(selected ? highlight : dailyListBox.BackColor);
             using SolidBrush titleBrush = new SolidBrush(dark ? palette.Text : Color.Black);
             using SolidBrush detailBrush = new SolidBrush(dark ? palette.MutedText : Color.DimGray);
-            using SolidBrush courseBrush = new SolidBrush(item.Color);
             using Font bold = new Font("Segoe UI", 9F, FontStyle.Bold);
             using StringFormat text = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
             int line = dailyListBox.Font.Height + 4;
@@ -163,10 +162,12 @@ public partial class CalendarControl : UserControl
             float width = Math.Max(1, e.Bounds.Width - 16);
             e.Graphics.FillRectangle(background, e.Bounds);
             e.Graphics.DrawString(item.Assignment.Title, bold, titleBrush, new RectangleF(x, y, width, line), text);
-            e.Graphics.FillRectangle(courseBrush, x, y + line + 4, 9, 9);
-            e.Graphics.DrawRectangle(Pens.Gray, x, y + line + 4, 9, 9);
+            int markerSize = LogicalToDeviceUnits(CourseDisplay.MarkerSize);
+            CourseDisplay.DrawMarker(e.Graphics, new Rectangle((int)x, (int)(y + line + (line - markerSize) / 2F),
+                markerSize, markerSize), item.Color);
+            float textLeft = markerSize + LogicalToDeviceUnits(6);
             e.Graphics.DrawString(item.CourseName, dailyListBox.Font, detailBrush,
-                new RectangleF(x + 16, y + line, Math.Max(1, width - 16), line), text);
+                new RectangleF(x + textLeft, y + line, Math.Max(1, width - textLeft), line), text);
             e.Graphics.DrawString(item.Assignment.DueDate.ToString("HH:mm"), dailyListBox.Font,
                 detailBrush, new RectangleF(x, y + line * 2, 48, line), text);
             using SolidBrush urgencyBrush = new SolidBrush(palette.GetUrgencyText(item.Urgency));
@@ -176,13 +177,6 @@ public partial class CalendarControl : UserControl
             e.DrawFocusRectangle();
         }
         catch (Exception exception) { Debug.WriteLine(exception); }
-    }
-
-    private static Color ReadCourseColor(string? hex)
-    {
-        try { if (!string.IsNullOrWhiteSpace(hex)) return ColorTranslator.FromHtml(hex); }
-        catch (Exception exception) { Debug.WriteLine(exception); }
-        return Color.Gray;
     }
 
     private void ShowError(Exception exception)

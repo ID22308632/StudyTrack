@@ -109,16 +109,19 @@ public class CalendarGrid : Control
 
                 if (dots.TryGetValue(date, out List<Color>? colors))
                 {
-                    // Four colored markers plus an overflow count fit inside a normal day cell.
-                    float dotSize = Math.Min(6, cellWidth / 12);
-                    for (int dot = 0; dot < Math.Min(4, colors.Count); dot++)
+                    // Four course markers plus an overflow count fit inside a normal day cell.
+                    // Same marker style as the lists, slightly smaller to fit the cell.
+                    int markerSize = (int)Math.Min(LogicalToDeviceUnits(9), cellWidth / 10);
+                    int gap = LogicalToDeviceUnits(3);
+                    int top = (int)cell.Bottom - markerSize - LogicalToDeviceUnits(7);
+                    for (int marker = 0; marker < Math.Min(4, colors.Count); marker++)
                     {
-                        using SolidBrush brush = new SolidBrush(colors[dot]);
-                        graphics.FillEllipse(brush, cell.X + 7 + dot * (dotSize + 3), cell.Bottom - 15, dotSize, dotSize);
+                        Rectangle bounds = new Rectangle((int)cell.X + 7 + marker * (markerSize + gap), top, markerSize, markerSize);
+                        CourseDisplay.DrawMarker(graphics, bounds, colors[marker]);
                     }
                     if (colors.Count > 4)
                         graphics.DrawString($"+{colors.Count - 4}", text, muted,
-                            cell.X + 7 + 4 * (dotSize + 3), cell.Bottom - 20);
+                            cell.X + 7 + 4 * (markerSize + gap), top - LogicalToDeviceUnits(4));
                 }
                 graphics.Restore(state);
             }

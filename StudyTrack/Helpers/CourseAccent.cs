@@ -5,11 +5,11 @@ namespace StudyTrack.Helpers;
 /// <summary>
 /// Draws the diagonal course accents shared by the cards and Dashboard.
 /// </summary>
-internal static class CourseAccent
+public static class CourseAccent
 {
-    internal static Color BadgeBack { get; } = Color.FromArgb(32, 36, 45);
+    public static Color BadgeBack { get; } = Color.FromArgb(32, 36, 45);
 
-    internal static void DrawStripes(Graphics graphics, RectangleF bounds, int stripeCount)
+    public static void DrawStripes(Graphics graphics, RectangleF bounds, int stripeCount)
     {
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
 

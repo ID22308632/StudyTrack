@@ -49,7 +49,7 @@ partial class CourseCardControl
         //
         // courseCodeLabel
         //
-        courseCodeLabel.AutoEllipsis = true;
+        courseCodeLabel.AutoEllipsis = false;
         courseCodeLabel.BackColor = Color.FromArgb(32, 36, 45);
         courseCodeLabel.ForeColor = Color.White;
         courseCodeLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
@@ -61,6 +61,7 @@ partial class CourseCardControl
         courseCodeLabel.UseMnemonic = false;
         courseCodeLabel.Click += CardPart_Click;
         courseCodeLabel.DoubleClick += CardPart_DoubleClick;
+        courseCodeLabel.SizeChanged += FittedLabel_SizeChanged;
         //
         // cardLayout
         //
@@ -87,7 +88,7 @@ partial class CourseCardControl
         //
         // courseNameLabel
         //
-        courseNameLabel.AutoEllipsis = true;
+        courseNameLabel.AutoEllipsis = false;
         courseNameLabel.AutoSize = false;
         courseNameLabel.Dock = DockStyle.Fill;
         courseNameLabel.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Point);
@@ -99,6 +100,7 @@ partial class CourseCardControl
         courseNameLabel.UseMnemonic = false;
         courseNameLabel.Click += CardPart_Click;
         courseNameLabel.DoubleClick += CardPart_DoubleClick;
+        courseNameLabel.SizeChanged += FittedLabel_SizeChanged;
         //
         // codeLabel
         //
@@ -115,7 +117,7 @@ partial class CourseCardControl
         //
         // instructorLabel
         //
-        instructorLabel.AutoEllipsis = true;
+        instructorLabel.AutoEllipsis = false;
         instructorLabel.Dock = DockStyle.Fill;
         instructorLabel.ForeColor = Color.FromArgb(54, 54, 63);
         instructorLabel.Margin = new Padding(0);
@@ -125,6 +127,7 @@ partial class CourseCardControl
         instructorLabel.UseMnemonic = false;
         instructorLabel.Click += CardPart_Click;
         instructorLabel.DoubleClick += CardPart_DoubleClick;
+        instructorLabel.SizeChanged += FittedLabel_SizeChanged;
         //
         // assignmentCountLabel
         //
@@ -158,7 +161,7 @@ partial class CourseCardControl
         Cursor = Cursors.Hand;
         Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
         Margin = new Padding(10);
-        MinimumSize = new Size(420, 230);
+        MinimumSize = new Size(320, 230);
         Name = "CourseCardControl";
         Padding = new Padding(2);
         Size = new Size(420, 230);

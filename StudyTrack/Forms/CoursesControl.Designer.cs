@@ -134,6 +134,7 @@ partial class CoursesControl
         coursesFlowPanel.Name = "coursesFlowPanel";
         coursesFlowPanel.TabIndex = 2;
         coursesFlowPanel.WrapContents = true;
+        coursesFlowPanel.Resize += CoursesFlowPanel_Resize;
         //
         // CoursesControl
         //

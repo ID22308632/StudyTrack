@@ -63,10 +63,11 @@ public partial class CoursesControl : UserControl
             ClearCards();
             foreach (Course course in courses.OrderBy(course => course.Name))
             {
-                double? average = AppServices.GradeService.GetCurrentAverageOrNull(course.Id);
+                int gradeCount = AppServices.GradeService.GetByCourse(course.Id).Count;
+                double? average = AppServices.GradeService.GetWeightedAverageOrNull(course.Id);
                 CourseCardControl card = new CourseCardControl();
                 card.BindCourse(course, assignmentCounts.GetValueOrDefault(course.Id),
-                    completedCounts.GetValueOrDefault(course.Id), average);
+                    completedCounts.GetValueOrDefault(course.Id), GradeDisplay.FormatCardAverage(gradeCount, average));
                 card.IsSelected = course.Id == selectedCourseId;
                 card.Click += CourseCard_Click;
                 card.DoubleClick += CourseCard_DoubleClick;
@@ -80,8 +81,33 @@ public partial class CoursesControl : UserControl
         }
         finally
         {
+            SizeCards();
             coursesFlowPanel.ResumeLayout();
         }
+    }
+
+    private void CoursesFlowPanel_Resize(object? sender, EventArgs e)
+    {
+        SizeCards();
+    }
+
+    // Stretch the cards so as many columns as possible fit the current width.
+    private void SizeCards()
+    {
+        List<CourseCardControl> cards = coursesFlowPanel.Controls.OfType<CourseCardControl>().ToList();
+        if (cards.Count == 0) return;
+
+        // Always leave room for the scroll bar, so its appearing cannot change the column count.
+        int available = coursesFlowPanel.ClientSize.Width - coursesFlowPanel.Padding.Horizontal
+            - (coursesFlowPanel.VerticalScroll.Visible ? 0 : SystemInformation.VerticalScrollBarWidth);
+        int width = CourseDisplay.GetCardWidth(available, cards[0].MinimumSize.Width, cards[0].Margin.Horizontal);
+
+        coursesFlowPanel.SuspendLayout();
+        foreach (CourseCardControl card in cards)
+        {
+            card.Width = width;
+        }
+        coursesFlowPanel.ResumeLayout();
     }
 
     private void ClearCards()

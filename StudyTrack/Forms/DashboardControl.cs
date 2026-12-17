@@ -54,7 +54,7 @@ public partial class DashboardControl : UserControl
             Dictionary<int, int> tasksPerCourse = AppServices.StatsService.GetTasksPerCourse();
             var completionCounts = AppServices.StatsService.GetCompletionCounts();
 
-            tasksPerCourseChart.SetData(courses.Values.OrderBy(course => course.Code).ToList(), tasksPerCourse);
+            tasksPerCourseChart.SetData(courses.Values.OrderBy(CourseDisplay.GetShortLabel).ToList(), tasksPerCourse);
             completionDonutChart.SetData(completionCounts.Completed, completionCounts.Pending);
 
             totalValueLabel.Text = total.ToString();
@@ -70,7 +70,7 @@ public partial class DashboardControl : UserControl
                 int index = deadlinesGrid.Rows.Add(assignment.Title, course?.Name ?? "Unknown course",
                     assignment.DueDate, urgency);
                 DataGridViewRow row = deadlinesGrid.Rows[index];
-                row.Cells[courseColumn.Index].Tag = ReadCourseColor(course?.ColorHex);
+                row.Cells[courseColumn.Index].Tag = CourseDisplay.ParseColor(course?.ColorHex);
                 row.Cells[courseColumn.Index].ToolTipText = course?.Name ?? "Unknown course";
             }
 
@@ -95,20 +95,6 @@ public partial class DashboardControl : UserControl
         }
     }
 
-    private static Color ReadCourseColor(string? colorHex)
-    {
-        try
-        {
-            if (!string.IsNullOrWhiteSpace(colorHex)) return ColorTranslator.FromHtml(colorHex);
-        }
-        catch (Exception exception)
-        {
-            Debug.WriteLine(exception);
-        }
-
-        return Color.Gray;
-    }
-
     private void DeadlinesGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
     {
         if (e.ColumnIndex == urgencyColumn.Index && e.Value is string urgency && e.CellStyle != null)
@@ -122,14 +108,10 @@ public partial class DashboardControl : UserControl
         {
             e.Paint(e.ClipBounds, DataGridViewPaintParts.All);
             Color color = deadlinesGrid.Rows[e.RowIndex].Cells[e.ColumnIndex].Tag is Color value ? value : Color.Gray;
-            int size = LogicalToDeviceUnits(14);
-            Rectangle swatch = new Rectangle(e.CellBounds.Left + LogicalToDeviceUnits(5),
+            int size = LogicalToDeviceUnits(CourseDisplay.MarkerSize);
+            Rectangle marker = new Rectangle(e.CellBounds.Left + LogicalToDeviceUnits(5),
                 e.CellBounds.Top + (e.CellBounds.Height - size) / 2, size, size);
-            using SolidBrush brush = new SolidBrush(color);
-            using Pen border = new Pen(ThemeManager.Current.DrawingLine);
-            e.Graphics.FillRectangle(brush, swatch);
-            CourseAccent.DrawStripes(e.Graphics, swatch, stripeCount: 2);
-            e.Graphics.DrawRectangle(border, swatch);
+            CourseDisplay.DrawMarker(e.Graphics, marker, color);
             e.Handled = true;
         }
         catch (Exception exception)
