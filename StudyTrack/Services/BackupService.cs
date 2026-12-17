@@ -32,7 +32,11 @@ public class BackupService : IBackupService
         File.Copy(databasePath, destinationPath, overwrite: true);
     }
 
-    public void RestoreDatabase(string sourcePath)
+    /// <summary>
+    /// Replaces the database with a validated backup and returns the path of the
+    /// safety copy that now holds the data that was replaced.
+    /// </summary>
+    public string RestoreDatabase(string sourcePath)
     {
         CheckPath(sourcePath);
         if (!File.Exists(sourcePath))
@@ -49,16 +53,47 @@ public class BackupService : IBackupService
             File.SetAttributes(temporaryPath, FileAttributes.Normal);
             ValidateBackup(temporaryPath);
 
-            // Every restore keeps its own safety copy, so an earlier one is never overwritten.
+            // Close this app's idle pooled connections, then make sure nothing else
+            // still has the file open before any safety copy is made.
             SqliteConnection.ClearAllPools();
-            File.Copy(databasePath, CreateSafetyCopyPath(), overwrite: false);
+            EnsureDatabaseIsNotInUse();
+
+            // Every restore keeps its own safety copy, so an earlier one is never overwritten.
+            string safetyPath = CreateSafetyCopyPath();
+            File.Copy(databasePath, safetyPath, overwrite: false);
             SqliteConnection.ClearAllPools();
             // Replacing from the same folder avoids writing a partial database if copying fails.
             File.Move(temporaryPath, databasePath, overwrite: true);
+            return safetyPath;
         }
         finally
         {
             File.Delete(temporaryPath);
+        }
+    }
+
+    /// <summary>
+    /// Windows cannot replace a file that another program has open. Another StudyTrack
+    /// window keeps its own SQLite connections, which this app cannot close, so we check
+    /// first and explain the problem instead of failing halfway with "Access denied".
+    /// </summary>
+    private void EnsureDatabaseIsNotInUse()
+    {
+        const int ErrorSharingViolation = unchecked((int)0x80070020);
+        const int ErrorLockViolation = unchecked((int)0x80070021);
+
+        try
+        {
+            // Opening with FileShare.None only succeeds when no one else has the file open.
+            // The stream is closed straight away; nothing is read or written.
+            using FileStream check = new FileStream(databasePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (IOException exception) when (exception.HResult is ErrorSharingViolation or ErrorLockViolation)
+        {
+            throw new IOException(
+                "The current database is open in another program, most likely another StudyTrack window " +
+                "that is still running. Close all other StudyTrack windows and try again.",
+                exception);
         }
     }
 

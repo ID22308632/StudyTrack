@@ -6,10 +6,25 @@ static class Program
     ///  The main entry point for the application.
     /// </summary>
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
         // Set up Windows Forms and open the main application window.
         ApplicationConfiguration.Initialize();
+
+        // Only one StudyTrack may run at a time, so the database is never open twice.
+        // This check comes before anything opens the database. After a restore the new
+        // copy waits briefly for the old one to close; a normal second launch does not wait.
+        using Helpers.SingleInstance? instance = Helpers.SingleInstance.TryAcquire(
+            Helpers.SingleInstance.MutexName, Helpers.SingleInstance.GetWaitTime(args));
+        if (instance == null)
+        {
+            MessageBox.Show(
+                "StudyTrack is already running. Check the system tray.",
+                "StudyTrack",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            return;
+        }
 
         // Prepare the database and shared services before opening the main window.
         try

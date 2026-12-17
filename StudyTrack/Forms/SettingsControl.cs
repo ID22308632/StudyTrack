@@ -183,6 +183,7 @@ public partial class SettingsControl : UserControl
 
     private void RestoreButton_Click(object? sender, EventArgs e)
     {
+        string safetyCopyPath;
         try
         {
             using OpenFileDialog dialog = new OpenFileDialog
@@ -197,19 +198,26 @@ public partial class SettingsControl : UserControl
                 "Restore database", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (answer != DialogResult.Yes) return;
 
-            AppServices.BackupService.RestoreDatabase(dialog.FileName);
+            safetyCopyPath = AppServices.BackupService.RestoreDatabase(dialog.FileName);
         }
         catch (Exception exception)
         {
-            ShowError("We couldn't restore the database. Check the backup file and try again.", exception);
+            // Include the short reason, as the startup database error does.
+            ShowError("We couldn't restore the database. Check the backup file and try again.\n\n" +
+                $"Reason: {exception.Message}", exception);
             return;
         }
 
         // The data has already been restored even if Windows cannot restart the app.
         try
         {
-            ShowInformation("Database restored. StudyTrack will now restart.");
-            Application.Restart();
+            // Tell the user where their previous data went, in case they need it back.
+            ShowInformation("Database restored.\n\n" +
+                $"Your previous data was saved as:\n{Path.GetFileName(safetyCopyPath)}\n\n" +
+                $"in the folder:\n{Path.GetDirectoryName(safetyCopyPath)}\n\n" +
+                "StudyTrack will now restart.");
+            // Not Application.Restart(): the new copy must know to wait for this one to close.
+            SingleInstance.RestartApplication();
         }
         catch (Exception exception)
         {

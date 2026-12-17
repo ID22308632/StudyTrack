@@ -1,5 +1,7 @@
 using Microsoft.Data.Sqlite;
+using StudyTrack.Data;
 using StudyTrack.Helpers;
+using StudyTrack.Models;
 using StudyTrack.Services;
 
 namespace StudyTrack.Tests;
@@ -22,7 +24,12 @@ public class BackupServiceTests : IDisposable
         service = new BackupService(database, () => now);
     }
 
-    public void Dispose() => folder.Delete(recursive: true);
+    public void Dispose()
+    {
+        // Repositories use pooled connections; close them so the folder can be deleted.
+        SqliteConnection.ClearAllPools();
+        folder.Delete(recursive: true);
+    }
 
     // Timestamped safety copies, oldest name first.
     private string[] SafetyCopies() => folder.GetFiles("studytrack.before-restore-*.db")
@@ -98,10 +105,12 @@ public class BackupServiceTests : IDisposable
         CreateDatabase(database, "Updated");
         CreateDatabase(legacySafety, "Older safety copy");
 
-        service.RestoreDatabase(backup);
+        string returnedPath = service.RestoreDatabase(backup);
 
         Assert.Equal("Original", ReadName(database));
         Assert.Equal(new[] { "studytrack.before-restore-20261217-201530-123.db" }, SafetyCopies());
+        // The caller is told exactly which safety copy was made.
+        Assert.Equal(SafetyPath(SafetyCopies()[0]), returnedPath);
         Assert.Equal("Updated", ReadName(SafetyPath(SafetyCopies()[0])));
         Assert.Equal("Older safety copy", ReadName(legacySafety));
         Assert.Equal("Original", ReadName(backup));
@@ -249,6 +258,35 @@ public class BackupServiceTests : IDisposable
         service.RestoreDatabase(backup);
         Assert.Equal("Backup", ReadName(database));
         Assert.Equal("Current", ReadName(SafetyPath(Assert.Single(SafetyCopies()))));
+    }
+
+    [Fact]
+    public void Restore_AfterNormalUseFailsClearlyWhileTheDatabaseIsOpenElsewhere()
+    {
+        // Use the database the way the app does: startup, then repositories with pooled connections.
+        DatabaseHelper.Initialize(database);
+        var courses = new CourseRepository(database);
+        Assert.Equal(3, courses.GetAll().Count);
+        service.BackupDatabase(backup);
+        courses.Add(new Course { Name = "Added after the backup", Code = "NEW1", Instructor = "", Credits = 3, ColorHex = "#3B82F6" });
+
+        // A second StudyTrack window holds its own open connection to the same file.
+        // Clearing this process's pools cannot close it, just like a connection in another process.
+        using (SqliteConnection otherWindow = DatabaseHelper.GetOpenConnection(database))
+        {
+            var error = Assert.ThrowsAny<IOException>(() => service.RestoreDatabase(backup));
+            Assert.Contains("another StudyTrack window", error.Message);
+        }
+
+        // Nothing changed: the live data is intact and no extra safety copy was left behind.
+        Assert.Equal(4, courses.GetAll().Count);
+        Assert.Empty(SafetyCopies());
+        Assert.Empty(folder.GetFiles("*.tmp"));
+
+        // Once the other window is closed, the same restore succeeds despite this process's pooled connections.
+        string safetyCopy = service.RestoreDatabase(backup);
+        Assert.Equal(3, courses.GetAll().Count);
+        Assert.Equal(4, new CourseRepository(safetyCopy).GetAll().Count);
     }
 
     [Fact]
