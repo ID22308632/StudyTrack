@@ -260,16 +260,109 @@ public class DataTransferServiceTests : IDisposable
     }
 
     [Fact]
-    public void ImportingSameFileTwice_CreatesSeparateAssignments()
+    public void ImportingSameFileTwice_SkipsEveryRowAsDuplicate()
     {
         var first = Import(Header + "\n" + Valid);
         var second = service.ImportAssignmentsFromCsv(path);
 
-        Assert.Equal(1, first.ImportedCount);
-        Assert.Equal(1, second.ImportedCount);
-        var stored = assignments.GetAll();
-        Assert.Equal(2, stored.Count);
-        Assert.NotEqual(stored[0].Id, stored[1].Id);
+        Assert.Equal((1, 0, 0), (first.ImportedCount, first.DuplicateCount, first.SkippedCount));
+        Assert.Equal((0, 1, 0), (second.ImportedCount, second.DuplicateCount, second.SkippedCount));
+        Assert.Empty(second.Messages);
+        Assert.Single(assignments.GetAll());
+    }
+
+    [Fact]
+    public void DuplicateRow_LeavesTheExistingAssignmentUnchanged()
+    {
+        int id = assignments.Add(new Assignment
+        {
+            CourseId = mathId, Title = "Lab", DueDate = new DateTime(2001, 1, 2, 12, 30, 0),
+            Priority = Priority.Low, Status = Status.Completed, EstimatedHours = 9, Description = "Mine"
+        });
+
+        // Same title, course and due date, but every other field differs.
+        var result = Import(Header + "\n" + Valid);
+
+        Assert.Equal((0, 1), (result.ImportedCount, result.DuplicateCount));
+        var stored = Assert.Single(assignments.GetAll());
+        Assert.Equal((id, Priority.Low, Status.Completed, 9.0, "Mine"),
+            (stored.Id, stored.Priority, stored.Status, stored.EstimatedHours, stored.Description));
+    }
+
+    [Theory]
+    [InlineData("Lab")]
+    [InlineData("LAB")]
+    [InlineData("  lab  ")]
+    [InlineData("\"  Lab\t\"")]
+    public void TitleDifferingOnlyInCaseOrOuterSpaces_IsSkippedAsDuplicate(string title)
+    {
+        assignments.Add(new Assignment { CourseId = mathId, Title = " Lab ", DueDate = new DateTime(2001, 1, 2, 12, 30, 0) });
+
+        var result = Import(Header + "\n" + Valid.Replace("Lab,", title + ","));
+
+        Assert.Equal((0, 1, 0), (result.ImportedCount, result.DuplicateCount, result.SkippedCount));
+        Assert.Single(assignments.GetAll());
+    }
+
+    [Fact]
+    public void SameDeadlineStoredAsLocalTime_IsStillADuplicate()
+    {
+        // Assignments created in the app can carry a Local date kind; the clock time is what matters.
+        var local = DateTime.SpecifyKind(new DateTime(2001, 1, 2, 12, 30, 0), DateTimeKind.Local);
+        assignments.Add(new Assignment { CourseId = mathId, Title = "Lab", DueDate = local });
+
+        var result = Import(Header + "\n" + Valid);
+
+        Assert.Equal((0, 1), (result.ImportedCount, result.DuplicateCount));
+    }
+
+    [Fact]
+    public void SimilarButDifferentAssignments_AllImport()
+    {
+        int physicsId = courses.Add(new Course { Name = "Physics" });
+        assignments.Add(new Assignment { CourseId = mathId, Title = "Lab 3", DueDate = new DateTime(2001, 1, 2, 12, 30, 0) });
+        string lab3 = Valid.Replace("Lab,", "Lab 3,");
+
+        var result = Import(Header + "\n" +
+            Valid.Replace("Lab,", "Lab 4,") + "\n" +                         // different title
+            lab3.Replace("2001-01-02 12:30", "2001-01-09 12:30") + "\n" +    // different date
+            lab3.Replace("2001-01-02 12:30", "2001-01-02 12:31") + "\n" +    // one minute later
+            lab3.Replace(",Math,", ",Physics,"));                            // different course
+
+        Assert.Equal((4, 0, 0), (result.ImportedCount, result.DuplicateCount, result.SkippedCount));
+        Assert.Equal(5, assignments.GetAll().Count);
+        Assert.Single(assignments.GetAll(), a => a.CourseId == physicsId);
+    }
+
+    [Fact]
+    public void MixedFile_CountsImportedDuplicateAndErrorRowsSeparately()
+    {
+        assignments.Add(new Assignment { CourseId = mathId, Title = "Existing", DueDate = new DateTime(2001, 1, 2, 12, 30, 0) });
+
+        var result = Import(Header + "\n" +
+            Valid.Replace("Lab,", "New A,") + "\n" +        // imported
+            Valid.Replace("Lab,", "existing,") + "\n" +     // duplicate of a saved assignment
+            Valid.Replace("Lab,", "New B,") + "\n" +        // imported
+            Valid.Replace("Lab,", "NEW A ,") + "\n" +       // duplicate of a row earlier in this file
+            Valid.Replace("Math", "Unknown"));              // error
+
+        Assert.Equal((2, 2, 1), (result.ImportedCount, result.DuplicateCount, result.SkippedCount));
+        Assert.StartsWith("Row 6:", Assert.Single(result.Messages));
+        Assert.Equal(new[] { "Existing", "New A", "New B" }, assignments.GetAll().Select(a => a.Title));
+    }
+
+    [Fact]
+    public void RowAfterAFailedInsert_IsNotTreatedAsDuplicate()
+    {
+        // Only saved rows count, so a retry of the same row later in the file can still import.
+        assignments.AddFailure = new InvalidOperationException("Temporary failure");
+        File.WriteAllText(path, Header + "\n" + Valid + "\n");
+        var failed = service.ImportAssignmentsFromCsv(path);
+        assignments.AddFailure = null;
+        var retried = service.ImportAssignmentsFromCsv(path);
+
+        Assert.Equal((0, 0, 1), (failed.ImportedCount, failed.DuplicateCount, failed.SkippedCount));
+        Assert.Equal((1, 0, 0), (retried.ImportedCount, retried.DuplicateCount, retried.SkippedCount));
     }
 
     [Fact]

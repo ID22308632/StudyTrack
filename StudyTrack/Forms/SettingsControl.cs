@@ -142,8 +142,12 @@ public partial class SettingsControl : UserControl
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
             ImportResult result = AppServices.DataTransferService.ImportAssignmentsFromCsv(dialog.FileName);
-            string rows = result.ImportedCount == 1 ? "row" : "rows";
-            string summary = $"{result.ImportedCount} {rows} imported, {result.SkippedCount} skipped.";
+            string summary = $"{result.ImportedCount} imported, {result.DuplicateCount} skipped as duplicates";
+            if (result.SkippedCount > 0)
+            {
+                summary += $", {result.SkippedCount} skipped because of errors";
+            }
+            summary += ".";
             if (result.Messages.Count > 0)
             {
                 summary += "\n\n" + string.Join(Environment.NewLine, result.Messages.Take(10));

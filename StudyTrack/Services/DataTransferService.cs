@@ -91,6 +91,9 @@ public class DataTransferService : IDataTransferService
             }
 
             var courses = courseService.GetAll().ToLookup(course => course.Name.Trim(), StringComparer.OrdinalIgnoreCase);
+
+            // Remember every assignment already saved, so importing a file again does not copy it.
+            var knownAssignments = assignmentService.GetAll().Select(GetDuplicateKey).ToHashSet();
             int rowNumber = 1;
             while (ReadRow(reader, out string? error) is List<string> fields)
             {
@@ -102,7 +105,17 @@ public class DataTransferService : IDataTransferService
                         throw new ValidationException($"Expected {header.Count} fields, found {fields.Count}.");
 
                     Assignment assignment = ReadAssignment(fields, columns, courses);
+                    var key = GetDuplicateKey(assignment);
+                    if (knownAssignments.Contains(key))
+                    {
+                        // Existing assignments are never changed; the repeated row is just left out.
+                        result.DuplicateCount++;
+                        continue;
+                    }
+
                     assignmentService.Add(assignment, isImport: true);
+                    // Also catches the same row appearing again later in this file.
+                    knownAssignments.Add(key);
                     result.ImportedCount++;
                 }
                 catch (ValidationException exception)
@@ -153,6 +166,15 @@ public class DataTransferService : IDataTransferService
             EstimatedHours = hours,
             Description = fields[columns["Description"]]
         };
+    }
+
+    /// <summary>
+    /// Two assignments are duplicates when they share the course, the exact due date and the
+    /// title, ignoring case and spaces at either end. "Lab 3" and "Lab 4" are different.
+    /// </summary>
+    private static (int CourseId, DateTime DueDate, string Title) GetDuplicateKey(Assignment assignment)
+    {
+        return (assignment.CourseId, assignment.DueDate, assignment.Title.Trim().ToUpperInvariant());
     }
 
     private static string FormatDueDate(DateTime dueDate)
