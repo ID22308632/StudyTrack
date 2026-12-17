@@ -457,4 +457,114 @@ public class ReminderServiceTests
         settings.LoadFailure = null;
         Assert.Equal(new[] { id }, PendingIds());
     }
+
+    // "Due now" alerts at the due time
+
+    private int[] DueNowIds(DateTime now) =>
+        service.GetDueNowAlerts(now).Select(item => item.Id).ToArray();
+
+    [Fact]
+    public void DueNow_IncludesDeadlinesFromTheGracePeriodUpToNowOnly()
+    {
+        Add(Now.AddTicks(1));
+        int atNow = Add(Now);
+        int oneMinuteAgo = Add(Now.AddMinutes(-1));
+        int atGraceStart = Add(Now - ReminderService.DueAlertGracePeriod);
+        Add(Now - ReminderService.DueAlertGracePeriod - TimeSpan.FromTicks(1));
+        Add(Now.AddHours(-3));
+
+        Assert.Equal(new[] { atGraceStart, oneMinuteAgo, atNow }, DueNowIds(Now));
+    }
+
+    [Fact]
+    public void DueNow_ArrivesWhenTheClockReachesTheDeadline()
+    {
+        // The lab5 case: due at 23:09, so nothing at 23:07 but an alert at 23:09.
+        DateTime due = new DateTime(2026, 12, 17, 23, 9, 0);
+        int id = Add(due);
+
+        Assert.Empty(DueNowIds(due.AddMinutes(-2)));
+        Assert.Equal(new[] { id }, DueNowIds(due));
+        Assert.Equal(new[] { id }, DueNowIds(due.AddSeconds(15)));
+    }
+
+    [Fact]
+    public void DueNow_SkipsCompletedWorkAndDisabledReminders()
+    {
+        Add(Now, Status.Completed);
+        int open = Add(Now, Status.Open);
+        int inProgress = Add(Now, Status.InProgress);
+        Assert.Equal(new[] { open, inProgress }, DueNowIds(Now));
+
+        Configure(24, enabled: false);
+        Assert.Empty(DueNowIds(Now));
+    }
+
+    [Fact]
+    public void DueNow_IsShownOncePerDeadlineAndAgainAfterRescheduling()
+    {
+        int id = Add(Now);
+        service.MarkDueAlerted(id, Now);
+        Assert.Empty(DueNowIds(Now.AddSeconds(15)));
+
+        // Moving the deadline later gives one new alert when the new time arrives.
+        DateTime later = Now.AddMinutes(30);
+        Assignment assignment = assignments.GetById(id)!;
+        assignment.DueDate = later;
+        assignments.Update(assignment);
+        Assert.Equal(new[] { id }, DueNowIds(later));
+    }
+
+    [Fact]
+    public void DueNow_AndEarlyReminderAreTrackedSeparately()
+    {
+        int id = Add(Now.AddMinutes(1));
+
+        // The early reminder does not stop the alert at the due time...
+        service.MarkReminded(id, Now.AddMinutes(1));
+        Assert.Equal(new[] { id }, DueNowIds(Now.AddMinutes(1)));
+
+        // ...and the due-time alert does not hide an early reminder for the same deadline.
+        int other = Add(Now.AddMinutes(1));
+        service.MarkDueAlerted(other, Now.AddMinutes(1));
+        Assert.Contains(other, PendingIds());
+    }
+
+    [Fact]
+    public void DueNow_RevalidateDropsCompletedAndAlreadyAlertedItems()
+    {
+        int done = Add(Now);
+        int alerted = Add(Now);
+        int stillDue = Add(Now);
+        List<Assignment> queued = service.GetDueNowAlerts(Now);
+
+        Assignment completed = assignments.GetById(done)!;
+        completed.Status = Status.Completed;
+        assignments.Update(completed);
+        service.MarkDueAlerted(alerted, Now);
+        int added = Add(Now);
+
+        // New items wait for the next check, like the early reminders.
+        Assert.Equal(new[] { stillDue }, service.RevalidateQueuedDueAlerts(queued, Now)
+            .Select(item => item.Id).ToArray());
+        Assert.Contains(added, DueNowIds(Now));
+    }
+
+    [Fact]
+    public void DueNow_SettingsFailureIsWrapped()
+    {
+        settings.LoadFailure = new InvalidOperationException("Settings unavailable");
+
+        var error = Assert.Throws<InvalidOperationException>(() => service.GetDueNowAlerts(Now));
+
+        Assert.Equal("Could not check due assignments. Please try again.", error.Message);
+    }
+
+    [Fact]
+    public void DueNow_NearMinimumDateDoesNotOverflow()
+    {
+        int id = Add(DateTime.MinValue);
+
+        Assert.Equal(new[] { id }, DueNowIds(DateTime.MinValue.AddMinutes(1)));
+    }
 }

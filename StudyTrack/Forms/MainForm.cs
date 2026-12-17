@@ -88,46 +88,25 @@ public partial class MainForm : Form
 
     private async void ReminderTimer_Tick(object? sender, EventArgs e)
     {
-        // The first check runs after five seconds, then once a minute.
-        reminderTimer.Interval = 60_000;
+        // The first check runs after five seconds, then every 15 seconds so that a
+        // "due now" alert appears close to the actual due time.
+        reminderTimer.Interval = 15_000;
         if (showingReminders) return;
 
         try
         {
             showingReminders = true;
-            var reminders = AppServices.ReminderService;
-            List<Assignment> pending = reminders.GetPendingReminders(DateTime.Now);
-            int displayed = 0;
-            while (pending.Count > 0 && displayed < MaxIndividualReminders)
-            {
-                Assignment assignment = pending[0];
-                Course? course = AppServices.CourseService.GetById(assignment.CourseId);
-                string courseName = course?.Name ?? "Unknown course";
-                trayIcon.ShowBalloonTip(5000, assignment.Title,
-                    $"{courseName}\nDue {assignment.DueDate:g}", ToolTipIcon.Info);
-                reminders.MarkReminded(assignment.Id, assignment.DueDate);
-                displayed++;
-                pending.RemoveAt(0);
-                if (pending.Count == 0) return;
 
-                // Space display requests apart, then refresh the queue before the next
-                // individual balloon or the summary. Skipped items use no extra delay.
+            // Deadlines arriving right now come first, then the early "coming up" reminders.
+            int dueNowShown = await ShowDueNowAlertsAsync();
+            if (dueNowShown > 0)
+            {
+                // Give the last "due now" balloon time to be seen before the next one replaces it.
                 await Task.Delay(6000);
                 if (IsDisposed || Disposing) return;
-                pending = reminders.RevalidateQueuedReminders(pending, DateTime.Now);
             }
 
-            if (pending.Count > 0)
-            {
-                string summary = pending.Count == 1
-                    ? "and 1 more deadline coming up"
-                    : $"and {pending.Count} more deadlines coming up";
-                trayIcon.ShowBalloonTip(5000, "StudyTrack", summary, ToolTipIcon.Info);
-                foreach (Assignment remaining in pending)
-                {
-                    reminders.MarkReminded(remaining.Id, remaining.DueDate);
-                }
-            }
+            await ShowUpcomingRemindersAsync();
         }
         catch (Exception exception)
         {
@@ -136,6 +115,89 @@ public partial class MainForm : Form
         finally
         {
             showingReminders = false;
+        }
+    }
+
+    /// <summary>
+    /// Shows a "Due now" balloon for each assignment whose due time has just arrived.
+    /// Returns how many balloons were shown.
+    /// </summary>
+    private async Task<int> ShowDueNowAlertsAsync()
+    {
+        var reminders = AppServices.ReminderService;
+        List<Assignment> pending = reminders.GetDueNowAlerts(DateTime.Now);
+        int displayed = 0;
+        while (pending.Count > 0 && displayed < MaxIndividualReminders)
+        {
+            Assignment assignment = pending[0];
+            Course? course = AppServices.CourseService.GetById(assignment.CourseId);
+            string courseName = course?.Name ?? "Unknown course";
+            trayIcon.ShowBalloonTip(5000, $"Due now: {assignment.Title}",
+                $"{courseName}\nDue at {assignment.DueDate:t}", ToolTipIcon.Warning);
+            reminders.MarkDueAlerted(assignment.Id, assignment.DueDate);
+            displayed++;
+            pending.RemoveAt(0);
+            if (pending.Count == 0) return displayed;
+
+            // Space the balloons apart and drop items that changed in the meantime.
+            await Task.Delay(6000);
+            if (IsDisposed || Disposing) return displayed;
+            pending = reminders.RevalidateQueuedDueAlerts(pending, DateTime.Now);
+        }
+
+        if (pending.Count > 0)
+        {
+            string summary = pending.Count == 1
+                ? "and 1 more assignment is due now"
+                : $"and {pending.Count} more assignments are due now";
+            trayIcon.ShowBalloonTip(5000, "StudyTrack", summary, ToolTipIcon.Warning);
+            displayed++;
+            foreach (Assignment remaining in pending)
+            {
+                reminders.MarkDueAlerted(remaining.Id, remaining.DueDate);
+            }
+        }
+
+        return displayed;
+    }
+
+    /// <summary>
+    /// Shows the early reminders for deadlines inside the reminder window from Settings.
+    /// </summary>
+    private async Task ShowUpcomingRemindersAsync()
+    {
+        var reminders = AppServices.ReminderService;
+        List<Assignment> pending = reminders.GetPendingReminders(DateTime.Now);
+        int displayed = 0;
+        while (pending.Count > 0 && displayed < MaxIndividualReminders)
+        {
+            Assignment assignment = pending[0];
+            Course? course = AppServices.CourseService.GetById(assignment.CourseId);
+            string courseName = course?.Name ?? "Unknown course";
+            trayIcon.ShowBalloonTip(5000, assignment.Title,
+                $"{courseName}\nDue {assignment.DueDate:g}", ToolTipIcon.Info);
+            reminders.MarkReminded(assignment.Id, assignment.DueDate);
+            displayed++;
+            pending.RemoveAt(0);
+            if (pending.Count == 0) return;
+
+            // Space display requests apart, then refresh the queue before the next
+            // individual balloon or the summary. Skipped items use no extra delay.
+            await Task.Delay(6000);
+            if (IsDisposed || Disposing) return;
+            pending = reminders.RevalidateQueuedReminders(pending, DateTime.Now);
+        }
+
+        if (pending.Count > 0)
+        {
+            string summary = pending.Count == 1
+                ? "and 1 more deadline coming up"
+                : $"and {pending.Count} more deadlines coming up";
+            trayIcon.ShowBalloonTip(5000, "StudyTrack", summary, ToolTipIcon.Info);
+            foreach (Assignment remaining in pending)
+            {
+                reminders.MarkReminded(remaining.Id, remaining.DueDate);
+            }
         }
     }
 
