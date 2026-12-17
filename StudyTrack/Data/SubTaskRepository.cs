@@ -8,11 +8,20 @@ namespace StudyTrack.Data;
 /// </summary>
 public class SubTaskRepository : ISubTaskRepository
 {
+    private readonly string databasePath;
+
+    public SubTaskRepository() : this(DatabaseHelper.DatabaseFilePath) { }
+
+    public SubTaskRepository(string databasePath)
+    {
+        this.databasePath = Path.GetFullPath(databasePath);
+    }
+
     public int Add(SubTask subTask)
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
                 INSERT INTO SubTasks (AssignmentId, Title, IsDone)
@@ -35,7 +44,7 @@ public class SubTaskRepository : ISubTaskRepository
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
                 UPDATE SubTasks
@@ -57,7 +66,7 @@ public class SubTaskRepository : ISubTaskRepository
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "DELETE FROM SubTasks WHERE Id = $id;";
             command.Parameters.AddWithValue("$id", id);
@@ -100,11 +109,11 @@ public class SubTaskRepository : ISubTaskRepository
         command.Parameters.AddWithValue("$isDone", subTask.IsDone ? 1 : 0);
     }
 
-    private static List<SubTask> ReadSubTasks(string sql, params SqliteParameter[] parameters)
+    private List<SubTask> ReadSubTasks(string sql, params SqliteParameter[] parameters)
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = sql;
             command.Parameters.AddRange(parameters);

@@ -48,11 +48,13 @@ public static class DatabaseHelper
     /// <summary>
     /// Prepares the database before the main form opens. Safe to call again.
     /// </summary>
-    public static void Initialize()
+    public static void Initialize() => Initialize(DatabaseFilePath);
+
+    public static void Initialize(string databasePath)
     {
         try
         {
-            using SqliteConnection connection = GetOpenConnection();
+            using SqliteConnection connection = GetOpenConnection(databasePath);
 
             // Disposing an uncommitted transaction rolls back incomplete setup.
             using SqliteTransaction transaction = connection.BeginTransaction();
@@ -63,7 +65,7 @@ public static class DatabaseHelper
         catch (Exception exception)
         {
             throw new InvalidOperationException(
-                $"Could not initialize the StudyTrack database at '{DatabaseFilePath}'. {exception.Message}",
+                $"Could not initialize the StudyTrack database at '{databasePath}'. {exception.Message}",
                 exception);
         }
     }
@@ -71,17 +73,19 @@ public static class DatabaseHelper
     /// <summary>
     /// Returns a new open connection with foreign keys enabled. The caller must dispose it.
     /// </summary>
-    public static SqliteConnection GetOpenConnection()
+    public static SqliteConnection GetOpenConnection() => GetOpenConnection(DatabaseFilePath);
+
+    public static SqliteConnection GetOpenConnection(string databasePath)
     {
         SqliteConnection? connection = null;
 
         try
         {
-            Directory.CreateDirectory(DatabaseFolder);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
 
             SqliteConnectionStringBuilder connectionString = new SqliteConnectionStringBuilder
             {
-                DataSource = DatabaseFilePath,
+                DataSource = databasePath,
                 Mode = SqliteOpenMode.ReadWriteCreate
             };
 
@@ -99,7 +103,7 @@ public static class DatabaseHelper
         {
             connection?.Dispose();
             throw new InvalidOperationException(
-                $"Could not open the StudyTrack database at '{DatabaseFilePath}'. {exception.Message}",
+                $"Could not open the StudyTrack database at '{databasePath}'. {exception.Message}",
                 exception);
         }
     }

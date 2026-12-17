@@ -8,11 +8,20 @@ namespace StudyTrack.Data;
 /// </summary>
 public class GradeRepository : IGradeRepository
 {
+    private readonly string databasePath;
+
+    public GradeRepository() : this(DatabaseHelper.DatabaseFilePath) { }
+
+    public GradeRepository(string databasePath)
+    {
+        this.databasePath = Path.GetFullPath(databasePath);
+    }
+
     public int Add(GradeItem gradeItem)
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
                 INSERT INTO GradeItems (CourseId, Name, ScoreObtained, MaxScore, WeightPercent)
@@ -35,7 +44,7 @@ public class GradeRepository : IGradeRepository
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
                 UPDATE GradeItems
@@ -58,7 +67,7 @@ public class GradeRepository : IGradeRepository
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "DELETE FROM GradeItems WHERE Id = $id;";
             command.Parameters.AddWithValue("$id", id);
@@ -99,11 +108,11 @@ public class GradeRepository : IGradeRepository
         command.Parameters.AddWithValue("$weightPercent", gradeItem.WeightPercent);
     }
 
-    private static List<GradeItem> ReadItems(string sql, params SqliteParameter[] parameters)
+    private List<GradeItem> ReadItems(string sql, params SqliteParameter[] parameters)
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = sql;
             command.Parameters.AddRange(parameters);

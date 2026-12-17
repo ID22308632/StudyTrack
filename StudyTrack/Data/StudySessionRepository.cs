@@ -9,11 +9,20 @@ namespace StudyTrack.Data;
 /// </summary>
 public class StudySessionRepository : IStudySessionRepository
 {
+    private readonly string databasePath;
+
+    public StudySessionRepository() : this(DatabaseHelper.DatabaseFilePath) { }
+
+    public StudySessionRepository(string databasePath)
+    {
+        this.databasePath = Path.GetFullPath(databasePath);
+    }
+
     public int Add(StudySession studySession)
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
                 INSERT INTO StudySessions (CourseId, StartTime, DurationMinutes)
@@ -36,7 +45,7 @@ public class StudySessionRepository : IStudySessionRepository
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
                 UPDATE StudySessions
@@ -58,7 +67,7 @@ public class StudySessionRepository : IStudySessionRepository
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "DELETE FROM StudySessions WHERE Id = $id;";
             command.Parameters.AddWithValue("$id", id);
@@ -114,11 +123,11 @@ public class StudySessionRepository : IStudySessionRepository
         command.Parameters.AddWithValue("$durationMinutes", studySession.DurationMinutes);
     }
 
-    private static List<StudySession> ReadStudySessions(string sql, params SqliteParameter[] parameters)
+    private List<StudySession> ReadStudySessions(string sql, params SqliteParameter[] parameters)
     {
         try
         {
-            using SqliteConnection connection = DatabaseHelper.GetOpenConnection();
+            using SqliteConnection connection = DatabaseHelper.GetOpenConnection(databasePath);
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = sql;
             command.Parameters.AddRange(parameters);
