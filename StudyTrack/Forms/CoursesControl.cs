@@ -61,6 +61,9 @@ public partial class CoursesControl : UserControl
             }
 
             ClearCards();
+            hintLabel.Text = courses.Count == 0
+                ? "No courses yet. Use Add course to create your first one."
+                : "Click a course to select it. Double-click to edit it.";
             foreach (Course course in courses.OrderBy(course => course.Name))
             {
                 int gradeCount = AppServices.GradeService.GetByCourse(course.Id).Count;

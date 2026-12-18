@@ -38,6 +38,31 @@ public static class CourseDisplay
 
     public static bool HasCode(Course course) => !string.IsNullOrWhiteSpace(course.Code);
 
+    /// <summary>"1 credit" or "3 credits".</summary>
+    public static string FormatCredits(int credits) => credits == 1 ? "1 credit" : $"{credits} credits";
+
+    /// <summary>The instructor's name, or a short note when none was entered.</summary>
+    public static string FormatInstructor(string? instructor)
+    {
+        return string.IsNullOrWhiteSpace(instructor) ? "No instructor added" : instructor.Trim();
+    }
+
+    /// <summary>"No assignments yet" or "1 of 4 assignments done", for a course card.</summary>
+    public static string FormatAssignmentProgress(int completed, int total)
+    {
+        if (total <= 0) return "No assignments yet";
+        completed = Math.Clamp(completed, 0, total);
+        string noun = total == 1 ? "assignment" : "assignments";
+        return $"{completed} of {total} {noun} done";
+    }
+
+    /// <summary>The share of a course's assignments that are done, from 0 to 100.</summary>
+    public static double GetCompletionPercent(int completed, int total)
+    {
+        if (total <= 0) return 0;
+        return Math.Clamp(completed, 0, total) * 100.0 / total;
+    }
+
     /// <summary>
     /// The short text for charts and badges: the course code, or the name when the code is blank.
     /// </summary>

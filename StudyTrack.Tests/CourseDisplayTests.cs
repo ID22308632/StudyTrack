@@ -90,4 +90,41 @@ public class CourseDisplayTests
         Assert.Equal(expected, width);
         Assert.True(width >= minimum);
     }
+
+    [Theory]
+    [InlineData(0, "0 credits")]
+    [InlineData(1, "1 credit")]
+    [InlineData(3, "3 credits")]
+    public void Credits_UsesSingularAndPlural(int credits, string expected)
+    {
+        Assert.Equal(expected, CourseDisplay.FormatCredits(credits));
+    }
+
+    [Theory]
+    [InlineData("  Dr Example ", "Dr Example")]
+    [InlineData("", "No instructor added")]
+    [InlineData(null, "No instructor added")]
+    public void Instructor_IsTrimmedOrExplained(string? instructor, string expected)
+    {
+        Assert.Equal(expected, CourseDisplay.FormatInstructor(instructor));
+    }
+
+    [Theory]
+    [InlineData(0, 0, "No assignments yet")]
+    [InlineData(1, 1, "1 of 1 assignment done")]
+    [InlineData(1, 4, "1 of 4 assignments done")]
+    [InlineData(9, 4, "4 of 4 assignments done")]
+    public void AssignmentProgress_DescribesHowManyAreDone(int completed, int total, string expected)
+    {
+        Assert.Equal(expected, CourseDisplay.FormatAssignmentProgress(completed, total));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(1, 4, 25)]
+    [InlineData(5, 4, 100)]
+    public void CompletionPercent_IsClamped(int completed, int total, double expected)
+    {
+        Assert.Equal(expected, CourseDisplay.GetCompletionPercent(completed, total));
+    }
 }

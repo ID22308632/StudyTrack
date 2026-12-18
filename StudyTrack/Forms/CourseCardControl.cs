@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using StudyTrack.Helpers;
 using StudyTrack.Models;
 
@@ -5,12 +6,13 @@ namespace StudyTrack.Forms;
 
 /// <summary>
 /// Displays one course and the statistics supplied by the page's services.
+/// The card is drawn with rounded corners and a thin strip in the course colour.
 /// </summary>
 public partial class CourseCardControl : UserControl
 {
     private bool isSelected;
+    private Color courseColor = Color.Gray;
     // Full, untruncated texts; the labels may show shortened versions ending in "…".
-    private string courseCode = string.Empty;
     private string courseName = string.Empty;
     private string instructorText = string.Empty;
     private bool fitQueued;
@@ -18,7 +20,8 @@ public partial class CourseCardControl : UserControl
     public CourseCardControl()
     {
         InitializeComponent();
-        DoubleBuffered = true;
+        SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+            ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
         // Cards can be created after the Courses page has already been themed.
         ThemeManager.Apply(this);
     }
@@ -28,12 +31,13 @@ public partial class CourseCardControl : UserControl
         BackColor = palette.PanelBack;
         cardLayout.BackColor = palette.PanelBack;
         courseNameLabel.ForeColor = palette.Text;
-        Color details = palette == ThemePalette.Dark ? palette.DrawingMutedText : Color.FromArgb(54, 54, 63);
-        courseCodeLabel.BackColor = CourseAccent.BadgeBack;
-        codeLabel.ForeColor = details;
-        instructorLabel.ForeColor = details;
-        assignmentCountLabel.ForeColor = details;
+        creditsLabel.ForeColor = palette.MutedText;
+        instructorLabel.ForeColor = palette.MutedText;
+        assignmentCountLabel.ForeColor = palette.MutedText;
         averageLabel.ForeColor = palette.AccentOnPanel;
+        // The drawn parts read the theme when they paint; they only need the card colour.
+        codePill.BackColor = palette.PanelBack;
+        progressLine.BackColor = palette.PanelBack;
         Invalidate(true);
     }
 
@@ -57,25 +61,29 @@ public partial class CourseCardControl : UserControl
     {
         CourseId = course.Id;
         courseName = course.Name;
-        instructorText = $"Instructor: {course.Instructor}";
-        codeLabel.Text = $"Credits: {course.Credits}";
-        assignmentCountLabel.Text = $"Assignments: {assignmentCount}  |  Completed: {completedCount}";
+        courseColor = CourseDisplay.ParseColor(course.ColorHex);
+        instructorText = CourseDisplay.FormatInstructor(course.Instructor);
+        creditsLabel.Text = CourseDisplay.FormatCredits(course.Credits);
+        assignmentCountLabel.Text = CourseDisplay.FormatAssignmentProgress(completedCount, assignmentCount);
+        progressLine.Value = CourseDisplay.GetCompletionPercent(completedCount, assignmentCount);
+        progressLine.BarColor = courseColor;
         averageLabel.Text = averageText;
         cardToolTip.SetToolTip(courseNameLabel, courseName);
         cardToolTip.SetToolTip(instructorLabel, instructorText);
         AccessibleName = course.Name;
 
-        // A course without a code shows no badge rather than an empty dark box.
-        courseCode = CourseDisplay.HasCode(course) ? course.Code.Trim() : string.Empty;
-        courseCodeLabel.Visible = courseCode.Length > 0;
-        cardToolTip.SetToolTip(courseCodeLabel, courseCode);
+        // A course without a code shows no badge rather than an empty one.
+        string code = CourseDisplay.HasCode(course) ? course.Code.Trim() : string.Empty;
+        codePill.Text = code;
+        codePill.PillColor = courseColor;
+        codePill.Visible = code.Length > 0;
+        cardToolTip.SetToolTip(codePill, code);
+
         // Show the full texts until the card knows its final size.
-        courseCodeLabel.Text = courseCode;
         courseNameLabel.Text = courseName;
         instructorLabel.Text = instructorText;
         RequestFitText();
-
-        colorBarPanel.BackColor = CourseDisplay.ParseColor(course.ColorHex);
+        Invalidate();
     }
 
     // When a label is resized (window resize or DPI change), shorten its text again.
@@ -106,7 +114,10 @@ public partial class CourseCardControl : UserControl
         fitQueued = false;
         if (IsDisposed) return;
 
-        FitLabel(courseCodeLabel, courseCode, LogicalToDeviceUnits(10));
+        // The code badge is as wide as its text needs, but never wider than its column.
+        if (codePill.Visible)
+            codePill.Width = Math.Min(codePill.GetPreferredWidth(), Math.Max(LogicalToDeviceUnits(40), cardLayout.GetColumnWidths()[0]));
+
         FitLabel(courseNameLabel, courseName, 0);
         FitLabel(instructorLabel, instructorText, 0);
     }
@@ -123,21 +134,37 @@ public partial class CourseCardControl : UserControl
             text => TextRenderer.MeasureText(text, label.Font, Size.Empty, flags).Width);
     }
 
-    private void ColorBarPanel_Paint(object? sender, PaintEventArgs e)
+    // Draws the rounded card, the course-colour strip along the top and the border.
+    // A selected card gets a thicker teal border.
+    protected override void OnPaintBackground(PaintEventArgs e)
     {
-        CourseAccent.DrawStripes(e.Graphics, colorBarPanel.ClientRectangle, stripeCount: 3);
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        base.OnPaint(e);
-        if (Width < 3 || Height < 3) return;
+        Graphics graphics = e.Graphics;
+        graphics.Clear(Parent?.BackColor ?? BackColor);
+        if (Width < 8 || Height < 8) return;
 
         ThemePalette palette = ThemeManager.Current;
-        Color normalBorder = palette == ThemePalette.Dark ? palette.DrawingLine : Color.FromArgb(220, 220, 227);
-        Color borderColor = isSelected ? palette.AccentOnPanel : normalBorder;
-        using Pen border = new Pen(borderColor, isSelected ? 2F : 1F);
-        e.Graphics.DrawRectangle(border, new Rectangle(1, 1, Width - 3, Height - 3));
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        float borderWidth = isSelected ? LogicalToDeviceUnits(2) : 1;
+        float inset = borderWidth / 2;
+        RectangleF bounds = new RectangleF(inset, inset, Width - 1 - inset * 2, Height - 1 - inset * 2);
+        using GraphicsPath shape = CardPanel.CreateRoundedRectangle(bounds, LogicalToDeviceUnits(10));
+        using (SolidBrush fill = new SolidBrush(BackColor))
+            graphics.FillPath(fill, shape);
+
+        GraphicsState state = graphics.Save();
+        graphics.SetClip(shape);
+        using (SolidBrush strip = new SolidBrush(courseColor))
+            graphics.FillRectangle(strip, 0, 0, Width, LogicalToDeviceUnits(6));
+        graphics.Restore(state);
+
+        using Pen border = new Pen(isSelected ? palette.AccentOnPanel : palette.Border, borderWidth);
+        graphics.DrawPath(border, shape);
+    }
+
+    protected override void OnParentBackColorChanged(EventArgs e)
+    {
+        base.OnParentBackColorChanged(e);
+        Invalidate();
     }
 
     // Forward clicks from every child so the whole card acts as one selectable item.
