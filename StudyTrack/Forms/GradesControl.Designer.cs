@@ -87,7 +87,7 @@ partial class GradesControl
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
-        titleLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
         titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
@@ -121,7 +121,7 @@ partial class GradesControl
         courseComboBox.SelectionChangeCommitted += CourseComboBox_SelectionChangeCommitted;
         // gpaLabel
         gpaLabel.Dock = DockStyle.Fill;
-        gpaLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        gpaLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
         gpaLabel.ForeColor = Color.FromArgb(139, 30, 63);
         gpaLabel.Margin = new Padding(0, 0, 0, 10);
         gpaLabel.Name = "gpaLabel";
@@ -211,7 +211,7 @@ partial class GradesControl
         gradesGrid.BorderStyle = BorderStyle.None;
         gradesGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
         headerStyle.BackColor = Color.FromArgb(139, 30, 63);
-        headerStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        headerStyle.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
         headerStyle.ForeColor = Color.White;
         headerStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
         headerStyle.SelectionForeColor = Color.White;
@@ -297,13 +297,13 @@ partial class GradesControl
         accentPanel.Margin = new Padding(0);
         accentPanel.Name = "accentPanel";
         averageTitleLabel.Dock = DockStyle.Fill;
-        averageTitleLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        averageTitleLabel.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
         averageTitleLabel.Margin = new Padding(16, 0, 16, 0);
         averageTitleLabel.Name = "averageTitleLabel";
         averageTitleLabel.Text = "Current weighted average";
         averageTitleLabel.TextAlign = ContentAlignment.BottomLeft;
         averageLabel.Dock = DockStyle.Fill;
-        averageLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        averageLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         averageLabel.ForeColor = Color.FromArgb(139, 30, 63);
         averageLabel.Margin = new Padding(16, 0, 16, 0);
         averageLabel.Name = "averageLabel";
@@ -339,7 +339,7 @@ partial class GradesControl
         calculatorLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         calculatorLayout.TabIndex = 0;
         calculatorTitleLabel.Dock = DockStyle.Fill;
-        calculatorTitleLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        calculatorTitleLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
         calculatorTitleLabel.Margin = new Padding(0);
         calculatorTitleLabel.Name = "calculatorTitleLabel";
         calculatorTitleLabel.Text = "What do I need on the final?";
@@ -393,16 +393,16 @@ partial class GradesControl
         calculateButton.Click += CalculateButton_Click;
         // resultLabel
         resultLabel.Dock = DockStyle.Fill;
-        resultLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        resultLabel.Font = new Font("Segoe UI Variable Text", 11F, FontStyle.Bold);
         resultLabel.ForeColor = Color.FromArgb(139, 30, 63);
         resultLabel.Margin = new Padding(0, 8, 0, 0);
         resultLabel.Name = "resultLabel";
         // GradesControl
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
-        Font = new Font("Segoe UI", 9F);
+        Font = new Font("Segoe UI Variable Text", 10F);
         ForeColor = Color.FromArgb(31, 41, 55);
         Name = "GradesControl";
         Padding = new Padding(32);

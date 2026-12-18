@@ -68,7 +68,7 @@ partial class MainForm
         // appNameLabel
         //
         appNameLabel.Dock = DockStyle.Top;
-        appNameLabel.Font = new Font("Segoe UI", 20F, FontStyle.Bold, GraphicsUnit.Point);
+        appNameLabel.Font = new Font("Bahnschrift SemiBold", 20F, FontStyle.Regular, GraphicsUnit.Point);
         appNameLabel.ForeColor = Color.White;
         appNameLabel.Name = "appNameLabel";
         appNameLabel.Padding = new Padding(24, 0, 0, 0);
@@ -84,7 +84,7 @@ partial class MainForm
         dashboardButton.Dock = DockStyle.Top;
         dashboardButton.FlatAppearance.BorderSize = 0;
         dashboardButton.FlatStyle = FlatStyle.Flat;
-        dashboardButton.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+        dashboardButton.Font = new Font("Bahnschrift", 11F, FontStyle.Regular, GraphicsUnit.Point);
         dashboardButton.ForeColor = Color.FromArgb(230, 230, 235);
         dashboardButton.Name = "dashboardButton";
         dashboardButton.Padding = new Padding(24, 0, 0, 0);
@@ -102,7 +102,7 @@ partial class MainForm
         assignmentsButton.Dock = DockStyle.Top;
         assignmentsButton.FlatAppearance.BorderSize = 0;
         assignmentsButton.FlatStyle = FlatStyle.Flat;
-        assignmentsButton.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+        assignmentsButton.Font = new Font("Bahnschrift", 11F, FontStyle.Regular, GraphicsUnit.Point);
         assignmentsButton.ForeColor = Color.FromArgb(230, 230, 235);
         assignmentsButton.Name = "assignmentsButton";
         assignmentsButton.Padding = new Padding(24, 0, 0, 0);
@@ -120,7 +120,7 @@ partial class MainForm
         calendarButton.Dock = DockStyle.Top;
         calendarButton.FlatAppearance.BorderSize = 0;
         calendarButton.FlatStyle = FlatStyle.Flat;
-        calendarButton.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+        calendarButton.Font = new Font("Bahnschrift", 11F, FontStyle.Regular, GraphicsUnit.Point);
         calendarButton.ForeColor = Color.FromArgb(230, 230, 235);
         calendarButton.Name = "calendarButton";
         calendarButton.Padding = new Padding(24, 0, 0, 0);
@@ -138,7 +138,7 @@ partial class MainForm
         coursesButton.Dock = DockStyle.Top;
         coursesButton.FlatAppearance.BorderSize = 0;
         coursesButton.FlatStyle = FlatStyle.Flat;
-        coursesButton.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+        coursesButton.Font = new Font("Bahnschrift", 11F, FontStyle.Regular, GraphicsUnit.Point);
         coursesButton.ForeColor = Color.FromArgb(230, 230, 235);
         coursesButton.Name = "coursesButton";
         coursesButton.Padding = new Padding(24, 0, 0, 0);
@@ -156,7 +156,7 @@ partial class MainForm
         gradesButton.Dock = DockStyle.Top;
         gradesButton.FlatAppearance.BorderSize = 0;
         gradesButton.FlatStyle = FlatStyle.Flat;
-        gradesButton.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+        gradesButton.Font = new Font("Bahnschrift", 11F, FontStyle.Regular, GraphicsUnit.Point);
         gradesButton.ForeColor = Color.FromArgb(230, 230, 235);
         gradesButton.Name = "gradesButton";
         gradesButton.Padding = new Padding(24, 0, 0, 0);
@@ -174,7 +174,7 @@ partial class MainForm
         studyTimerButton.Dock = DockStyle.Top;
         studyTimerButton.FlatAppearance.BorderSize = 0;
         studyTimerButton.FlatStyle = FlatStyle.Flat;
-        studyTimerButton.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+        studyTimerButton.Font = new Font("Bahnschrift", 11F, FontStyle.Regular, GraphicsUnit.Point);
         studyTimerButton.ForeColor = Color.FromArgb(230, 230, 235);
         studyTimerButton.Name = "studyTimerButton";
         studyTimerButton.Padding = new Padding(24, 0, 0, 0);
@@ -192,7 +192,7 @@ partial class MainForm
         settingsButton.Dock = DockStyle.Top;
         settingsButton.FlatAppearance.BorderSize = 0;
         settingsButton.FlatStyle = FlatStyle.Flat;
-        settingsButton.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+        settingsButton.Font = new Font("Bahnschrift", 11F, FontStyle.Regular, GraphicsUnit.Point);
         settingsButton.ForeColor = Color.FromArgb(230, 230, 235);
         settingsButton.Name = "settingsButton";
         settingsButton.Padding = new Padding(24, 0, 0, 0);
@@ -236,12 +236,12 @@ partial class MainForm
         //
         // MainForm
         //
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(contentPanel);
         Controls.Add(sidebarPanel);
-        Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         MinimumSize = new Size(1000, 650);
         Name = "MainForm";
         Size = new Size(1200, 750);

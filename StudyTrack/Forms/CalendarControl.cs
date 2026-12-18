@@ -154,7 +154,7 @@ public partial class CalendarControl : UserControl
             using SolidBrush background = new SolidBrush(selected ? highlight : dailyListBox.BackColor);
             using SolidBrush titleBrush = new SolidBrush(dark ? palette.Text : Color.Black);
             using SolidBrush detailBrush = new SolidBrush(dark ? palette.MutedText : Color.DimGray);
-            using Font bold = new Font("Segoe UI", 9F, FontStyle.Bold);
+            using Font bold = AppFonts.Create(AppFonts.Body, 10F, FontStyle.Bold);
             using StringFormat text = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
             int line = dailyListBox.Font.Height + 4;
             float x = e.Bounds.Left + 8;

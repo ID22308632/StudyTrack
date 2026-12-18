@@ -56,7 +56,7 @@ partial class CoursesControl
         //
         titleLabel.AutoSize = false;
         titleLabel.Dock = DockStyle.Fill;
-        titleLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold, GraphicsUnit.Point);
+        titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
         titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
@@ -138,11 +138,11 @@ partial class CoursesControl
         //
         // CoursesControl
         //
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
-        Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         Name = "CoursesControl";
         Padding = new Padding(32);
         Size = new Size(900, 650);

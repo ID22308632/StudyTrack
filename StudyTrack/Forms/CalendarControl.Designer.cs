@@ -57,7 +57,7 @@ partial class CalendarControl
         mainLayout.Name = "mainLayout";
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = new Padding(0);
-        titleLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
         titleLabel.Text = "Calendar";
         titleLabel.Name = "titleLabel";
@@ -101,7 +101,7 @@ partial class CalendarControl
         navigationLayout.Controls.Add(nextButton, 2, 0);
         navigationLayout.Controls.Add(todayButton, 3, 0);
         monthLabel.Dock = DockStyle.Fill;
-        monthLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        monthLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
         monthLabel.TextAlign = ContentAlignment.MiddleCenter;
         monthLabel.Name = "monthLabel";
         previousButton.Name = "previousButton";
@@ -145,7 +145,7 @@ partial class CalendarControl
         // dayGroup
         dayGroup.Dock = DockStyle.Fill;
         dayGroup.BackColor = Color.White;
-        dayGroup.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        dayGroup.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
         dayGroup.Margin = new Padding(12, 0, 0, 0);
         dayGroup.Padding = new Padding(8);
         dayGroup.Name = "dayGroup";
@@ -168,7 +168,7 @@ partial class CalendarControl
         dailyListBox.Name = "dailyListBox";
         dailyListBox.BackColor = Color.White;
         dailyListBox.BorderStyle = BorderStyle.None;
-        dailyListBox.Font = new Font("Segoe UI", 9F);
+        dailyListBox.Font = new Font("Segoe UI Variable Text", 10F);
         dailyListBox.IntegralHeight = false;
         dailyListBox.DrawMode = DrawMode.OwnerDrawVariable;
         dailyListBox.DrawItem += DailyListBox_DrawItem;
@@ -176,7 +176,7 @@ partial class CalendarControl
         dailyListBox.MouseDoubleClick += DailyListBox_MouseDoubleClick;
         emptyDayLabel.Dock = DockStyle.Fill;
         emptyDayLabel.Name = "emptyDayLabel";
-        emptyDayLabel.Font = new Font("Segoe UI", 9F);
+        emptyDayLabel.Font = new Font("Segoe UI Variable Text", 10F);
         emptyDayLabel.ForeColor = Color.DimGray;
         emptyDayLabel.Text = "No deadlines on this day";
         emptyDayLabel.TextAlign = ContentAlignment.MiddleCenter;
@@ -184,7 +184,7 @@ partial class CalendarControl
         addButton.Margin = new Padding(0, 8, 0, 0);
         addButton.Name = "addButton";
         addButton.Text = "Add assignment on this date";
-        addButton.Font = new Font("Segoe UI", 9F);
+        addButton.Font = new Font("Segoe UI Variable Text", 10F);
         addButton.BackColor = Color.FromArgb(139, 30, 63);
         addButton.ForeColor = Color.White;
         addButton.FlatStyle = FlatStyle.Flat;
@@ -192,11 +192,11 @@ partial class CalendarControl
         addButton.UseVisualStyleBackColor = false;
         addButton.Click += AddButton_Click;
         // CalendarControl
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
-        Font = new Font("Segoe UI", 9F);
+        Font = new Font("Segoe UI Variable Text", 10F);
         Padding = new Padding(32);
         Name = "CalendarControl";
         Size = new Size(900, 650);

@@ -325,7 +325,7 @@ partial class AssignmentEditForm
         //
         subTasksGroupBox.Controls.Add(subTasksLayout);
         subTasksGroupBox.Dock = DockStyle.Fill;
-        subTasksGroupBox.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+        subTasksGroupBox.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
         subTasksGroupBox.Margin = new Padding(16, 0, 0, 0);
         subTasksGroupBox.Name = "subTasksGroupBox";
         subTasksGroupBox.Padding = new Padding(12);
@@ -354,7 +354,7 @@ partial class AssignmentEditForm
         subTasksCheckedListBox.CheckOnClick = true;
         subTasksCheckedListBox.DisplayMember = "Title";
         subTasksCheckedListBox.Dock = DockStyle.Fill;
-        subTasksCheckedListBox.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        subTasksCheckedListBox.Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         subTasksCheckedListBox.FormattingEnabled = true;
         subTasksCheckedListBox.IntegralHeight = false;
         subTasksCheckedListBox.Margin = new Padding(0, 0, 0, 8);
@@ -380,7 +380,7 @@ partial class AssignmentEditForm
         // newSubTaskTextBox
         //
         newSubTaskTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        newSubTaskTextBox.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        newSubTaskTextBox.Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         newSubTaskTextBox.Margin = new Padding(0, 4, 20, 8);
         newSubTaskTextBox.Name = "newSubTaskTextBox";
         newSubTaskTextBox.PlaceholderText = "New subtask";
@@ -396,7 +396,7 @@ partial class AssignmentEditForm
         addSubTaskButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
         addSubTaskButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
         addSubTaskButton.FlatStyle = FlatStyle.Flat;
-        addSubTaskButton.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        addSubTaskButton.Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         addSubTaskButton.ForeColor = Color.White;
         addSubTaskButton.Margin = new Padding(0, 4, 0, 8);
         addSubTaskButton.Name = "addSubTaskButton";
@@ -415,7 +415,7 @@ partial class AssignmentEditForm
         removeSubTaskButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(220, 220, 227);
         removeSubTaskButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(231, 231, 235);
         removeSubTaskButton.FlatStyle = FlatStyle.Flat;
-        removeSubTaskButton.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        removeSubTaskButton.Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         removeSubTaskButton.ForeColor = Color.FromArgb(54, 54, 63);
         removeSubTaskButton.Margin = new Padding(0, 2, 0, 0);
         removeSubTaskButton.Name = "removeSubTaskButton";
@@ -489,13 +489,13 @@ partial class AssignmentEditForm
         // AssignmentEditForm
         //
         AcceptButton = saveButton;
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         CancelButton = cancelButton;
         ClientSize = new Size(880, 620);
         Controls.Add(mainLayout);
-        Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         ForeColor = Color.FromArgb(31, 41, 55);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;

@@ -94,14 +94,23 @@ public static class ThemeManager
 
         try
         {
-            if (root.Name is "sidebarPanel" or "colorButton") return;
+            if (root.Name is "sidebarPanel" or "colorButton")
+            {
+                // Not recoloured, but still needs readable fonts on older Windows.
+                AppFonts.ReplaceMissingFonts(root);
+                return;
+            }
 
             // Let the card style its labels without recolouring the course strip.
             if (root is CourseCardControl card)
             {
+                AppFonts.ReplaceMissingFonts(card);
                 card.ApplyTheme(Current);
                 return;
             }
+
+            // On PCs without the app's fonts (such as Windows 10), use Segoe UI instead.
+            AppFonts.ReplaceMissingFont(root);
 
             // These controls draw their own text and lines each time they repaint.
             if (root is TasksPerCourseChart or CompletionDonutChart or CalendarGrid)

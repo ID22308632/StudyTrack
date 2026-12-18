@@ -177,13 +177,13 @@ partial class GradeEditForm
         // GradeEditForm
         //
         AcceptButton = saveButton;
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         CancelButton = cancelButton;
         ClientSize = new Size(440, 276);
         Controls.Add(mainLayout);
-        Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         ForeColor = Color.FromArgb(31, 41, 55);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;

@@ -89,7 +89,7 @@ partial class DashboardControl
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = new Padding(0);
-        titleLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
         titleLabel.Name = "titleLabel";
         titleLabel.Text = "Dashboard";
@@ -114,7 +114,7 @@ partial class DashboardControl
         totalCard.Controls.Add(totalValueLabel);
         totalCard.Controls.Add(totalCaptionLabel);
         totalValueLabel.Dock = DockStyle.Fill;
-        totalValueLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        totalValueLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         totalValueLabel.ForeColor = Color.FromArgb(31, 41, 55);
         totalValueLabel.Padding = new Padding(12, 0, 4, 0);
         totalValueLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -122,7 +122,7 @@ partial class DashboardControl
         totalValueLabel.Name = "totalValueLabel";
         totalCaptionLabel.Dock = DockStyle.Bottom;
         totalCaptionLabel.Height = 28;
-        totalCaptionLabel.Font = new Font("Segoe UI", 9F);
+        totalCaptionLabel.Font = new Font("Segoe UI Variable Text", 10F);
         totalCaptionLabel.ForeColor = Color.FromArgb(90, 90, 100);
         totalCaptionLabel.Padding = new Padding(12, 0, 4, 6);
         totalCaptionLabel.Text = "Total tasks";
@@ -136,7 +136,7 @@ partial class DashboardControl
         dueCard.Controls.Add(dueValueLabel);
         dueCard.Controls.Add(dueCaptionLabel);
         dueValueLabel.Dock = DockStyle.Fill;
-        dueValueLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        dueValueLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         dueValueLabel.ForeColor = Color.FromArgb(31, 41, 55);
         dueValueLabel.Padding = new Padding(12, 0, 4, 0);
         dueValueLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -144,7 +144,7 @@ partial class DashboardControl
         dueValueLabel.Name = "dueValueLabel";
         dueCaptionLabel.Dock = DockStyle.Bottom;
         dueCaptionLabel.Height = 28;
-        dueCaptionLabel.Font = new Font("Segoe UI", 9F);
+        dueCaptionLabel.Font = new Font("Segoe UI Variable Text", 10F);
         dueCaptionLabel.ForeColor = Color.FromArgb(90, 90, 100);
         dueCaptionLabel.Padding = new Padding(12, 0, 4, 6);
         dueCaptionLabel.Text = "Due this week";
@@ -158,7 +158,7 @@ partial class DashboardControl
         overdueCard.Controls.Add(overdueValueLabel);
         overdueCard.Controls.Add(overdueCaptionLabel);
         overdueValueLabel.Dock = DockStyle.Fill;
-        overdueValueLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        overdueValueLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         overdueValueLabel.ForeColor = Color.FromArgb(31, 41, 55);
         overdueValueLabel.Padding = new Padding(12, 0, 4, 0);
         overdueValueLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -166,7 +166,7 @@ partial class DashboardControl
         overdueValueLabel.Name = "overdueValueLabel";
         overdueCaptionLabel.Dock = DockStyle.Bottom;
         overdueCaptionLabel.Height = 28;
-        overdueCaptionLabel.Font = new Font("Segoe UI", 9F);
+        overdueCaptionLabel.Font = new Font("Segoe UI Variable Text", 10F);
         overdueCaptionLabel.ForeColor = Color.FromArgb(90, 90, 100);
         overdueCaptionLabel.Padding = new Padding(12, 0, 4, 6);
         overdueCaptionLabel.Text = "Overdue";
@@ -180,7 +180,7 @@ partial class DashboardControl
         completedCard.Controls.Add(completedValueLabel);
         completedCard.Controls.Add(completedCaptionLabel);
         completedValueLabel.Dock = DockStyle.Fill;
-        completedValueLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        completedValueLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         completedValueLabel.ForeColor = Color.FromArgb(31, 41, 55);
         completedValueLabel.Padding = new Padding(12, 0, 4, 0);
         completedValueLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -188,7 +188,7 @@ partial class DashboardControl
         completedValueLabel.Name = "completedValueLabel";
         completedCaptionLabel.Dock = DockStyle.Bottom;
         completedCaptionLabel.Height = 28;
-        completedCaptionLabel.Font = new Font("Segoe UI", 9F);
+        completedCaptionLabel.Font = new Font("Segoe UI Variable Text", 10F);
         completedCaptionLabel.ForeColor = Color.FromArgb(90, 90, 100);
         completedCaptionLabel.Padding = new Padding(12, 0, 4, 6);
         completedCaptionLabel.Text = "Completed %";
@@ -198,7 +198,7 @@ partial class DashboardControl
         deadlinesGroup.Margin = new Padding(0, 4, 0, 0);
         deadlinesGroup.Padding = new Padding(12);
         deadlinesGroup.BackColor = Color.White;
-        deadlinesGroup.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        deadlinesGroup.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
         deadlinesGroup.Name = "deadlinesGroup";
         deadlinesGroup.Text = "Next 5 deadlines";
         deadlinesGroup.Controls.Add(deadlinesGrid);
@@ -206,8 +206,8 @@ partial class DashboardControl
         // deadlinesGrid
         headerStyle.BackColor = Color.FromArgb(245, 245, 247);
         headerStyle.ForeColor = Color.FromArgb(55, 55, 65);
-        headerStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        rowStyle.Font = new Font("Segoe UI", 9F);
+        headerStyle.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
+        rowStyle.Font = new Font("Segoe UI Variable Text", 10F);
         rowStyle.BackColor = Color.White;
         rowStyle.ForeColor = Color.FromArgb(31, 41, 55);
         rowStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
@@ -261,17 +261,17 @@ partial class DashboardControl
         urgencyColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         // emptyDeadlinesLabel
         emptyDeadlinesLabel.Dock = DockStyle.Fill;
-        emptyDeadlinesLabel.Font = new Font("Segoe UI", 9F);
+        emptyDeadlinesLabel.Font = new Font("Segoe UI Variable Text", 10F);
         emptyDeadlinesLabel.ForeColor = Color.FromArgb(90, 90, 100);
         emptyDeadlinesLabel.TextAlign = ContentAlignment.MiddleCenter;
         emptyDeadlinesLabel.Name = "emptyDeadlinesLabel";
         emptyDeadlinesLabel.Text = "No upcoming deadlines";
         // DashboardControl
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
-        Font = new Font("Segoe UI", 9F);
+        Font = new Font("Segoe UI Variable Text", 10F);
         Name = "DashboardControl";
         Padding = new Padding(32);
         Size = new Size(900, 650);

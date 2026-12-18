@@ -19,7 +19,7 @@ public class CompletionDonutChart : Control
     {
         DoubleBuffered = true;
         ResizeRedraw = true;
-        Font = new Font("Segoe UI", 9F);
+        Font = AppFonts.Create(AppFonts.Body, 9F);
         ThemeManager.Apply(this);
     }
 
@@ -42,8 +42,8 @@ public class CompletionDonutChart : Control
             Graphics graphics = e.Graphics;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            using Font heading = new Font("Segoe UI", 11F, FontStyle.Bold);
-            using Font labels = new Font("Segoe UI", 9F);
+            using Font heading = AppFonts.Create(AppFonts.Heading, 12F);
+            using Font labels = AppFonts.Create(AppFonts.Body, 9F);
             using SolidBrush accent = new SolidBrush(palette.AccentOnPanel);
             using SolidBrush value = new SolidBrush(ForeColor);
             using SolidBrush green = new SolidBrush(CompletedColor);
@@ -77,7 +77,7 @@ public class CompletionDonutChart : Control
 
             RectangleF hole = RectangleF.Inflate(ring, -diameter * 0.18F, -diameter * 0.18F);
             graphics.FillEllipse(holeBrush, hole);
-            using Font percentage = new Font("Segoe UI", Math.Clamp(diameter / 8, 8, 20), FontStyle.Bold, GraphicsUnit.Pixel);
+            using Font percentage = AppFonts.Create(AppFonts.Heading, Math.Clamp(diameter / 8, 8, 20), FontStyle.Regular, GraphicsUnit.Pixel);
             graphics.DrawString($"{completed / total * 100:0.#}%", percentage, value, hole, centered);
 
             int legendY = Height - 24;

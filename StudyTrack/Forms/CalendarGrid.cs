@@ -23,7 +23,7 @@ public class CalendarGrid : Control
     {
         DoubleBuffered = true;
         ResizeRedraw = true;
-        Font = new Font("Segoe UI", 9F);
+        Font = AppFonts.Create(AppFonts.Body, 9F);
         ThemeManager.Apply(this);
     }
 
@@ -75,8 +75,8 @@ public class CalendarGrid : Control
             Graphics graphics = e.Graphics;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            using Font text = new Font("Segoe UI", 9F);
-            using Font bold = new Font("Segoe UI", 9F, FontStyle.Bold);
+            using Font text = AppFonts.Create(AppFonts.Body, 9F);
+            using Font bold = AppFonts.Create(AppFonts.Body, 9F, FontStyle.Bold);
             using Pen lines = new Pen(palette.DrawingLine);
             using Pen todayBorder = new Pen(palette.AccentOnPanel, 2);
             using SolidBrush selected = new SolidBrush(palette.SelectedDayBack);

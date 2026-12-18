@@ -17,7 +17,7 @@ public class TasksPerCourseChart : Control
     {
         DoubleBuffered = true;
         ResizeRedraw = true;
-        Font = new Font("Segoe UI", 9F);
+        Font = AppFonts.Create(AppFonts.Body, 9F);
         ThemeManager.Apply(this);
     }
 
@@ -47,8 +47,8 @@ public class TasksPerCourseChart : Control
             Graphics graphics = e.Graphics;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            using Font heading = new Font("Segoe UI", 11F, FontStyle.Bold);
-            using Font labels = new Font("Segoe UI", 9F);
+            using Font heading = AppFonts.Create(AppFonts.Heading, 12F);
+            using Font labels = AppFonts.Create(AppFonts.Body, 9F);
             using SolidBrush accent = new SolidBrush(palette.AccentOnPanel);
             using SolidBrush values = new SolidBrush(ForeColor);
             using SolidBrush badgeBack = new SolidBrush(CourseAccent.BadgeBack);

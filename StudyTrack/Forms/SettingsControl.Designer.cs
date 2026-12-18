@@ -76,7 +76,7 @@ partial class SettingsControl
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = new Padding(0);
-        titleLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
         titleLabel.Name = "titleLabel";
         titleLabel.Text = "Settings";
@@ -84,7 +84,7 @@ partial class SettingsControl
         // remindersGroup
         remindersGroup.Dock = DockStyle.Fill;
         remindersGroup.BackColor = Color.White;
-        remindersGroup.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        remindersGroup.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
         remindersGroup.Margin = new Padding(0);
         remindersGroup.Padding = new Padding(16);
         remindersGroup.Name = "remindersGroup";
@@ -107,7 +107,7 @@ partial class SettingsControl
         remindersLayout.SetColumnSpan(savePanel, 2);
         // remindersCheckBox
         remindersCheckBox.Dock = DockStyle.Fill;
-        remindersCheckBox.Font = new Font("Segoe UI", 9F);
+        remindersCheckBox.Font = new Font("Segoe UI Variable Text", 10F);
         remindersCheckBox.Name = "remindersCheckBox";
         remindersCheckBox.Text = "Enable deadline reminders";
         remindersCheckBox.Checked = true;
@@ -115,13 +115,13 @@ partial class SettingsControl
         remindersCheckBox.CheckedChanged += ReminderSetting_Changed;
         // hoursLabel
         hoursLabel.Dock = DockStyle.Fill;
-        hoursLabel.Font = new Font("Segoe UI", 9F);
+        hoursLabel.Font = new Font("Segoe UI Variable Text", 10F);
         hoursLabel.TextAlign = ContentAlignment.MiddleLeft;
         hoursLabel.Name = "hoursLabel";
         hoursLabel.Text = "Remind me this many hours before the deadline";
         // hoursNumeric
         hoursNumeric.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        hoursNumeric.Font = new Font("Segoe UI", 9F);
+        hoursNumeric.Font = new Font("Segoe UI Variable Text", 10F);
         hoursNumeric.Margin = new Padding(12, 4, 4, 4);
         hoursNumeric.Minimum = 1M;
         hoursNumeric.Maximum = 168M;
@@ -143,7 +143,7 @@ partial class SettingsControl
         saveButton.FlatAppearance.BorderSize = 0;
         saveButton.UseVisualStyleBackColor = false;
         saveButton.Cursor = Cursors.Hand;
-        saveButton.Font = new Font("Segoe UI", 9F);
+        saveButton.Font = new Font("Segoe UI Variable Text", 10F);
         saveButton.Name = "saveButton";
         saveButton.Text = "Save";
         saveButton.Size = new Size(90, 32);
@@ -155,7 +155,7 @@ partial class SettingsControl
         testNotificationButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
         testNotificationButton.UseVisualStyleBackColor = false;
         testNotificationButton.Cursor = Cursors.Hand;
-        testNotificationButton.Font = new Font("Segoe UI", 9F);
+        testNotificationButton.Font = new Font("Segoe UI Variable Text", 10F);
         testNotificationButton.Name = "testNotificationButton";
         testNotificationButton.Text = "Send test notification";
         testNotificationButton.Size = new Size(168, 32);
@@ -163,7 +163,7 @@ partial class SettingsControl
         testNotificationButton.Click += TestNotificationButton_Click;
         savedLabel.AutoSize = true;
         savedLabel.Margin = new Padding(12, 10, 0, 0);
-        savedLabel.Font = new Font("Segoe UI", 9F);
+        savedLabel.Font = new Font("Segoe UI Variable Text", 10F);
         savedLabel.ForeColor = Color.FromArgb(139, 30, 63);
         savedLabel.Name = "savedLabel";
         savedLabel.Text = "Settings saved";
@@ -171,7 +171,7 @@ partial class SettingsControl
         // dataGroup
         dataGroup.Dock = DockStyle.Fill;
         dataGroup.BackColor = Color.White;
-        dataGroup.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        dataGroup.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
         dataGroup.Margin = new Padding(0, 16, 0, 0);
         dataGroup.Padding = new Padding(16);
         dataGroup.Name = "dataGroup";
@@ -200,7 +200,7 @@ partial class SettingsControl
         exportButton.FlatAppearance.BorderSize = 0;
         exportButton.UseVisualStyleBackColor = false;
         exportButton.Cursor = Cursors.Hand;
-        exportButton.Font = new Font("Segoe UI", 9F);
+        exportButton.Font = new Font("Segoe UI Variable Text", 10F);
         exportButton.Name = "exportButton";
         exportButton.Text = "Export assignments to CSV";
         exportButton.TabIndex = 0;
@@ -214,7 +214,7 @@ partial class SettingsControl
         importButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
         importButton.UseVisualStyleBackColor = false;
         importButton.Cursor = Cursors.Hand;
-        importButton.Font = new Font("Segoe UI", 9F);
+        importButton.Font = new Font("Segoe UI Variable Text", 10F);
         importButton.Name = "importButton";
         importButton.Text = "Import assignments from CSV";
         importButton.TabIndex = 1;
@@ -228,7 +228,7 @@ partial class SettingsControl
         backupButton.FlatAppearance.BorderSize = 0;
         backupButton.UseVisualStyleBackColor = false;
         backupButton.Cursor = Cursors.Hand;
-        backupButton.Font = new Font("Segoe UI", 9F);
+        backupButton.Font = new Font("Segoe UI Variable Text", 10F);
         backupButton.Name = "backupButton";
         backupButton.Text = "Backup database";
         backupButton.TabIndex = 2;
@@ -242,7 +242,7 @@ partial class SettingsControl
         restoreButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
         restoreButton.UseVisualStyleBackColor = false;
         restoreButton.Cursor = Cursors.Hand;
-        restoreButton.Font = new Font("Segoe UI", 9F);
+        restoreButton.Font = new Font("Segoe UI Variable Text", 10F);
         restoreButton.Name = "restoreButton";
         restoreButton.Text = "Restore database";
         restoreButton.TabIndex = 3;
@@ -250,7 +250,7 @@ partial class SettingsControl
         // appearanceGroup
         appearanceGroup.Dock = DockStyle.Fill;
         appearanceGroup.BackColor = Color.White;
-        appearanceGroup.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        appearanceGroup.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
         appearanceGroup.Margin = new Padding(0, 16, 0, 0);
         appearanceGroup.Padding = new Padding(16);
         appearanceGroup.Name = "appearanceGroup";
@@ -269,14 +269,14 @@ partial class SettingsControl
         appearanceLayout.Controls.Add(themeComboBox, 1, 0);
         // themeLabel
         themeLabel.Dock = DockStyle.Fill;
-        themeLabel.Font = new Font("Segoe UI", 9F);
+        themeLabel.Font = new Font("Segoe UI Variable Text", 10F);
         themeLabel.Name = "themeLabel";
         themeLabel.Text = "Theme";
         themeLabel.TextAlign = ContentAlignment.MiddleLeft;
         // themeComboBox
         themeComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         themeComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        themeComboBox.Font = new Font("Segoe UI", 9F);
+        themeComboBox.Font = new Font("Segoe UI Variable Text", 10F);
         themeComboBox.Items.AddRange(new object[] { "Light", "Dark" });
         themeComboBox.Margin = new Padding(12, 4, 4, 4);
         themeComboBox.Name = "themeComboBox";
@@ -284,11 +284,11 @@ partial class SettingsControl
         themeComboBox.SelectedIndexChanged += ThemeComboBox_SelectedIndexChanged;
         // SettingsControl
         AutoScroll = true;
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
-        Font = new Font("Segoe UI", 9F);
+        Font = new Font("Segoe UI Variable Text", 10F);
         Name = "SettingsControl";
         Padding = new Padding(32);
         Size = new Size(900, 650);

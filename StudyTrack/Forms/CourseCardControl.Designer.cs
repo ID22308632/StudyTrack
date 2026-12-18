@@ -52,7 +52,7 @@ partial class CourseCardControl
         courseCodeLabel.AutoEllipsis = false;
         courseCodeLabel.BackColor = Color.FromArgb(32, 36, 45);
         courseCodeLabel.ForeColor = Color.White;
-        courseCodeLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+        courseCodeLabel.Font = new Font("Bahnschrift SemiBold", 9F, FontStyle.Regular, GraphicsUnit.Point);
         courseCodeLabel.Location = new Point(12, 9);
         courseCodeLabel.Name = "courseCodeLabel";
         courseCodeLabel.Size = new Size(136, 26);
@@ -91,7 +91,7 @@ partial class CourseCardControl
         courseNameLabel.AutoEllipsis = false;
         courseNameLabel.AutoSize = false;
         courseNameLabel.Dock = DockStyle.Fill;
-        courseNameLabel.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Point);
+        courseNameLabel.Font = new Font("Bahnschrift SemiBold", 14F, FontStyle.Regular, GraphicsUnit.Point);
         courseNameLabel.ForeColor = Color.FromArgb(31, 41, 55);
         courseNameLabel.Margin = new Padding(0);
         courseNameLabel.Name = "courseNameLabel";
@@ -153,13 +153,13 @@ partial class CourseCardControl
         //
         // CourseCardControl
         //
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.White;
         Controls.Add(cardLayout);
         Controls.Add(colorBarPanel);
         Cursor = Cursors.Hand;
-        Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         Margin = new Padding(10);
         MinimumSize = new Size(320, 230);
         Name = "CourseCardControl";

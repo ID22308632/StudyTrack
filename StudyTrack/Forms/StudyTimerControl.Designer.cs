@@ -81,7 +81,7 @@ partial class StudyTimerControl
         mainLayout.Name = "mainLayout";
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
-        titleLabel.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+        titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
         titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
@@ -124,7 +124,7 @@ partial class StudyTimerControl
         timerLayout.TabIndex = 0;
         // Course
         courseLabel.Dock = DockStyle.Fill;
-        courseLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        courseLabel.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
         courseLabel.Margin = new Padding(0);
         courseLabel.Name = "courseLabel";
         courseLabel.Text = "Course";
@@ -140,7 +140,7 @@ partial class StudyTimerControl
         courseComboBox.SelectionChangeCommitted += CourseComboBox_SelectionChangeCommitted;
         // countdownLabel
         countdownLabel.Dock = DockStyle.Fill;
-        countdownLabel.Font = new Font("Segoe UI", 52F, FontStyle.Bold);
+        countdownLabel.Font = new Font("Bahnschrift SemiBold", 52F, FontStyle.Regular, GraphicsUnit.Point);
         countdownLabel.ForeColor = Color.FromArgb(139, 30, 63);
         countdownLabel.Margin = new Padding(0);
         countdownLabel.Name = "countdownLabel";
@@ -148,7 +148,7 @@ partial class StudyTimerControl
         countdownLabel.TextAlign = ContentAlignment.BottomCenter;
         // modeLabel
         modeLabel.Dock = DockStyle.Fill;
-        modeLabel.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+        modeLabel.Font = new Font("Bahnschrift SemiBold", 13F, FontStyle.Regular, GraphicsUnit.Point);
         modeLabel.Margin = new Padding(0);
         modeLabel.Name = "modeLabel";
         modeLabel.Text = "Work time";
@@ -279,7 +279,7 @@ partial class StudyTimerControl
         todayAccent.Height = 4;
         todayAccent.Name = "todayAccent";
         todayValueLabel.Dock = DockStyle.Fill;
-        todayValueLabel.Font = new Font("Segoe UI", 19F, FontStyle.Bold);
+        todayValueLabel.Font = new Font("Bahnschrift SemiBold", 19F, FontStyle.Regular, GraphicsUnit.Point);
         todayValueLabel.Name = "todayValueLabel";
         todayValueLabel.Padding = new Padding(12, 0, 0, 0);
         todayValueLabel.Text = "—";
@@ -303,7 +303,7 @@ partial class StudyTimerControl
         weekAccent.Height = 4;
         weekAccent.Name = "weekAccent";
         weekValueLabel.Dock = DockStyle.Fill;
-        weekValueLabel.Font = new Font("Segoe UI", 19F, FontStyle.Bold);
+        weekValueLabel.Font = new Font("Bahnschrift SemiBold", 19F, FontStyle.Regular, GraphicsUnit.Point);
         weekValueLabel.Name = "weekValueLabel";
         weekValueLabel.Padding = new Padding(12, 0, 0, 0);
         weekValueLabel.Text = "—";
@@ -316,7 +316,7 @@ partial class StudyTimerControl
         weekLabel.Text = "This week";
         // historyLabel
         historyLabel.Dock = DockStyle.Fill;
-        historyLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        historyLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
         historyLabel.Margin = new Padding(0);
         historyLabel.Name = "historyLabel";
         historyLabel.Text = "Recent sessions";
@@ -332,7 +332,7 @@ partial class StudyTimerControl
         historyGrid.BorderStyle = BorderStyle.None;
         historyGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
         headerStyle.BackColor = Color.FromArgb(139, 30, 63);
-        headerStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        headerStyle.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
         headerStyle.ForeColor = Color.White;
         headerStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
         headerStyle.SelectionForeColor = Color.White;
@@ -377,11 +377,11 @@ partial class StudyTimerControl
         countdownTimer.Interval = 1000;
         countdownTimer.Tick += CountdownTimer_Tick;
         // StudyTimerControl
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
-        Font = new Font("Segoe UI", 9F);
+        Font = new Font("Segoe UI Variable Text", 10F);
         ForeColor = Color.FromArgb(31, 41, 55);
         Name = "StudyTimerControl";
         Padding = new Padding(32);
