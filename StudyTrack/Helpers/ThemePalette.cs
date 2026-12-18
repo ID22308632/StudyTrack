@@ -111,10 +111,26 @@ public sealed class ThemePalette
     /// </summary>
     public Color GetToneBackground(Tone tone, Color panel)
     {
-        Color color = GetToneColor(tone);
-        double amount = this == Dark ? 0.22 : 0.12;
-        int Mix(int toneChannel, int panelChannel) => (int)Math.Round(panelChannel + (toneChannel - panelChannel) * amount);
-        return Color.FromArgb(Mix(color.R, panel.R), Mix(color.G, panel.G), Mix(color.B, panel.B));
+        return Blend(GetToneColor(tone), panel, this == Dark ? 0.22 : 0.12);
+    }
+
+    /// <summary>
+    /// A soft tint of any colour (such as a course colour) on this theme's panels.
+    /// Dark panels need a stronger tint to show the colour at all.
+    /// </summary>
+    public Color GetTint(Color color, Color panel)
+    {
+        return Blend(color, panel, this == Dark ? 0.28 : 0.14);
+    }
+
+    /// <summary>
+    /// Mixes a colour into a background. Amount 0 gives the background, 1 gives the colour.
+    /// </summary>
+    public static Color Blend(Color color, Color background, double amount)
+    {
+        amount = Math.Clamp(amount, 0, 1);
+        int Mix(int colorChannel, int backChannel) => (int)Math.Round(backChannel + (colorChannel - backChannel) * amount);
+        return Color.FromArgb(Mix(color.R, background.R), Mix(color.G, background.G), Mix(color.B, background.B));
     }
 
     // The dashboard and calendar both show urgency as coloured text.

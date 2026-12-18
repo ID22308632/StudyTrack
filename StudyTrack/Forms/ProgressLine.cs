@@ -10,6 +10,7 @@ namespace StudyTrack.Forms;
 public class ProgressLine : Control
 {
     private double value;
+    private Color barColor = Color.Empty;
 
     public ProgressLine()
     {
@@ -25,6 +26,20 @@ public class ProgressLine : Control
         get => value;
         set { this.value = double.IsFinite(value) ? Math.Clamp(value, 0, 100) : 0; Invalidate(); }
     }
+
+    /// <summary>
+    /// The colour of the filled part. Leave it empty to use the theme's accent colour.
+    /// </summary>
+    [Category("Appearance")]
+    public Color BarColor
+    {
+        get => barColor;
+        set { barColor = value; Invalidate(); }
+    }
+
+    // Lets the Designer know when BarColor has been set.
+    private bool ShouldSerializeBarColor() => !barColor.IsEmpty;
+    private void ResetBarColor() => BarColor = Color.Empty;
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -47,7 +62,7 @@ public class ProgressLine : Control
         if (value <= 0) return;
         RectangleF filled = track with { Width = Math.Max(height, (float)(track.Width * value / 100)) };
         using GraphicsPath fillPath = CardPanel.CreateRoundedRectangle(filled, height / 2F);
-        using SolidBrush fillBrush = new SolidBrush(palette.AccentOnPanel);
+        using SolidBrush fillBrush = new SolidBrush(barColor.IsEmpty ? palette.AccentOnPanel : barColor);
         graphics.FillPath(fillBrush, fillPath);
     }
 }

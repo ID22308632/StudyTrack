@@ -91,18 +91,10 @@ public class BadgeList : Control
                 CourseDisplay.DrawMarker(graphics, marker, row.MarkerColor);
 
                 // The badge sits on the right; the text gets whatever space is left.
-                Tone tone = row.BadgeTone;
-                float badgeWidth = graphics.MeasureString(row.BadgeText, badgeFont).Width + badgePadding * 2;
+                float badgeWidth = Pill.MeasureWidth(graphics, row.BadgeText, badgeFont, badgePadding);
                 RectangleF badge = new RectangleF(Width - badgeWidth - 1, top + (rowHeight - badgeHeight) / 2F,
                     badgeWidth, badgeHeight);
-                using (GraphicsPath pill = CardPanel.CreateRoundedRectangle(badge, badgeHeight / 2F))
-                using (SolidBrush pillBack = new SolidBrush(palette.GetToneBackground(tone, BackColor)))
-                using (SolidBrush pillText = new SolidBrush(tone == Tone.Neutral ? palette.Text : palette.GetToneColor(tone)))
-                using (StringFormat centered = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                {
-                    graphics.FillPath(pillBack, pill);
-                    graphics.DrawString(row.BadgeText, badgeFont, pillText, badge, centered);
-                }
+                Pill.Draw(graphics, badge, row.BadgeText, badgeFont, row.BadgeTone, BackColor);
 
                 float textLeft = markerSize + gap;
                 float textWidth = Math.Max(1, badge.Left - gap - textLeft);

@@ -115,7 +115,7 @@ public static class ThemeManager
             // These controls draw their own text and lines each time they repaint.
             if (root is TasksPerCourseChart or CompletionDonutChart or CalendarGrid or
                 BadgeList or IconBadge or ProgressLine or CourseDot or
-                ProgressRing or ToggleSwitch or ActionRow)
+                ProgressRing or ToggleSwitch or ActionRow or PillLabel)
             {
                 root.BackColor = Current.PanelBack;
                 root.ForeColor = Current.DrawingText;
@@ -157,6 +157,13 @@ public static class ThemeManager
                     // Pair the native grey disabled text with its system background.
                     root.BackColor = SystemColors.Control;
                     root.ForeColor = SystemColors.GrayText;
+                    break;
+                case TextBox { BorderStyle: BorderStyle.None, Parent: CardPanel }:
+                case ListBox { DrawMode: not DrawMode.Normal }:
+                    // A borderless search box inside a card, and a list that draws its own rows,
+                    // blend into the card instead of showing a lighter input box in Dark mode.
+                    root.BackColor = Current.PanelBack;
+                    root.ForeColor = Current.Text;
                     break;
                 case TextBox or ComboBox or NumericUpDown or DateTimePicker or ListBox:
                     root.BackColor = Current.InputBack;
@@ -252,14 +259,23 @@ public static class ThemeManager
 
     private static void ApplyGrid(DataGridView grid)
     {
-        // The Grades list sits inside a card, so it gets a quieter header in Light mode.
-        bool quietHeader = Current == ThemePalette.Light && grid.Name == "gradesGrid";
+        // Lists inside a card get a quiet grey header, a soft selection and no stripes.
+        bool inCard = grid.Name is "gradesGrid" or "assignmentsGrid";
+        bool dark = Current == ThemePalette.Dark;
         grid.EnableHeadersVisualStyles = false;
         grid.BackgroundColor = Current.GridRowBack;
-        grid.GridColor = quietHeader ? Color.FromArgb(235, 235, 239) : Current.Border;
+        grid.GridColor = inCard && !dark ? Color.FromArgb(235, 235, 239) : Current.Border;
         DataGridViewCellStyle header = grid.ColumnHeadersDefaultCellStyle;
-        header.BackColor = quietHeader ? Current.WindowBack : Current.GridHeaderBack;
-        header.ForeColor = quietHeader ? Color.FromArgb(55, 55, 65) : Current.GridHeaderText;
+        if (inCard)
+        {
+            header.BackColor = dark ? Current.GridAltRowBack : Current.WindowBack;
+            header.ForeColor = dark ? Current.MutedText : Color.FromArgb(55, 55, 65);
+        }
+        else
+        {
+            header.BackColor = Current.GridHeaderBack;
+            header.ForeColor = Current.GridHeaderText;
+        }
         header.SelectionBackColor = header.BackColor;
         header.SelectionForeColor = header.ForeColor;
 
@@ -267,10 +283,10 @@ public static class ThemeManager
         DataGridViewCellStyle rows = grid.DefaultCellStyle;
         rows.BackColor = Current.GridRowBack;
         rows.ForeColor = Current.Text;
-        rows.SelectionBackColor = Current.Accent;
-        rows.SelectionForeColor = Color.White;
+        rows.SelectionBackColor = inCard ? Current.SelectedDayBack : Current.Accent;
+        rows.SelectionForeColor = inCard ? Current.Text : Color.White;
         grid.DefaultCellStyle = rows;
-        grid.AlternatingRowsDefaultCellStyle.BackColor = Current.GridAltRowBack;
+        grid.AlternatingRowsDefaultCellStyle.BackColor = inCard ? Current.GridRowBack : Current.GridAltRowBack;
         grid.Invalidate();
     }
 }
