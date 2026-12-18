@@ -69,7 +69,10 @@ public class SingleInstanceTests
         bool crashedCopyRan = OnOtherThread(() => SingleInstance.TryAcquire(name, TimeSpan.Zero) != null);
         Assert.True(crashedCopyRan);
 
-        using SingleInstance? next = SingleInstance.TryAcquire(name, TimeSpan.Zero);
+        // Windows marks the Mutex as abandoned only once the crashed thread has fully exited,
+        // which can be a moment after Join() returns. A real relaunch comes after the crashed
+        // process is gone, so allow a short wait here. It ends as soon as the Mutex is abandoned.
+        using SingleInstance? next = SingleInstance.TryAcquire(name, TimeSpan.FromSeconds(5));
         Assert.NotNull(next);
     }
 
