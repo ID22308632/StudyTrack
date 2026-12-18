@@ -1,5 +1,15 @@
 namespace StudyTrack.Helpers;
 
+/// <summary>The meaning a coloured badge or icon carries.</summary>
+public enum Tone
+{
+    Neutral,
+    Accent,
+    Warning,
+    Danger,
+    Success
+}
+
 /// <summary>
 /// Colours shared by standard and custom Windows Forms controls.
 /// </summary>
@@ -78,6 +88,33 @@ public sealed class ThemePalette
         double blackContrast = (luminance + 0.05) / 0.05;
         double whiteContrast = 1.05 / (luminance + 0.05);
         return blackContrast >= whiteContrast ? Color.Black : Color.White;
+    }
+
+    /// <summary>
+    /// Text and icon colour for a tone, readable on this theme's panels.
+    /// </summary>
+    public Color GetToneColor(Tone tone)
+    {
+        bool dark = this == Dark;
+        return tone switch
+        {
+            Tone.Accent => AccentOnPanel,
+            Tone.Warning => dark ? Color.FromArgb(255, 194, 120) : Color.FromArgb(146, 64, 14),
+            Tone.Danger => dark ? Color.FromArgb(255, 153, 153) : Color.FromArgb(185, 28, 28),
+            Tone.Success => dark ? Color.FromArgb(134, 219, 150) : Color.FromArgb(46, 125, 50),
+            _ => MutedText
+        };
+    }
+
+    /// <summary>
+    /// A soft background for badges and icon circles: the tone colour mixed into the panel colour.
+    /// </summary>
+    public Color GetToneBackground(Tone tone, Color panel)
+    {
+        Color color = GetToneColor(tone);
+        double amount = this == Dark ? 0.22 : 0.12;
+        int Mix(int toneChannel, int panelChannel) => (int)Math.Round(panelChannel + (toneChannel - panelChannel) * amount);
+        return Color.FromArgb(Mix(color.R, panel.R), Mix(color.G, panel.G), Mix(color.B, panel.B));
     }
 
     // The dashboard and calendar both show urgency as coloured text.

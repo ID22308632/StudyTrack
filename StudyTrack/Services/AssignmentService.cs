@@ -150,6 +150,18 @@ public class AssignmentService : IAssignmentService
         return assignmentRepository.GetDueBetween(startDate, endDate);
     }
 
+    public int GetDaysUntilDue(Assignment assignment, DateTime today)
+    {
+        if (assignment is null)
+        {
+            throw new ValidationException("An assignment is required.");
+        }
+
+        // Calendar days, like the urgency labels: 0 means due today (even if the time
+        // has passed), 1 means tomorrow and negative numbers mean overdue.
+        return (assignment.DueDate.Date - today.Date).Days;
+    }
+
     public string GetUrgencyLabel(Assignment assignment)
     {
         if (assignment is null)

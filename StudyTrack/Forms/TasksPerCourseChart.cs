@@ -7,11 +7,12 @@ using StudyTrack.Models;
 namespace StudyTrack.Forms;
 
 /// <summary>
-/// Draws course counts supplied by the dashboard; never loads its own data.
+/// Draws one horizontal bar per course, labelled with the course name and its number
+/// of tasks. Data is supplied by the dashboard; the chart never loads its own data.
 /// </summary>
 public class TasksPerCourseChart : Control
 {
-    private List<(string Code, int Count, Color Color)> bars = new();
+    private List<(string Name, int Count, Color Color)> bars = new();
 
     public TasksPerCourseChart()
     {
@@ -23,12 +24,13 @@ public class TasksPerCourseChart : Control
 
     public void SetData(IReadOnlyList<Course> courses, IReadOnlyDictionary<int, int> counts)
     {
-        List<(string Code, int Count, Color Color)> updated = new();
+        List<(string Name, int Count, Color Color)> updated = new();
         foreach (Course course in courses)
         {
             counts.TryGetValue(course.Id, out int count);
-            // A course without a code is labelled with its name, so no bar is unlabelled.
-            updated.Add((CourseDisplay.GetShortLabel(course), Math.Max(0, count), CourseDisplay.ParseColor(course.ColorHex)));
+            // A course without a name falls back to its code, so no bar is unlabelled.
+            string name = string.IsNullOrWhiteSpace(course.Name) ? CourseDisplay.GetShortLabel(course) : course.Name.Trim();
+            updated.Add((name, Math.Max(0, count), CourseDisplay.ParseColor(course.ColorHex)));
         }
 
         bars = updated;
@@ -38,74 +40,70 @@ public class TasksPerCourseChart : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        if (Width < 32 || Height < 32) return;
+        if (Width < 32 || Height < 16) return;
 
         ThemePalette palette = ThemeManager.Current;
-        using SolidBrush muted = new SolidBrush(palette.DrawingMutedText);
+        using SolidBrush muted = new SolidBrush(palette.MutedText);
         try
         {
             Graphics graphics = e.Graphics;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            using Font heading = AppFonts.Create(AppFonts.Heading, 12F);
-            using Font labels = AppFonts.Create(AppFonts.Body, 9F);
-            using SolidBrush accent = new SolidBrush(palette.AccentOnPanel);
-            using SolidBrush values = new SolidBrush(ForeColor);
-            using SolidBrush badgeBack = new SolidBrush(CourseAccent.BadgeBack);
-            using StringFormat centered = new StringFormat
+            using Font labels = AppFonts.Create(AppFonts.Body, 10F);
+            using SolidBrush text = new SolidBrush(palette.Text);
+            using SolidBrush track = new SolidBrush(palette.DrawingLine);
+            using StringFormat left = new StringFormat
             {
-                Alignment = StringAlignment.Center,
                 LineAlignment = StringAlignment.Center,
                 Trimming = StringTrimming.EllipsisCharacter,
                 FormatFlags = StringFormatFlags.NoWrap
             };
-            graphics.DrawString("Tasks per course", heading, accent,
-                new RectangleF(14, 10, Width - 28, 28));
+            using StringFormat right = new StringFormat(left) { Alignment = StringAlignment.Far };
 
             if (bars.Count == 0)
             {
-                graphics.DrawString("No data yet", labels, muted, ClientRectangle, centered);
+                using StringFormat centered = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                graphics.DrawString("No courses yet", labels, muted, ClientRectangle, centered);
                 return;
             }
 
-            RectangleF plot = new RectangleF(12, 58, Width - 24, Height - 96);
-            if (plot.Height <= 0) return;
-            using Pen grid = new Pen(palette.DrawingLine);
-            for (int line = 0; line <= 2; line++)
-            {
-                float y = plot.Top + plot.Height * line / 2;
-                graphics.DrawLine(grid, plot.Left, y, plot.Right, y);
-            }
+            float labelHeight = labels.GetHeight(graphics);
+            int barHeight = LogicalToDeviceUnits(8);
+            int rowGap = LogicalToDeviceUnits(10);
+            float rowHeight = labelHeight + LogicalToDeviceUnits(3) + barHeight + rowGap;
+            int countWidth = LogicalToDeviceUnits(36);
 
-            // Scaling and positioning are drawing calculations, not assignment rules.
+            // Show as many whole rows as fit; the last line says how many are hidden.
+            int fitting = Math.Max(1, (int)((Height + rowGap) / rowHeight));
+            int shown = bars.Count <= fitting ? bars.Count : Math.Max(1, fitting - 1);
             int maximum = Math.Max(1, bars.Max(bar => bar.Count));
-            float slotWidth = plot.Width / bars.Count;
-            float barWidth = Math.Min(80, slotWidth * 0.6F);
-            for (int index = 0; index < bars.Count; index++)
+
+            for (int index = 0; index < shown; index++)
             {
                 var bar = bars[index];
-                float height = plot.Height * (bar.Count / (float)maximum);
-                float x = plot.Left + index * slotWidth;
-                float y = plot.Bottom - height;
-                if (height > 0)
-                {
-                    float left = x + (slotWidth - barWidth) / 2;
-                    using SolidBrush brush = new SolidBrush(bar.Color);
-                    graphics.FillRectangle(brush, left, y, barWidth, height);
-                    RectangleF barTop = new RectangleF(left, y, barWidth, Math.Min(18, height));
-                    CourseAccent.DrawStripes(graphics, barTop, stripeCount: 3);
-                }
+                float top = index * rowHeight;
+                graphics.DrawString(bar.Name, labels, text,
+                    new RectangleF(0, top, Width - countWidth, labelHeight), left);
+                graphics.DrawString(bar.Count.ToString(), labels, muted,
+                    new RectangleF(Width - countWidth, top, countWidth - 1, labelHeight), right);
 
-                graphics.DrawString(bar.Count.ToString(), labels, values,
-                    new RectangleF(x, y - 22, slotWidth, 20), centered);
-                float badgeWidth = Math.Min(84, slotWidth - 4);
-                if (badgeWidth > 0)
+                RectangleF full = new RectangleF(0, top + labelHeight + LogicalToDeviceUnits(3), Width - 1, barHeight);
+                using (GraphicsPath trackPath = CardPanel.CreateRoundedRectangle(full, barHeight / 2F))
+                    graphics.FillPath(track, trackPath);
+
+                if (bar.Count > 0)
                 {
-                    RectangleF badge = new RectangleF(x + (slotWidth - badgeWidth) / 2,
-                        plot.Bottom + 6, badgeWidth, 24);
-                    graphics.FillRectangle(badgeBack, badge);
-                    graphics.DrawString(bar.Code, labels, Brushes.White, badge, centered);
+                    RectangleF filled = full with { Width = Math.Max(barHeight, full.Width * bar.Count / maximum) };
+                    using GraphicsPath fillPath = CardPanel.CreateRoundedRectangle(filled, barHeight / 2F);
+                    using SolidBrush fill = new SolidBrush(bar.Color);
+                    graphics.FillPath(fill, fillPath);
                 }
+            }
+
+            if (shown < bars.Count)
+            {
+                graphics.DrawString($"+{bars.Count - shown} more courses", labels, muted,
+                    new RectangleF(0, shown * rowHeight, Width, labelHeight), left);
             }
         }
         catch (Exception exception)

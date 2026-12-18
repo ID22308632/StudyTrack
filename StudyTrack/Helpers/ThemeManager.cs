@@ -113,7 +113,8 @@ public static class ThemeManager
             AppFonts.ReplaceMissingFont(root);
 
             // These controls draw their own text and lines each time they repaint.
-            if (root is TasksPerCourseChart or CompletionDonutChart or CalendarGrid)
+            if (root is TasksPerCourseChart or CompletionDonutChart or CalendarGrid or
+                BadgeList or IconBadge or ProgressLine or CourseDot)
             {
                 root.BackColor = Current.PanelBack;
                 root.ForeColor = Current.DrawingText;

@@ -157,4 +157,15 @@ public class StatsService : IStatsService
 
         return minutesPerCourse;
     }
+
+    public int GetStudyMinutesOn(DateTime day)
+    {
+        // Same rule as the Study Timer page: a session counts on the day it started,
+        // and the next midnight is excluded so a session belongs to only one day.
+        DateTime start = day.Date;
+        DateTime end = start.AddDays(1);
+        return studySessionRepository.GetAll()
+            .Where(session => session.StartTime >= start && session.StartTime < end)
+            .Sum(session => session.DurationMinutes);
+    }
 }

@@ -21,6 +21,9 @@ public interface IAssignmentService
     List<Assignment> GetDueBetween(DateTime startDate, DateTime endDate);
 
     string GetUrgencyLabel(Assignment assignment);
+
+    // Calendar days until the deadline: 0 today, 1 tomorrow, negative when overdue.
+    int GetDaysUntilDue(Assignment assignment, DateTime today);
     int GetPriorityScore(Assignment assignment);
     List<Assignment> GetSortedByUrgency();
     void MarkCompleted(int assignmentId);

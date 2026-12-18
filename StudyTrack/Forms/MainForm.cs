@@ -17,7 +17,7 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
-        ShowSection(new DashboardControl(), dashboardButton);
+        ShowDashboard();
         ThemeManager.Apply(this);
         ThemeManager.ThemeChanged += ThemeChanged;
         Disposed += (_, _) => ThemeManager.ThemeChanged -= ThemeChanged;
@@ -248,6 +248,7 @@ public partial class MainForm : Form
             if (control is Button button)
             {
                 bool isActive = button == activeButton;
+                if (button is SidebarButton sidebarButton) sidebarButton.IsActive = isActive;
                 button.BackColor = isActive ? Color.FromArgb(139, 30, 63) : sidebarPanel.BackColor;
                 button.ForeColor = isActive ? Color.White : Color.FromArgb(230, 230, 235);
                 button.FlatAppearance.MouseOverBackColor = isActive
@@ -260,9 +261,19 @@ public partial class MainForm : Form
         }
     }
 
+    /// <summary>
+    /// Opens the Dashboard. Its "View all" link switches to the Assignments page.
+    /// </summary>
+    private void ShowDashboard()
+    {
+        DashboardControl dashboard = new DashboardControl();
+        dashboard.ViewAllAssignmentsRequested += (_, _) => ShowSection(new AssignmentsControl(), assignmentsButton);
+        ShowSection(dashboard, dashboardButton);
+    }
+
     private void DashboardButton_Click(object? sender, EventArgs e)
     {
-        ShowSection(new DashboardControl(), dashboardButton);
+        ShowDashboard();
     }
 
     private void AssignmentsButton_Click(object? sender, EventArgs e)

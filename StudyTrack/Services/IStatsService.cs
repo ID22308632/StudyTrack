@@ -32,4 +32,7 @@ public interface IStatsService
 
     // Keys are course IDs. Courses without study sessions are included with zero.
     Dictionary<int, int> GetStudyMinutesPerCourse();
+
+    // Minutes of study, across all courses, for sessions that started on the given day.
+    int GetStudyMinutesOn(DateTime day);
 }
