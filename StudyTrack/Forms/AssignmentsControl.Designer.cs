@@ -21,60 +21,62 @@ partial class AssignmentsControl
         components = new System.ComponentModel.Container();
         DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
         DataGridViewCellStyle rowStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle courseStyle = new DataGridViewCellStyle();
         DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle progressStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle textStyle = new DataGridViewCellStyle();
         mainLayout = new TableLayoutPanel();
         titleLabel = new Label();
-        toolbarLayout = new TableLayoutPanel();
-        actionsLayout = new TableLayoutPanel();
         addButton = new Button();
-        editButton = new Button();
-        deleteButton = new Button();
-        searchTextBox = new TextBox();
         filtersLayout = new TableLayoutPanel();
-        courseFilterLabel = new Label();
-        statusFilterLabel = new Label();
-        priorityFilterLabel = new Label();
-        sortLabel = new Label();
+        searchCard = new CardPanel();
+        searchTextBox = new TextBox();
+        searchIcon = new IconBadge();
         courseFilterComboBox = new ComboBox();
         statusFilterComboBox = new ComboBox();
         priorityFilterComboBox = new ComboBox();
         sortComboBox = new ComboBox();
+        listCard = new CardPanel();
+        gridPanel = new Panel();
         assignmentsGrid = new DataGridView();
         doneColumn = new DataGridViewCheckBoxColumn();
         titleColumn = new DataGridViewTextBoxColumn();
         courseColumn = new DataGridViewTextBoxColumn();
         dueDateColumn = new DataGridViewTextBoxColumn();
         priorityColumn = new DataGridViewTextBoxColumn();
-        categoryColumn = new DataGridViewTextBoxColumn();
         urgencyColumn = new DataGridViewTextBoxColumn();
         progressColumn = new DataGridViewTextBoxColumn();
+        emptyLabel = new Label();
+        listHeaderPanel = new Panel();
         countLabel = new Label();
+        actionsPanel = new FlowLayoutPanel();
+        editButton = new Button();
+        deleteButton = new Button();
         mainLayout.SuspendLayout();
-        toolbarLayout.SuspendLayout();
-        actionsLayout.SuspendLayout();
         filtersLayout.SuspendLayout();
+        searchCard.SuspendLayout();
+        listCard.SuspendLayout();
+        gridPanel.SuspendLayout();
+        listHeaderPanel.SuspendLayout();
+        actionsPanel.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)assignmentsGrid).BeginInit();
         SuspendLayout();
         //
-        // mainLayout
+        // mainLayout: title and Add button, then search and filters, then the list card.
         //
-        mainLayout.ColumnCount = 1;
+        mainLayout.ColumnCount = 2;
         mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170F));
         mainLayout.Controls.Add(titleLabel, 0, 0);
-        mainLayout.Controls.Add(toolbarLayout, 0, 1);
-        mainLayout.Controls.Add(assignmentsGrid, 0, 2);
-        mainLayout.Controls.Add(countLabel, 0, 3);
+        mainLayout.Controls.Add(addButton, 1, 0);
+        mainLayout.Controls.Add(filtersLayout, 0, 1);
+        mainLayout.Controls.Add(listCard, 0, 2);
+        mainLayout.SetColumnSpan(filtersLayout, 2);
+        mainLayout.SetColumnSpan(listCard, 2);
         mainLayout.Dock = DockStyle.Fill;
         mainLayout.Margin = new Padding(0);
         mainLayout.Name = "mainLayout";
-        mainLayout.RowCount = 4;
+        mainLayout.RowCount = 3;
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 116F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
         mainLayout.TabIndex = 0;
         //
         // titleLabel
@@ -89,206 +91,210 @@ partial class AssignmentsControl
         titleLabel.Text = "Assignments";
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
         //
-        // toolbarLayout
-        //
-        toolbarLayout.ColumnCount = 1;
-        toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        toolbarLayout.Controls.Add(actionsLayout, 0, 0);
-        toolbarLayout.Controls.Add(filtersLayout, 0, 1);
-        toolbarLayout.Dock = DockStyle.Fill;
-        toolbarLayout.Margin = new Padding(0);
-        toolbarLayout.Name = "toolbarLayout";
-        toolbarLayout.RowCount = 2;
-        toolbarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
-        toolbarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
-        toolbarLayout.TabIndex = 1;
-        //
-        // actionsLayout
-        //
-        actionsLayout.ColumnCount = 4;
-        actionsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84F));
-        actionsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84F));
-        actionsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84F));
-        actionsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        actionsLayout.Controls.Add(addButton, 0, 0);
-        actionsLayout.Controls.Add(editButton, 1, 0);
-        actionsLayout.Controls.Add(deleteButton, 2, 0);
-        actionsLayout.Controls.Add(searchTextBox, 3, 0);
-        actionsLayout.Dock = DockStyle.Fill;
-        actionsLayout.Margin = new Padding(0);
-        actionsLayout.Name = "actionsLayout";
-        actionsLayout.RowCount = 1;
-        actionsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        actionsLayout.TabIndex = 0;
-        //
         // addButton
         //
+        addButton.Anchor = AnchorStyles.Right;
         addButton.BackColor = Color.FromArgb(15, 118, 110);
         addButton.Cursor = Cursors.Hand;
-        addButton.Dock = DockStyle.Fill;
         addButton.FlatAppearance.BorderSize = 0;
         addButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(17, 94, 89);
         addButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
         addButton.FlatStyle = FlatStyle.Flat;
         addButton.ForeColor = Color.White;
-        addButton.Margin = new Padding(0, 0, 8, 8);
+        addButton.Margin = new Padding(0);
         addButton.Name = "addButton";
-        addButton.TabIndex = 0;
-        addButton.Text = "Add";
+        addButton.Size = new Size(160, 38);
+        addButton.TabIndex = 1;
+        addButton.Text = "Add assignment";
         addButton.UseVisualStyleBackColor = false;
         addButton.Click += AddButton_Click;
         //
+        // filtersLayout: the search box and four drop-downs in one row.
+        //
+        filtersLayout.ColumnCount = 5;
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
+        filtersLayout.Controls.Add(searchCard, 0, 0);
+        filtersLayout.Controls.Add(courseFilterComboBox, 1, 0);
+        filtersLayout.Controls.Add(statusFilterComboBox, 2, 0);
+        filtersLayout.Controls.Add(priorityFilterComboBox, 3, 0);
+        filtersLayout.Controls.Add(sortComboBox, 4, 0);
+        filtersLayout.Dock = DockStyle.Fill;
+        filtersLayout.Margin = new Padding(0, 0, 0, 8);
+        filtersLayout.Name = "filtersLayout";
+        filtersLayout.RowCount = 1;
+        filtersLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        filtersLayout.TabIndex = 2;
+        //
+        // searchCard: a rounded white box holding the search icon and text box.
+        //
+        searchCard.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        searchCard.BackColor = Color.White;
+        searchCard.Controls.Add(searchTextBox);
+        searchCard.Controls.Add(searchIcon);
+        searchCard.Cursor = Cursors.IBeam;
+        searchCard.Margin = new Padding(0, 0, 12, 0);
+        searchCard.Name = "searchCard";
+        searchCard.Padding = new Padding(6, 8, 10, 4);
+        searchCard.Size = new Size(260, 36);
+        searchCard.TabIndex = 0;
+        searchCard.Click += SearchCard_Click;
+        //
+        // searchIcon
+        //
+        searchIcon.Dock = DockStyle.Left;
+        searchIcon.Glyph = "";
+        searchIcon.Name = "searchIcon";
+        searchIcon.ShowCircle = false;
+        searchIcon.Size = new Size(26, 24);
+        searchIcon.TabIndex = 0;
+        searchIcon.Tone = Helpers.Tone.Neutral;
+        searchIcon.Click += SearchCard_Click;
+        //
+        // searchTextBox
+        //
+        searchTextBox.AccessibleName = "Search assignments";
+        searchTextBox.BorderStyle = BorderStyle.None;
+        searchTextBox.Dock = DockStyle.Fill;
+        searchTextBox.Margin = new Padding(0);
+        searchTextBox.Name = "searchTextBox";
+        searchTextBox.PlaceholderText = "Search assignments";
+        searchTextBox.TabIndex = 1;
+        searchTextBox.TextChanged += SearchTextBox_TextChanged;
+        //
+        // courseFilterComboBox
+        //
+        courseFilterComboBox.AccessibleName = "Course filter";
+        courseFilterComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        courseFilterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        courseFilterComboBox.DropDownWidth = 320;
+        courseFilterComboBox.FormattingEnabled = true;
+        courseFilterComboBox.Margin = new Padding(0, 0, 10, 0);
+        courseFilterComboBox.Name = "courseFilterComboBox";
+        courseFilterComboBox.TabIndex = 1;
+        courseFilterComboBox.SelectedIndexChanged += Filters_SelectedIndexChanged;
+        //
+        // statusFilterComboBox
+        //
+        statusFilterComboBox.AccessibleName = "Status filter";
+        statusFilterComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        statusFilterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        statusFilterComboBox.FormattingEnabled = true;
+        statusFilterComboBox.Margin = new Padding(0, 0, 10, 0);
+        statusFilterComboBox.Name = "statusFilterComboBox";
+        statusFilterComboBox.TabIndex = 2;
+        statusFilterComboBox.SelectedIndexChanged += Filters_SelectedIndexChanged;
+        //
+        // priorityFilterComboBox
+        //
+        priorityFilterComboBox.AccessibleName = "Priority filter";
+        priorityFilterComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        priorityFilterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        priorityFilterComboBox.FormattingEnabled = true;
+        priorityFilterComboBox.Margin = new Padding(0, 0, 10, 0);
+        priorityFilterComboBox.Name = "priorityFilterComboBox";
+        priorityFilterComboBox.TabIndex = 3;
+        priorityFilterComboBox.SelectedIndexChanged += Filters_SelectedIndexChanged;
+        //
+        // sortComboBox
+        //
+        sortComboBox.AccessibleName = "Assignment sort order";
+        sortComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        sortComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        sortComboBox.DropDownWidth = 180;
+        sortComboBox.FormattingEnabled = true;
+        sortComboBox.Margin = new Padding(0);
+        sortComboBox.Name = "sortComboBox";
+        sortComboBox.TabIndex = 4;
+        sortComboBox.SelectedIndexChanged += Filters_SelectedIndexChanged;
+        //
+        // listCard: the count, Edit and Delete, and the list itself.
+        //
+        listCard.BackColor = Color.White;
+        listCard.Controls.Add(gridPanel);
+        listCard.Controls.Add(listHeaderPanel);
+        listCard.Dock = DockStyle.Fill;
+        listCard.Margin = new Padding(0);
+        listCard.Name = "listCard";
+        listCard.Padding = new Padding(16, 6, 16, 12);
+        listCard.TabIndex = 3;
+        //
+        // listHeaderPanel
+        //
+        listHeaderPanel.Controls.Add(countLabel);
+        listHeaderPanel.Controls.Add(actionsPanel);
+        listHeaderPanel.Dock = DockStyle.Top;
+        listHeaderPanel.Name = "listHeaderPanel";
+        listHeaderPanel.Size = new Size(600, 50);
+        listHeaderPanel.TabIndex = 0;
+        //
+        // countLabel
+        //
+        countLabel.Dock = DockStyle.Fill;
+        countLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
+        countLabel.ForeColor = Color.FromArgb(31, 41, 55);
+        countLabel.Margin = new Padding(0);
+        countLabel.Name = "countLabel";
+        countLabel.TabIndex = 0;
+        countLabel.Text = "No assignments";
+        countLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // actionsPanel
+        //
+        actionsPanel.Controls.Add(editButton);
+        actionsPanel.Controls.Add(deleteButton);
+        actionsPanel.Dock = DockStyle.Right;
+        actionsPanel.Margin = new Padding(0);
+        actionsPanel.Name = "actionsPanel";
+        actionsPanel.Padding = new Padding(0, 9, 0, 0);
+        actionsPanel.Size = new Size(176, 50);
+        actionsPanel.TabIndex = 1;
+        actionsPanel.WrapContents = false;
+        //
         // editButton
         //
-        editButton.BackColor = Color.White;
+        editButton.BackColor = Color.FromArgb(245, 245, 247);
         editButton.Cursor = Cursors.Hand;
-        editButton.Dock = DockStyle.Fill;
         editButton.FlatAppearance.BorderSize = 0;
         editButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(220, 220, 227);
         editButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(231, 231, 235);
         editButton.FlatStyle = FlatStyle.Flat;
         editButton.ForeColor = Color.FromArgb(54, 54, 63);
-        editButton.Margin = new Padding(0, 0, 8, 8);
+        editButton.Margin = new Padding(0, 0, 8, 0);
         editButton.Name = "editButton";
-        editButton.TabIndex = 1;
+        editButton.Size = new Size(80, 32);
+        editButton.TabIndex = 0;
         editButton.Text = "Edit";
         editButton.UseVisualStyleBackColor = false;
         editButton.Click += EditButton_Click;
         //
         // deleteButton
         //
-        deleteButton.BackColor = Color.White;
+        deleteButton.BackColor = Color.FromArgb(245, 245, 247);
         deleteButton.Cursor = Cursors.Hand;
-        deleteButton.Dock = DockStyle.Fill;
         deleteButton.FlatAppearance.BorderSize = 0;
         deleteButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(220, 220, 227);
         deleteButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(231, 231, 235);
         deleteButton.FlatStyle = FlatStyle.Flat;
         deleteButton.ForeColor = Color.FromArgb(54, 54, 63);
-        deleteButton.Margin = new Padding(0, 0, 8, 8);
+        deleteButton.Margin = new Padding(0);
         deleteButton.Name = "deleteButton";
-        deleteButton.TabIndex = 2;
+        deleteButton.Size = new Size(80, 32);
+        deleteButton.TabIndex = 1;
         deleteButton.Text = "Delete";
         deleteButton.UseVisualStyleBackColor = false;
         deleteButton.Click += DeleteButton_Click;
         //
-        // searchTextBox
+        // gridPanel: the list, or a short message when nothing matches.
         //
-        searchTextBox.AccessibleName = "Search assignments";
-        searchTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        searchTextBox.Margin = new Padding(12, 0, 0, 8);
-        searchTextBox.Name = "searchTextBox";
-        searchTextBox.PlaceholderText = "Search assignments...";
-        searchTextBox.TabIndex = 3;
-        searchTextBox.TextChanged += SearchTextBox_TextChanged;
-        //
-        // filtersLayout
-        //
-        filtersLayout.ColumnCount = 4;
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        filtersLayout.Controls.Add(courseFilterLabel, 0, 0);
-        filtersLayout.Controls.Add(statusFilterLabel, 1, 0);
-        filtersLayout.Controls.Add(priorityFilterLabel, 2, 0);
-        filtersLayout.Controls.Add(sortLabel, 3, 0);
-        filtersLayout.Controls.Add(courseFilterComboBox, 0, 1);
-        filtersLayout.Controls.Add(statusFilterComboBox, 1, 1);
-        filtersLayout.Controls.Add(priorityFilterComboBox, 2, 1);
-        filtersLayout.Controls.Add(sortComboBox, 3, 1);
-        filtersLayout.Dock = DockStyle.Fill;
-        filtersLayout.Margin = new Padding(0);
-        filtersLayout.Name = "filtersLayout";
-        filtersLayout.RowCount = 2;
-        filtersLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
-        filtersLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
-        filtersLayout.TabIndex = 1;
-        //
-        // courseFilterLabel
-        //
-        courseFilterLabel.Dock = DockStyle.Fill;
-        courseFilterLabel.ForeColor = Color.FromArgb(75, 75, 85);
-        courseFilterLabel.Margin = new Padding(0, 0, 12, 2);
-        courseFilterLabel.Name = "courseFilterLabel";
-        courseFilterLabel.TabIndex = 0;
-        courseFilterLabel.Text = "Course";
-        courseFilterLabel.TextAlign = ContentAlignment.BottomLeft;
-        //
-        // statusFilterLabel
-        //
-        statusFilterLabel.Dock = DockStyle.Fill;
-        statusFilterLabel.ForeColor = Color.FromArgb(75, 75, 85);
-        statusFilterLabel.Margin = new Padding(0, 0, 12, 2);
-        statusFilterLabel.Name = "statusFilterLabel";
-        statusFilterLabel.TabIndex = 1;
-        statusFilterLabel.Text = "Status";
-        statusFilterLabel.TextAlign = ContentAlignment.BottomLeft;
-        //
-        // priorityFilterLabel
-        //
-        priorityFilterLabel.Dock = DockStyle.Fill;
-        priorityFilterLabel.ForeColor = Color.FromArgb(75, 75, 85);
-        priorityFilterLabel.Margin = new Padding(0, 0, 12, 2);
-        priorityFilterLabel.Name = "priorityFilterLabel";
-        priorityFilterLabel.TabIndex = 2;
-        priorityFilterLabel.Text = "Priority";
-        priorityFilterLabel.TextAlign = ContentAlignment.BottomLeft;
-        //
-        // sortLabel
-        //
-        sortLabel.Dock = DockStyle.Fill;
-        sortLabel.ForeColor = Color.FromArgb(75, 75, 85);
-        sortLabel.Margin = new Padding(0, 0, 0, 2);
-        sortLabel.Name = "sortLabel";
-        sortLabel.TabIndex = 3;
-        sortLabel.Text = "Sort";
-        sortLabel.TextAlign = ContentAlignment.BottomLeft;
-        //
-        // courseFilterComboBox
-        //
-        courseFilterComboBox.AccessibleName = "Course filter";
-        courseFilterComboBox.Dock = DockStyle.Fill;
-        courseFilterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        courseFilterComboBox.DropDownWidth = 320;
-        courseFilterComboBox.FormattingEnabled = true;
-        courseFilterComboBox.Margin = new Padding(0, 2, 12, 8);
-        courseFilterComboBox.Name = "courseFilterComboBox";
-        courseFilterComboBox.TabIndex = 4;
-        courseFilterComboBox.SelectedIndexChanged += Filters_SelectedIndexChanged;
-        //
-        // statusFilterComboBox
-        //
-        statusFilterComboBox.AccessibleName = "Status filter";
-        statusFilterComboBox.Dock = DockStyle.Fill;
-        statusFilterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        statusFilterComboBox.FormattingEnabled = true;
-        statusFilterComboBox.Margin = new Padding(0, 2, 12, 8);
-        statusFilterComboBox.Name = "statusFilterComboBox";
-        statusFilterComboBox.TabIndex = 5;
-        statusFilterComboBox.SelectedIndexChanged += Filters_SelectedIndexChanged;
-        //
-        // priorityFilterComboBox
-        //
-        priorityFilterComboBox.AccessibleName = "Priority filter";
-        priorityFilterComboBox.Dock = DockStyle.Fill;
-        priorityFilterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        priorityFilterComboBox.FormattingEnabled = true;
-        priorityFilterComboBox.Margin = new Padding(0, 2, 12, 8);
-        priorityFilterComboBox.Name = "priorityFilterComboBox";
-        priorityFilterComboBox.TabIndex = 6;
-        priorityFilterComboBox.SelectedIndexChanged += Filters_SelectedIndexChanged;
-        //
-        // sortComboBox
-        //
-        sortComboBox.AccessibleName = "Assignment sort order";
-        sortComboBox.Dock = DockStyle.Fill;
-        sortComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        sortComboBox.FormattingEnabled = true;
-        sortComboBox.Margin = new Padding(0, 2, 0, 8);
-        sortComboBox.Name = "sortComboBox";
-        sortComboBox.TabIndex = 7;
-        sortComboBox.SelectedIndexChanged += Filters_SelectedIndexChanged;
+        gridPanel.Controls.Add(assignmentsGrid);
+        gridPanel.Controls.Add(emptyLabel);
+        gridPanel.Dock = DockStyle.Fill;
+        gridPanel.Name = "gridPanel";
+        gridPanel.TabIndex = 1;
         //
         // assignmentsGrid
         //
@@ -300,38 +306,39 @@ partial class AssignmentsControl
         assignmentsGrid.BackgroundColor = Color.White;
         assignmentsGrid.BorderStyle = BorderStyle.None;
         assignmentsGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        headerStyle.BackColor = Color.FromArgb(15, 118, 110);
+        headerStyle.BackColor = Color.FromArgb(245, 245, 247);
         headerStyle.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        headerStyle.ForeColor = Color.White;
-        headerStyle.Padding = Padding.Empty;
-        headerStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
-        headerStyle.SelectionForeColor = Color.White;
+        headerStyle.ForeColor = Color.FromArgb(55, 55, 65);
+        headerStyle.Padding = new Padding(6, 0, 0, 0);
+        headerStyle.SelectionBackColor = Color.FromArgb(245, 245, 247);
+        headerStyle.SelectionForeColor = Color.FromArgb(55, 55, 65);
+        assignmentsGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         assignmentsGrid.ColumnHeadersDefaultCellStyle = headerStyle;
-        assignmentsGrid.ColumnHeadersHeight = 40;
+        assignmentsGrid.ColumnHeadersHeight = 38;
         assignmentsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         assignmentsGrid.Columns.AddRange(new DataGridViewColumn[] {
             doneColumn, titleColumn, courseColumn, dueDateColumn,
-            priorityColumn, categoryColumn, urgencyColumn, progressColumn });
+            priorityColumn, urgencyColumn, progressColumn });
         rowStyle.BackColor = Color.White;
         rowStyle.Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         rowStyle.ForeColor = Color.FromArgb(31, 41, 55);
-        rowStyle.Padding = Padding.Empty;
-        rowStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
-        rowStyle.SelectionForeColor = Color.White;
+        rowStyle.Padding = new Padding(6, 0, 4, 0);
+        rowStyle.SelectionBackColor = Color.FromArgb(224, 242, 239);
+        rowStyle.SelectionForeColor = Color.FromArgb(31, 41, 55);
+        rowStyle.WrapMode = DataGridViewTriState.False;
         assignmentsGrid.DefaultCellStyle = rowStyle;
         assignmentsGrid.Dock = DockStyle.Fill;
         assignmentsGrid.EditMode = DataGridViewEditMode.EditProgrammatically;
         assignmentsGrid.EnableHeadersVisualStyles = false;
-        assignmentsGrid.GridColor = Color.FromArgb(229, 229, 235);
+        assignmentsGrid.GridColor = Color.FromArgb(235, 235, 239);
         assignmentsGrid.Margin = new Padding(0);
         assignmentsGrid.MultiSelect = false;
         assignmentsGrid.Name = "assignmentsGrid";
         assignmentsGrid.ReadOnly = true;
         assignmentsGrid.RowHeadersVisible = false;
-        assignmentsGrid.RowTemplate.MinimumHeight = 38;
-        assignmentsGrid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        assignmentsGrid.RowTemplate.Height = 54;
         assignmentsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        assignmentsGrid.TabIndex = 2;
+        assignmentsGrid.TabIndex = 0;
         assignmentsGrid.CellContentClick += AssignmentsGrid_CellContentClick;
         assignmentsGrid.CellDoubleClick += AssignmentsGrid_CellDoubleClick;
         assignmentsGrid.CellPainting += AssignmentsGrid_CellPainting;
@@ -341,101 +348,79 @@ partial class AssignmentsControl
         // doneColumn
         //
         doneColumn.FalseValue = false;
-        doneColumn.FillWeight = 7F;
+        doneColumn.FillWeight = 5F;
         doneColumn.HeaderText = "Done";
-        doneColumn.MinimumWidth = 46;
+        doneColumn.MinimumWidth = 48;
         doneColumn.Name = "doneColumn";
         doneColumn.ReadOnly = true;
         doneColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         doneColumn.TrueValue = true;
         //
-        // titleColumn
+        // titleColumn: the title, with the category underneath (drawn in CellPainting).
         //
-        textStyle.Padding = new Padding(4, 0, 4, 0);
-        titleColumn.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
-        titleColumn.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
-        titleColumn.FillWeight = 18F;
-        titleColumn.HeaderText = "Title";
-        titleColumn.MinimumWidth = 90;
+        titleColumn.FillWeight = 22F;
+        titleColumn.HeaderText = "Assignment";
+        titleColumn.MinimumWidth = 140;
         titleColumn.Name = "titleColumn";
         titleColumn.ReadOnly = true;
         titleColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         //
-        // courseColumn
+        // courseColumn: the course marker and name.
         //
-        courseStyle.Padding = new Padding(24, 0, 0, 0);
-        courseStyle.WrapMode = DataGridViewTriState.True;
-        courseColumn.DefaultCellStyle = courseStyle;
-        courseColumn.FillWeight = 17F;
+        courseColumn.FillWeight = 16F;
         courseColumn.HeaderText = "Course";
-        courseColumn.MinimumWidth = 90;
+        courseColumn.MinimumWidth = 96;
         courseColumn.Name = "courseColumn";
         courseColumn.ReadOnly = true;
         courseColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         //
-        // dueDateColumn
+        // dueDateColumn: the day, with the time underneath.
         //
-        dateStyle.Format = "dd MMM yyyy";
-        dateStyle.Padding = new Padding(4, 0, 4, 0);
+        dateStyle.Format = "dd MMM yyyy HH:mm";
         dueDateColumn.DefaultCellStyle = dateStyle;
-        dueDateColumn.FillWeight = 14F;
-        dueDateColumn.HeaderText = "Due date";
-        dueDateColumn.MinimumWidth = 90;
+        dueDateColumn.FillWeight = 12F;
+        dueDateColumn.HeaderText = "Due";
+        dueDateColumn.MinimumWidth = 92;
         dueDateColumn.Name = "dueDateColumn";
         dueDateColumn.ReadOnly = true;
         dueDateColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         //
-        // priorityColumn
+        // priorityColumn: a coloured dot and the priority.
         //
-        priorityColumn.DefaultCellStyle = textStyle;
         priorityColumn.FillWeight = 10F;
         priorityColumn.HeaderText = "Priority";
-        priorityColumn.MinimumWidth = 65;
+        priorityColumn.MinimumWidth = 84;
         priorityColumn.Name = "priorityColumn";
         priorityColumn.ReadOnly = true;
         priorityColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         //
-        // categoryColumn
+        // urgencyColumn: a coloured badge such as "Overdue" or "Completed".
         //
-        categoryColumn.DefaultCellStyle.Padding = new Padding(1, 0, 1, 0);
-        categoryColumn.FillWeight = 11F;
-        categoryColumn.HeaderText = "Category";
-        categoryColumn.MinimumWidth = 75;
-        categoryColumn.Name = "categoryColumn";
-        categoryColumn.ReadOnly = true;
-        categoryColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        //
-        // urgencyColumn
-        //
-        urgencyColumn.DefaultCellStyle.Padding = new Padding(1, 0, 1, 0);
         urgencyColumn.FillWeight = 12F;
-        urgencyColumn.HeaderText = "Urgency";
-        urgencyColumn.MinimumWidth = 80;
+        urgencyColumn.HeaderText = "Status";
+        urgencyColumn.MinimumWidth = 100;
         urgencyColumn.Name = "urgencyColumn";
         urgencyColumn.ReadOnly = true;
         urgencyColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         //
-        // progressColumn
+        // progressColumn: a small bar and the subtask percentage.
         //
-        progressStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        progressStyle.Padding = new Padding(4, 0, 4, 0);
-        progressColumn.DefaultCellStyle = progressStyle;
         progressColumn.FillWeight = 11F;
-        progressColumn.HeaderText = "Progress";
-        progressColumn.MinimumWidth = 65;
+        progressColumn.HeaderText = "Subtasks";
+        progressColumn.MinimumWidth = 88;
         progressColumn.Name = "progressColumn";
         progressColumn.ReadOnly = true;
         progressColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         //
-        // countLabel
+        // emptyLabel
         //
-        countLabel.Dock = DockStyle.Fill;
-        countLabel.ForeColor = Color.FromArgb(95, 95, 105);
-        countLabel.Margin = new Padding(0);
-        countLabel.Name = "countLabel";
-        countLabel.TabIndex = 3;
-        countLabel.Text = "0 assignments shown";
-        countLabel.TextAlign = ContentAlignment.MiddleLeft;
+        emptyLabel.Dock = DockStyle.Fill;
+        emptyLabel.ForeColor = Color.FromArgb(90, 90, 100);
+        emptyLabel.Name = "emptyLabel";
+        emptyLabel.TabIndex = 1;
+        emptyLabel.Text = "No assignments yet. Use Add assignment to create one.";
+        emptyLabel.TextAlign = ContentAlignment.MiddleCenter;
+        emptyLabel.Visible = false;
         //
         // AssignmentsControl
         //
@@ -449,12 +434,16 @@ partial class AssignmentsControl
         Size = new Size(900, 650);
         Load += AssignmentsControl_Load;
         VisibleChanged += AssignmentsControl_VisibleChanged;
-        mainLayout.ResumeLayout(false);
-        toolbarLayout.ResumeLayout(false);
-        actionsLayout.ResumeLayout(false);
-        actionsLayout.PerformLayout();
-        filtersLayout.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)assignmentsGrid).EndInit();
+        actionsPanel.ResumeLayout(false);
+        actionsPanel.PerformLayout();
+        listHeaderPanel.ResumeLayout(false);
+        gridPanel.ResumeLayout(false);
+        listCard.ResumeLayout(false);
+        searchCard.ResumeLayout(false);
+        searchCard.PerformLayout();
+        filtersLayout.ResumeLayout(false);
+        mainLayout.ResumeLayout(false);
         ResumeLayout(false);
     }
 
@@ -462,29 +451,29 @@ partial class AssignmentsControl
 
     private TableLayoutPanel mainLayout;
     private Label titleLabel;
-    private TableLayoutPanel toolbarLayout;
-    private TableLayoutPanel actionsLayout;
     private Button addButton;
-    private Button editButton;
-    private Button deleteButton;
-    private TextBox searchTextBox;
     private TableLayoutPanel filtersLayout;
-    private Label courseFilterLabel;
-    private Label statusFilterLabel;
-    private Label priorityFilterLabel;
-    private Label sortLabel;
+    private CardPanel searchCard;
+    private IconBadge searchIcon;
+    private TextBox searchTextBox;
     private ComboBox courseFilterComboBox;
     private ComboBox statusFilterComboBox;
     private ComboBox priorityFilterComboBox;
     private ComboBox sortComboBox;
+    private CardPanel listCard;
+    private Panel listHeaderPanel;
+    private Label countLabel;
+    private FlowLayoutPanel actionsPanel;
+    private Button editButton;
+    private Button deleteButton;
+    private Panel gridPanel;
     private DataGridView assignmentsGrid;
     private DataGridViewCheckBoxColumn doneColumn;
     private DataGridViewTextBoxColumn titleColumn;
     private DataGridViewTextBoxColumn courseColumn;
     private DataGridViewTextBoxColumn dueDateColumn;
     private DataGridViewTextBoxColumn priorityColumn;
-    private DataGridViewTextBoxColumn categoryColumn;
     private DataGridViewTextBoxColumn urgencyColumn;
     private DataGridViewTextBoxColumn progressColumn;
-    private Label countLabel;
+    private Label emptyLabel;
 }

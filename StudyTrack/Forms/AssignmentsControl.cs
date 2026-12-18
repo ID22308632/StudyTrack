@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
 using StudyTrack.Helpers;
 using StudyTrack.Models;
 
@@ -19,17 +21,28 @@ public partial class AssignmentsControl : UserControl
     public AssignmentsControl()
     {
         InitializeComponent();
-        assignmentsGrid.CellFormatting += AssignmentsGrid_CellFormatting;
+        ScaleColumnWidths();
         InitializeFilters();
     }
 
     private bool IsInDesigner => DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime;
 
+    // Minimum column widths are set for 100% display scaling. Windows does not enlarge them
+    // on a scaled display (such as 125%), so do it here to keep dates and badges readable.
+    private void ScaleColumnWidths()
+    {
+        foreach (DataGridViewColumn column in assignmentsGrid.Columns)
+        {
+            column.MinimumWidth = LogicalToDeviceUnits(column.MinimumWidth);
+        }
+    }
+
     private void InitializeFilters()
     {
-        courseFilterComboBox.Items.Add(new CourseFilterOption(null, "All"));
-        statusFilterComboBox.Items.Add("All");
-        priorityFilterComboBox.Items.Add("All");
+        // The first item of each drop-down says what it filters, so no separate labels are needed.
+        courseFilterComboBox.Items.Add(new CourseFilterOption(null, AllCourses));
+        statusFilterComboBox.Items.Add("All statuses");
+        priorityFilterComboBox.Items.Add("All priorities");
 
         foreach (Status status in Enum.GetValues<Status>())
         {
@@ -41,7 +54,7 @@ public partial class AssignmentsControl : UserControl
             priorityFilterComboBox.Items.Add(priority);
         }
 
-        sortComboBox.Items.AddRange(new object[] { "Due date", "Priority", "Most urgent" });
+        sortComboBox.Items.AddRange(new object[] { "Sort: Due date", "Sort: Priority", "Sort: Most urgent" });
         courseFilterComboBox.SelectedIndex = 0;
         statusFilterComboBox.SelectedIndex = 0;
         priorityFilterComboBox.SelectedIndex = 0;
@@ -83,7 +96,7 @@ public partial class AssignmentsControl : UserControl
             coursesById = courses.ToDictionary(course => course.Id);
 
             courseFilterComboBox.Items.Clear();
-            courseFilterComboBox.Items.Add(new CourseFilterOption(null, "All"));
+            courseFilterComboBox.Items.Add(new CourseFilterOption(null, AllCourses));
             courseFilterComboBox.SelectedIndex = 0;
 
             foreach (Course course in courses.OrderBy(course => course.Name))
@@ -98,7 +111,7 @@ public partial class AssignmentsControl : UserControl
         catch (Exception exception)
         {
             assignmentsGrid.Rows.Clear();
-            countLabel.Text = "Assignments unavailable";
+            ShowEmptyMessage("Assignments unavailable. Please open this page again.");
             ShowError("We couldn't load your courses and assignments.", exception);
             return;
         }
@@ -180,17 +193,31 @@ public partial class AssignmentsControl : UserControl
                     course?.Name ?? "Unknown course",
                     assignment.DueDate,
                     assignment.Priority.ToString(),
-                    assignment.Category.ToString(),
                     urgency,
-                    $"{progress:0}%");
+                    AssignmentDisplay.FormatProgress(progress));
 
+                // The cells keep plain text (for screen readers and copying); the
+                // extra details used for drawing are kept in the cell tags.
                 DataGridViewRow row = assignmentsGrid.Rows[index];
                 row.Tag = assignment;
+                row.Cells[titleColumn.Index].ToolTipText = assignment.Title;
                 row.Cells[courseColumn.Index].Tag = CourseDisplay.ParseColor(course?.ColorHex);
                 row.Cells[courseColumn.Index].ToolTipText = course?.Name ?? "Unknown course";
+                row.Cells[progressColumn.Index].Tag = progress;
             }
 
-            countLabel.Text = $"{assignmentsGrid.Rows.Count} assignments shown";
+            countLabel.Text = AssignmentDisplay.FormatCount(assignmentsGrid.Rows.Count);
+            if (assignmentsGrid.Rows.Count == 0)
+            {
+                ShowEmptyMessage(HasFilters()
+                    ? "No assignments match your search or filters."
+                    : "No assignments yet. Use Add assignment to create one.");
+            }
+            else
+            {
+                emptyLabel.Visible = false;
+                assignmentsGrid.Visible = true;
+            }
             assignmentsGrid.ClearSelection();
             assignmentsGrid.CurrentCell = null;
 
@@ -208,7 +235,7 @@ public partial class AssignmentsControl : UserControl
         catch (Exception exception)
         {
             assignmentsGrid.Rows.Clear();
-            countLabel.Text = "Assignments unavailable";
+            ShowEmptyMessage("Assignments unavailable. Please open this page again.");
             ShowError("We couldn't load your assignments.", exception);
         }
         finally
@@ -216,6 +243,29 @@ public partial class AssignmentsControl : UserControl
             isRefreshing = false;
             assignmentsGrid.ResumeLayout();
         }
+    }
+
+    private const string AllCourses = "All courses";
+
+    // True when the search box or any drop-down is narrowing the list.
+    private bool HasFilters()
+    {
+        return searchTextBox.Text.Trim().Length > 0 || courseFilterComboBox.SelectedIndex > 0
+            || statusFilterComboBox.SelectedIndex > 0 || priorityFilterComboBox.SelectedIndex > 0;
+    }
+
+    private void ShowEmptyMessage(string message)
+    {
+        countLabel.Text = AssignmentDisplay.FormatCount(0);
+        emptyLabel.Text = message;
+        emptyLabel.Visible = true;
+        assignmentsGrid.Visible = false;
+    }
+
+    // Clicking anywhere in the rounded search box puts the cursor in it.
+    private void SearchCard_Click(object? sender, EventArgs e)
+    {
+        searchTextBox.Focus();
     }
 
     private void SearchTextBox_TextChanged(object? sender, EventArgs e)
@@ -354,49 +404,133 @@ public partial class AssignmentsControl : UserControl
         }
     }
 
-    private void AssignmentsGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
-    {
-        // Format at display time so a theme change also updates existing rows.
-        if (e.RowIndex < 0 || e.RowIndex >= assignmentsGrid.Rows.Count || e.CellStyle is null) return;
-        string? urgency = assignmentsGrid.Rows[e.RowIndex].Cells[urgencyColumn.Index].Value as string;
-        bool dark = ThemeManager.Current == ThemePalette.Dark;
-        switch (urgency)
-        {
-            case "Overdue":
-                e.CellStyle.BackColor = dark ? Color.FromArgb(88, 40, 46) : Color.FromArgb(253, 232, 232);
-                e.CellStyle.ForeColor = dark ? ThemeManager.Current.Text : Color.FromArgb(120, 26, 26);
-                break;
-            case "Due Today":
-            case "Due Soon":
-                e.CellStyle.BackColor = dark ? Color.FromArgb(86, 56, 27) : Color.FromArgb(255, 243, 224);
-                e.CellStyle.ForeColor = dark ? ThemeManager.Current.Text : Color.FromArgb(112, 63, 0);
-                break;
-            case "Completed":
-                e.CellStyle.BackColor = dark ? Color.FromArgb(30, 70, 50) : Color.FromArgb(232, 245, 233);
-                e.CellStyle.ForeColor = dark ? ThemeManager.Current.Text : Color.FromArgb(22, 83, 36);
-                break;
-        }
-    }
-
+    // Draws the cells that show more than plain text: two-line title and due date, the course
+    // marker, a priority dot, the status badge and the subtask bar. Other cells draw normally.
     private void AssignmentsGrid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
     {
-        if (e.RowIndex < 0 || e.ColumnIndex != courseColumn.Index || e.Graphics is null) return;
+        if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Graphics is null || e.CellStyle is null) return;
+        if (e.ColumnIndex == doneColumn.Index) return;
+        DataGridViewRow row = assignmentsGrid.Rows[e.RowIndex];
+        if (row.Tag is not Assignment assignment) return;
 
         try
         {
-            e.Paint(e.ClipBounds, DataGridViewPaintParts.All);
-            Color color = assignmentsGrid.Rows[e.RowIndex].Cells[e.ColumnIndex].Tag is Color courseColor
-                ? courseColor : Color.Gray;
-            int size = LogicalToDeviceUnits(CourseDisplay.MarkerSize);
-            Rectangle marker = new Rectangle(e.CellBounds.Left + LogicalToDeviceUnits(5),
-                e.CellBounds.Top + (e.CellBounds.Height - size) / 2, size, size);
-            CourseDisplay.DrawMarker(e.Graphics, marker, color);
+            e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border
+                | DataGridViewPaintParts.SelectionBackground);
+
+            Graphics graphics = e.Graphics;
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
+            Color back = selected ? e.CellStyle.SelectionBackColor : e.CellStyle.BackColor;
+            ThemePalette palette = ThemeManager.Current;
+            bool completed = assignment.Status == Status.Completed;
+            Color textColor = completed ? palette.MutedText : palette.Text;
+            Rectangle cell = e.CellBounds;
+            Rectangle inner = new Rectangle(cell.Left + LogicalToDeviceUnits(6), cell.Top,
+                Math.Max(1, cell.Width - LogicalToDeviceUnits(12)), cell.Height - 1);
+            using Font small = AppFonts.Create(AppFonts.Body, 9F);
+
+            if (e.ColumnIndex == titleColumn.Index)
+            {
+                DrawTwoLines(graphics, inner, assignment.Title, e.CellStyle.Font ?? Font, textColor,
+                    assignment.Category.ToString(), small, palette.MutedText);
+            }
+            else if (e.ColumnIndex == courseColumn.Index)
+            {
+                Color color = row.Cells[e.ColumnIndex].Tag is Color courseColor ? courseColor : Color.Gray;
+                int size = LogicalToDeviceUnits(CourseDisplay.MarkerSize);
+                CourseDisplay.DrawMarker(graphics, new Rectangle(inner.Left, inner.Top + (inner.Height - size) / 2, size, size), color);
+                int textLeft = size + LogicalToDeviceUnits(8);
+                DrawOneLine(graphics, new Rectangle(inner.Left + textLeft, inner.Top, Math.Max(1, inner.Width - textLeft), inner.Height),
+                    row.Cells[e.ColumnIndex].Value as string ?? string.Empty, e.CellStyle.Font ?? Font, textColor);
+            }
+            else if (e.ColumnIndex == dueDateColumn.Index)
+            {
+                DrawTwoLines(graphics, inner, AssignmentDisplay.FormatDueDay(assignment.DueDate, DateTime.Today),
+                    e.CellStyle.Font ?? Font, textColor, AssignmentDisplay.FormatDueTime(assignment.DueDate), small, palette.MutedText);
+            }
+            else if (e.ColumnIndex == priorityColumn.Index)
+            {
+                Tone tone = AssignmentDisplay.GetPriorityTone(assignment.Priority);
+                int dot = LogicalToDeviceUnits(8);
+                using (SolidBrush dotBrush = new SolidBrush(palette.GetToneColor(tone)))
+                    graphics.FillEllipse(dotBrush, inner.Left, inner.Top + (inner.Height - dot) / 2F, dot, dot);
+                int textLeft = dot + LogicalToDeviceUnits(8);
+                DrawOneLine(graphics, new Rectangle(inner.Left + textLeft, inner.Top, Math.Max(1, inner.Width - textLeft), inner.Height),
+                    assignment.Priority.ToString(), e.CellStyle.Font ?? Font, textColor);
+            }
+            else if (e.ColumnIndex == urgencyColumn.Index)
+            {
+                string urgency = row.Cells[e.ColumnIndex].Value as string ?? string.Empty;
+                float height = LogicalToDeviceUnits(24);
+                float width = Math.Min(inner.Width, Pill.MeasureWidth(graphics, urgency, small, LogicalToDeviceUnits(10)));
+                RectangleF badge = new RectangleF(inner.Left, inner.Top + (inner.Height - height) / 2F, width, height);
+                Pill.Draw(graphics, badge, urgency, small, AssignmentDisplay.GetUrgencyTone(urgency), back);
+            }
+            else if (e.ColumnIndex == progressColumn.Index)
+            {
+                double progress = row.Cells[e.ColumnIndex].Tag is double value ? value : 0;
+                string text = AssignmentDisplay.FormatProgress(progress);
+                int textWidth = LogicalToDeviceUnits(40);
+                int barHeight = LogicalToDeviceUnits(6);
+                RectangleF track = new RectangleF(inner.Left, inner.Top + (inner.Height - barHeight) / 2F,
+                    Math.Max(barHeight, inner.Width - textWidth - LogicalToDeviceUnits(6)), barHeight);
+                using (GraphicsPath trackPath = CardPanel.CreateRoundedRectangle(track, barHeight / 2F))
+                using (SolidBrush trackBrush = new SolidBrush(palette.DrawingLine))
+                    graphics.FillPath(trackBrush, trackPath);
+                if (progress > 0)
+                {
+                    RectangleF filled = track with { Width = Math.Max(barHeight, track.Width * (float)Math.Min(progress, 100) / 100) };
+                    using GraphicsPath fillPath = CardPanel.CreateRoundedRectangle(filled, barHeight / 2F);
+                    using SolidBrush fillBrush = new SolidBrush(palette.AccentOnPanel);
+                    graphics.FillPath(fillBrush, fillPath);
+                }
+                DrawOneLine(graphics, new Rectangle((int)track.Right + LogicalToDeviceUnits(6), inner.Top, textWidth, inner.Height),
+                    text, small, palette.MutedText);
+            }
+            else
+            {
+                return;
+            }
+
             e.Handled = true;
         }
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
         }
+    }
+
+    // One line of text, vertically centred, ending in "…" when it does not fit.
+    private static void DrawOneLine(Graphics graphics, Rectangle bounds, string text, Font font, Color color)
+    {
+        using SolidBrush brush = new SolidBrush(color);
+        using StringFormat format = new StringFormat
+        {
+            LineAlignment = StringAlignment.Center,
+            Trimming = StringTrimming.EllipsisCharacter,
+            FormatFlags = StringFormatFlags.NoWrap
+        };
+        graphics.DrawString(text, font, brush, bounds, format);
+    }
+
+    // A main line with a smaller grey line underneath, centred together in the cell.
+    private static void DrawTwoLines(Graphics graphics, Rectangle bounds, string top, Font topFont, Color topColor,
+        string bottom, Font bottomFont, Color bottomColor)
+    {
+        float topHeight = topFont.GetHeight(graphics);
+        float bottomHeight = bottomFont.GetHeight(graphics);
+        float y = bounds.Top + (bounds.Height - topHeight - bottomHeight) / 2;
+        using StringFormat format = new StringFormat
+        {
+            Trimming = StringTrimming.EllipsisCharacter,
+            FormatFlags = StringFormatFlags.NoWrap
+        };
+        using SolidBrush topBrush = new SolidBrush(topColor);
+        using SolidBrush bottomBrush = new SolidBrush(bottomColor);
+        graphics.DrawString(top, topFont, topBrush, new RectangleF(bounds.Left, y, bounds.Width, topHeight), format);
+        graphics.DrawString(bottom, bottomFont, bottomBrush, new RectangleF(bounds.Left, y + topHeight, bounds.Width, bottomHeight), format);
     }
 
     private void AssignmentsGrid_DataError(object? sender, DataGridViewDataErrorEventArgs e)
