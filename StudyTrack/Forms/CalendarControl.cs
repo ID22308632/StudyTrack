@@ -150,7 +150,7 @@ public partial class CalendarControl : UserControl
             bool selected = (e.State & DrawItemState.Selected) != 0;
             ThemePalette palette = ThemeManager.Current;
             bool dark = palette == ThemePalette.Dark;
-            Color highlight = dark ? Color.FromArgb(77, 42, 59) : Color.FromArgb(248, 232, 238);
+            Color highlight = dark ? Color.FromArgb(32, 72, 70) : Color.FromArgb(224, 242, 239);
             using SolidBrush background = new SolidBrush(selected ? highlight : dailyListBox.BackColor);
             using SolidBrush titleBrush = new SolidBrush(dark ? palette.Text : Color.Black);
             using SolidBrush detailBrush = new SolidBrush(dark ? palette.MutedText : Color.DimGray);

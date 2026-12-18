@@ -135,7 +135,7 @@ partial class DashboardControl
         greetingLabel.AutoEllipsis = true;
         greetingLabel.Dock = DockStyle.Top;
         greetingLabel.Font = new Font("Bahnschrift SemiBold", 22F, FontStyle.Regular, GraphicsUnit.Point);
-        greetingLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        greetingLabel.ForeColor = Color.FromArgb(15, 118, 110);
         greetingLabel.Name = "greetingLabel";
         greetingLabel.Size = new Size(600, 38);
         greetingLabel.TabIndex = 0;
@@ -229,7 +229,7 @@ partial class DashboardControl
         //
         nextUpCaptionLabel.Dock = DockStyle.Top;
         nextUpCaptionLabel.Font = new Font("Bahnschrift SemiBold", 9F, FontStyle.Regular, GraphicsUnit.Point);
-        nextUpCaptionLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        nextUpCaptionLabel.ForeColor = Color.FromArgb(15, 118, 110);
         nextUpCaptionLabel.Name = "nextUpCaptionLabel";
         nextUpCaptionLabel.Size = new Size(600, 20);
         nextUpCaptionLabel.TabIndex = 0;
@@ -337,7 +337,7 @@ partial class DashboardControl
         //
         // openButton
         //
-        openButton.BackColor = Color.FromArgb(139, 30, 63);
+        openButton.BackColor = Color.FromArgb(15, 118, 110);
         openButton.Cursor = Cursors.Hand;
         openButton.Dock = DockStyle.Bottom;
         openButton.FlatAppearance.BorderSize = 0;
@@ -586,10 +586,10 @@ partial class DashboardControl
         //
         // viewAllLink
         //
-        viewAllLink.ActiveLinkColor = Color.FromArgb(139, 30, 63);
+        viewAllLink.ActiveLinkColor = Color.FromArgb(15, 118, 110);
         viewAllLink.Dock = DockStyle.Right;
         viewAllLink.LinkBehavior = LinkBehavior.HoverUnderline;
-        viewAllLink.LinkColor = Color.FromArgb(139, 30, 63);
+        viewAllLink.LinkColor = Color.FromArgb(15, 118, 110);
         viewAllLink.Name = "viewAllLink";
         viewAllLink.Size = new Size(80, 34);
         viewAllLink.TabIndex = 1;

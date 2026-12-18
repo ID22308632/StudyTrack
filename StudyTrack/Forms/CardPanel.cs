@@ -18,7 +18,7 @@ public enum CardAccentSide
 /// </summary>
 public class CardPanel : Panel
 {
-    private static readonly Color DefaultAccent = Color.FromArgb(139, 30, 63);
+    private static readonly Color DefaultAccent = Color.FromArgb(15, 118, 110);
     private CardAccentSide accentSide = CardAccentSide.None;
     private Color accentColor = DefaultAccent;
     private int cornerRadius = 8;

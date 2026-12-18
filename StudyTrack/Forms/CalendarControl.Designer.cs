@@ -58,7 +58,7 @@ partial class CalendarControl
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = new Padding(0);
         titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
-        titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        titleLabel.ForeColor = Color.FromArgb(15, 118, 110);
         titleLabel.Text = "Calendar";
         titleLabel.Name = "titleLabel";
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -109,7 +109,7 @@ partial class CalendarControl
         previousButton.AccessibleName = "Previous month";
         previousButton.Dock = DockStyle.Fill;
         previousButton.Margin = new Padding(4, 6, 4, 6);
-        previousButton.BackColor = Color.FromArgb(139, 30, 63);
+        previousButton.BackColor = Color.FromArgb(15, 118, 110);
         previousButton.ForeColor = Color.White;
         previousButton.FlatStyle = FlatStyle.Flat;
         previousButton.FlatAppearance.BorderSize = 0;
@@ -120,7 +120,7 @@ partial class CalendarControl
         nextButton.AccessibleName = "Next month";
         nextButton.Dock = DockStyle.Fill;
         nextButton.Margin = new Padding(4, 6, 4, 6);
-        nextButton.BackColor = Color.FromArgb(139, 30, 63);
+        nextButton.BackColor = Color.FromArgb(15, 118, 110);
         nextButton.ForeColor = Color.White;
         nextButton.FlatStyle = FlatStyle.Flat;
         nextButton.FlatAppearance.BorderSize = 0;
@@ -131,7 +131,7 @@ partial class CalendarControl
         todayButton.AccessibleName = "Today";
         todayButton.Dock = DockStyle.Fill;
         todayButton.Margin = new Padding(4, 6, 4, 6);
-        todayButton.BackColor = Color.FromArgb(139, 30, 63);
+        todayButton.BackColor = Color.FromArgb(15, 118, 110);
         todayButton.ForeColor = Color.White;
         todayButton.FlatStyle = FlatStyle.Flat;
         todayButton.FlatAppearance.BorderSize = 0;
@@ -185,7 +185,7 @@ partial class CalendarControl
         addButton.Name = "addButton";
         addButton.Text = "Add assignment on this date";
         addButton.Font = new Font("Segoe UI Variable Text", 10F);
-        addButton.BackColor = Color.FromArgb(139, 30, 63);
+        addButton.BackColor = Color.FromArgb(15, 118, 110);
         addButton.ForeColor = Color.White;
         addButton.FlatStyle = FlatStyle.Flat;
         addButton.FlatAppearance.BorderSize = 0;

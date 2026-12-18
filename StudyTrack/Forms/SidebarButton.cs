@@ -10,7 +10,7 @@ namespace StudyTrack.Forms;
 /// </summary>
 public class SidebarButton : Button
 {
-    private static readonly Color ActiveEdge = Color.FromArgb(244, 182, 200);
+    private static readonly Color ActiveEdge = Color.FromArgb(153, 246, 228);
     private string iconGlyph = string.Empty;
     private bool isActive;
 

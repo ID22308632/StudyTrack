@@ -82,7 +82,7 @@ partial class StudyTimerControl
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
-        titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        titleLabel.ForeColor = Color.FromArgb(15, 118, 110);
         titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
         titleLabel.Text = "Study Timer";
@@ -141,7 +141,7 @@ partial class StudyTimerControl
         // countdownLabel
         countdownLabel.Dock = DockStyle.Fill;
         countdownLabel.Font = new Font("Bahnschrift SemiBold", 52F, FontStyle.Regular, GraphicsUnit.Point);
-        countdownLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        countdownLabel.ForeColor = Color.FromArgb(15, 118, 110);
         countdownLabel.Margin = new Padding(0);
         countdownLabel.Name = "countdownLabel";
         countdownLabel.Text = "25:00";
@@ -168,12 +168,12 @@ partial class StudyTimerControl
         buttonsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         buttonsLayout.TabIndex = 1;
         // startButton
-        startButton.BackColor = Color.FromArgb(139, 30, 63);
+        startButton.BackColor = Color.FromArgb(15, 118, 110);
         startButton.Cursor = Cursors.Hand;
         startButton.Dock = DockStyle.Fill;
         startButton.FlatAppearance.BorderSize = 0;
-        startButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
-        startButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
+        startButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(17, 94, 89);
+        startButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
         startButton.FlatStyle = FlatStyle.Flat;
         startButton.ForeColor = Color.White;
         startButton.Margin = new Padding(0, 0, 6, 0);
@@ -214,7 +214,7 @@ partial class StudyTimerControl
         resetButton.Click += ResetButton_Click;
         // messageLabel
         messageLabel.Dock = DockStyle.Fill;
-        messageLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        messageLabel.ForeColor = Color.FromArgb(15, 118, 110);
         messageLabel.Margin = new Padding(0);
         messageLabel.Name = "messageLabel";
         messageLabel.TextAlign = ContentAlignment.MiddleCenter;
@@ -274,7 +274,7 @@ partial class StudyTimerControl
         todayPanel.Dock = DockStyle.Fill;
         todayPanel.Margin = new Padding(0, 0, 6, 0);
         todayPanel.Name = "todayPanel";
-        todayAccent.BackColor = Color.FromArgb(139, 30, 63);
+        todayAccent.BackColor = Color.FromArgb(15, 118, 110);
         todayAccent.Dock = DockStyle.Top;
         todayAccent.Height = 4;
         todayAccent.Name = "todayAccent";
@@ -298,7 +298,7 @@ partial class StudyTimerControl
         weekPanel.Dock = DockStyle.Fill;
         weekPanel.Margin = new Padding(6, 0, 0, 0);
         weekPanel.Name = "weekPanel";
-        weekAccent.BackColor = Color.FromArgb(139, 30, 63);
+        weekAccent.BackColor = Color.FromArgb(15, 118, 110);
         weekAccent.Dock = DockStyle.Top;
         weekAccent.Height = 4;
         weekAccent.Name = "weekAccent";
@@ -331,10 +331,10 @@ partial class StudyTimerControl
         historyGrid.BackgroundColor = Color.White;
         historyGrid.BorderStyle = BorderStyle.None;
         historyGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        headerStyle.BackColor = Color.FromArgb(139, 30, 63);
+        headerStyle.BackColor = Color.FromArgb(15, 118, 110);
         headerStyle.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
         headerStyle.ForeColor = Color.White;
-        headerStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
+        headerStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
         headerStyle.SelectionForeColor = Color.White;
         historyGrid.ColumnHeadersDefaultCellStyle = headerStyle;
         historyGrid.ColumnHeadersHeight = 40;
@@ -342,7 +342,7 @@ partial class StudyTimerControl
         historyGrid.Columns.AddRange(new DataGridViewColumn[] { dateColumn, courseColumn, minutesColumn });
         rowStyle.BackColor = Color.White;
         rowStyle.ForeColor = Color.FromArgb(31, 41, 55);
-        rowStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
+        rowStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
         rowStyle.SelectionForeColor = Color.White;
         historyGrid.DefaultCellStyle = rowStyle;
         historyGrid.Dock = DockStyle.Fill;

@@ -249,13 +249,13 @@ public partial class MainForm : Form
             {
                 bool isActive = button == activeButton;
                 if (button is SidebarButton sidebarButton) sidebarButton.IsActive = isActive;
-                button.BackColor = isActive ? Color.FromArgb(139, 30, 63) : sidebarPanel.BackColor;
+                button.BackColor = isActive ? Color.FromArgb(15, 118, 110) : sidebarPanel.BackColor;
                 button.ForeColor = isActive ? Color.White : Color.FromArgb(230, 230, 235);
                 button.FlatAppearance.MouseOverBackColor = isActive
-                    ? Color.FromArgb(155, 40, 73)
+                    ? Color.FromArgb(20, 138, 128)
                     : Color.FromArgb(48, 48, 58);
                 button.FlatAppearance.MouseDownBackColor = isActive
-                    ? Color.FromArgb(116, 24, 52)
+                    ? Color.FromArgb(17, 94, 89)
                     : Color.FromArgb(58, 58, 69);
             }
         }

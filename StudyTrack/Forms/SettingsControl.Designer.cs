@@ -77,7 +77,7 @@ partial class SettingsControl
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = new Padding(0);
         titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
-        titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        titleLabel.ForeColor = Color.FromArgb(15, 118, 110);
         titleLabel.Name = "titleLabel";
         titleLabel.Text = "Settings";
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -137,7 +137,7 @@ partial class SettingsControl
         savePanel.Controls.Add(saveButton);
         savePanel.Controls.Add(testNotificationButton);
         savePanel.Controls.Add(savedLabel);
-        saveButton.BackColor = Color.FromArgb(139, 30, 63);
+        saveButton.BackColor = Color.FromArgb(15, 118, 110);
         saveButton.ForeColor = Color.White;
         saveButton.FlatStyle = FlatStyle.Flat;
         saveButton.FlatAppearance.BorderSize = 0;
@@ -150,9 +150,9 @@ partial class SettingsControl
         saveButton.TabIndex = 2;
         saveButton.Click += SaveButton_Click;
         testNotificationButton.BackColor = Color.White;
-        testNotificationButton.ForeColor = Color.FromArgb(139, 30, 63);
+        testNotificationButton.ForeColor = Color.FromArgb(15, 118, 110);
         testNotificationButton.FlatStyle = FlatStyle.Flat;
-        testNotificationButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
+        testNotificationButton.FlatAppearance.BorderColor = Color.FromArgb(15, 118, 110);
         testNotificationButton.UseVisualStyleBackColor = false;
         testNotificationButton.Cursor = Cursors.Hand;
         testNotificationButton.Font = new Font("Segoe UI Variable Text", 10F);
@@ -164,7 +164,7 @@ partial class SettingsControl
         savedLabel.AutoSize = true;
         savedLabel.Margin = new Padding(12, 10, 0, 0);
         savedLabel.Font = new Font("Segoe UI Variable Text", 10F);
-        savedLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        savedLabel.ForeColor = Color.FromArgb(15, 118, 110);
         savedLabel.Name = "savedLabel";
         savedLabel.Text = "Settings saved";
         savedLabel.Visible = false;
@@ -194,7 +194,7 @@ partial class SettingsControl
         // exportButton
         exportButton.Dock = DockStyle.Fill;
         exportButton.Margin = new Padding(3, 6, 6, 6);
-        exportButton.BackColor = Color.FromArgb(139, 30, 63);
+        exportButton.BackColor = Color.FromArgb(15, 118, 110);
         exportButton.ForeColor = Color.White;
         exportButton.FlatStyle = FlatStyle.Flat;
         exportButton.FlatAppearance.BorderSize = 0;
@@ -209,9 +209,9 @@ partial class SettingsControl
         importButton.Dock = DockStyle.Fill;
         importButton.Margin = new Padding(6, 6, 3, 6);
         importButton.BackColor = Color.White;
-        importButton.ForeColor = Color.FromArgb(139, 30, 63);
+        importButton.ForeColor = Color.FromArgb(15, 118, 110);
         importButton.FlatStyle = FlatStyle.Flat;
-        importButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
+        importButton.FlatAppearance.BorderColor = Color.FromArgb(15, 118, 110);
         importButton.UseVisualStyleBackColor = false;
         importButton.Cursor = Cursors.Hand;
         importButton.Font = new Font("Segoe UI Variable Text", 10F);
@@ -222,7 +222,7 @@ partial class SettingsControl
         // backupButton
         backupButton.Dock = DockStyle.Fill;
         backupButton.Margin = new Padding(3, 6, 6, 6);
-        backupButton.BackColor = Color.FromArgb(139, 30, 63);
+        backupButton.BackColor = Color.FromArgb(15, 118, 110);
         backupButton.ForeColor = Color.White;
         backupButton.FlatStyle = FlatStyle.Flat;
         backupButton.FlatAppearance.BorderSize = 0;
@@ -237,9 +237,9 @@ partial class SettingsControl
         restoreButton.Dock = DockStyle.Fill;
         restoreButton.Margin = new Padding(6, 6, 3, 6);
         restoreButton.BackColor = Color.White;
-        restoreButton.ForeColor = Color.FromArgb(139, 30, 63);
+        restoreButton.ForeColor = Color.FromArgb(15, 118, 110);
         restoreButton.FlatStyle = FlatStyle.Flat;
-        restoreButton.FlatAppearance.BorderColor = Color.FromArgb(139, 30, 63);
+        restoreButton.FlatAppearance.BorderColor = Color.FromArgb(15, 118, 110);
         restoreButton.UseVisualStyleBackColor = false;
         restoreButton.Cursor = Cursors.Hand;
         restoreButton.Font = new Font("Segoe UI Variable Text", 10F);

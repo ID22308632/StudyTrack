@@ -82,7 +82,7 @@ partial class AssignmentsControl
         titleLabel.AutoSize = false;
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
-        titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        titleLabel.ForeColor = Color.FromArgb(15, 118, 110);
         titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
         titleLabel.TabIndex = 0;
@@ -123,12 +123,12 @@ partial class AssignmentsControl
         //
         // addButton
         //
-        addButton.BackColor = Color.FromArgb(139, 30, 63);
+        addButton.BackColor = Color.FromArgb(15, 118, 110);
         addButton.Cursor = Cursors.Hand;
         addButton.Dock = DockStyle.Fill;
         addButton.FlatAppearance.BorderSize = 0;
-        addButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
-        addButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
+        addButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(17, 94, 89);
+        addButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
         addButton.FlatStyle = FlatStyle.Flat;
         addButton.ForeColor = Color.White;
         addButton.Margin = new Padding(0, 0, 8, 8);
@@ -300,11 +300,11 @@ partial class AssignmentsControl
         assignmentsGrid.BackgroundColor = Color.White;
         assignmentsGrid.BorderStyle = BorderStyle.None;
         assignmentsGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        headerStyle.BackColor = Color.FromArgb(139, 30, 63);
+        headerStyle.BackColor = Color.FromArgb(15, 118, 110);
         headerStyle.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
         headerStyle.ForeColor = Color.White;
         headerStyle.Padding = Padding.Empty;
-        headerStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
+        headerStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
         headerStyle.SelectionForeColor = Color.White;
         assignmentsGrid.ColumnHeadersDefaultCellStyle = headerStyle;
         assignmentsGrid.ColumnHeadersHeight = 40;
@@ -316,7 +316,7 @@ partial class AssignmentsControl
         rowStyle.Font = new Font("Segoe UI Variable Text", 10F, FontStyle.Regular, GraphicsUnit.Point);
         rowStyle.ForeColor = Color.FromArgb(31, 41, 55);
         rowStyle.Padding = Padding.Empty;
-        rowStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
+        rowStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
         rowStyle.SelectionForeColor = Color.White;
         assignmentsGrid.DefaultCellStyle = rowStyle;
         assignmentsGrid.Dock = DockStyle.Fill;

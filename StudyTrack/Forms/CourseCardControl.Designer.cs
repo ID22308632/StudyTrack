@@ -37,7 +37,7 @@ partial class CourseCardControl
         //
         // colorBarPanel
         //
-        colorBarPanel.BackColor = Color.FromArgb(139, 30, 63);
+        colorBarPanel.BackColor = Color.FromArgb(15, 118, 110);
         colorBarPanel.Controls.Add(courseCodeLabel);
         colorBarPanel.Dock = DockStyle.Top;
         colorBarPanel.Height = 44;
@@ -143,7 +143,7 @@ partial class CourseCardControl
         // averageLabel
         //
         averageLabel.Dock = DockStyle.Fill;
-        averageLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        averageLabel.ForeColor = Color.FromArgb(15, 118, 110);
         averageLabel.Margin = new Padding(0);
         averageLabel.Name = "averageLabel";
         averageLabel.Text = "No grades yet";

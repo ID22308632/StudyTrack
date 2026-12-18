@@ -28,14 +28,14 @@ public sealed class ThemePalette
     public Color InputText { get; private init; }
     public Color ButtonBack { get; private init; }
     public Color ButtonText { get; private init; }
-    public Color Accent { get; } = Color.FromArgb(139, 30, 63);
+    public Color Accent { get; } = Color.FromArgb(15, 118, 110);
 
-    // Maroon works on white. Use a lighter rose for text and outlines on dark panels.
-    public Color AccentOnPanel => this == Dark ? Color.FromArgb(255, 166, 193) : Accent;
+    // Dark teal works on white. Use a lighter teal for text and outlines on dark panels.
+    public Color AccentOnPanel => this == Dark ? Color.FromArgb(94, 214, 196) : Accent;
     public Color DrawingText => this == Dark ? Text : Color.Black;
     public Color DrawingMutedText => this == Dark ? Color.FromArgb(179, 183, 193) : Color.DimGray;
     public Color DrawingLine => this == Dark ? Color.FromArgb(78, 82, 94) : Color.FromArgb(229, 231, 235);
-    public Color SelectedDayBack => this == Dark ? Color.FromArgb(103, 50, 73) : Color.FromArgb(248, 232, 238);
+    public Color SelectedDayBack => this == Dark ? Color.FromArgb(32, 72, 70) : Color.FromArgb(224, 242, 239);
 
     private ThemePalette() { }
 
@@ -46,7 +46,7 @@ public sealed class ThemePalette
         Text = Color.FromArgb(31, 41, 55),
         MutedText = Color.FromArgb(90, 90, 100),
         Border = Color.FromArgb(229, 229, 235),
-        GridHeaderBack = Color.FromArgb(139, 30, 63),
+        GridHeaderBack = Color.FromArgb(15, 118, 110),
         GridHeaderText = Color.White,
         GridRowBack = Color.White,
         GridAltRowBack = Color.White,

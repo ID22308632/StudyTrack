@@ -88,7 +88,7 @@ partial class GradesControl
         // titleLabel
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
-        titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        titleLabel.ForeColor = Color.FromArgb(15, 118, 110);
         titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
         titleLabel.Text = "Grades";
@@ -122,7 +122,7 @@ partial class GradesControl
         // gpaLabel
         gpaLabel.Dock = DockStyle.Fill;
         gpaLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
-        gpaLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        gpaLabel.ForeColor = Color.FromArgb(15, 118, 110);
         gpaLabel.Margin = new Padding(0, 0, 0, 10);
         gpaLabel.Name = "gpaLabel";
         gpaLabel.Text = "Estimated overall GPA: —";
@@ -149,11 +149,11 @@ partial class GradesControl
         actionsPanel.TabIndex = 0;
         actionsPanel.WrapContents = false;
         // addButton
-        addButton.BackColor = Color.FromArgb(139, 30, 63);
+        addButton.BackColor = Color.FromArgb(15, 118, 110);
         addButton.Cursor = Cursors.Hand;
         addButton.FlatAppearance.BorderSize = 0;
-        addButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
-        addButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
+        addButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(17, 94, 89);
+        addButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
         addButton.FlatStyle = FlatStyle.Flat;
         addButton.ForeColor = Color.White;
         addButton.Margin = new Padding(0, 0, 8, 0);
@@ -210,10 +210,10 @@ partial class GradesControl
         gradesGrid.BackgroundColor = Color.White;
         gradesGrid.BorderStyle = BorderStyle.None;
         gradesGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        headerStyle.BackColor = Color.FromArgb(139, 30, 63);
+        headerStyle.BackColor = Color.FromArgb(15, 118, 110);
         headerStyle.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
         headerStyle.ForeColor = Color.White;
-        headerStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
+        headerStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
         headerStyle.SelectionForeColor = Color.White;
         gradesGrid.ColumnHeadersDefaultCellStyle = headerStyle;
         gradesGrid.ColumnHeadersHeight = 40;
@@ -222,7 +222,7 @@ partial class GradesControl
             nameColumn, scoreColumn, maxColumn, percentColumn, weightColumn });
         rowStyle.BackColor = Color.White;
         rowStyle.ForeColor = Color.FromArgb(31, 41, 55);
-        rowStyle.SelectionBackColor = Color.FromArgb(139, 30, 63);
+        rowStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
         rowStyle.SelectionForeColor = Color.White;
         gradesGrid.DefaultCellStyle = rowStyle;
         gradesGrid.Dock = DockStyle.Fill;
@@ -292,7 +292,7 @@ partial class GradesControl
         summaryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
         summaryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         summaryLayout.TabIndex = 2;
-        accentPanel.BackColor = Color.FromArgb(139, 30, 63);
+        accentPanel.BackColor = Color.FromArgb(15, 118, 110);
         accentPanel.Dock = DockStyle.Fill;
         accentPanel.Margin = new Padding(0);
         accentPanel.Name = "accentPanel";
@@ -304,7 +304,7 @@ partial class GradesControl
         averageTitleLabel.TextAlign = ContentAlignment.BottomLeft;
         averageLabel.Dock = DockStyle.Fill;
         averageLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
-        averageLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        averageLabel.ForeColor = Color.FromArgb(15, 118, 110);
         averageLabel.Margin = new Padding(16, 0, 16, 0);
         averageLabel.Name = "averageLabel";
         averageLabel.Text = "No grades yet";
@@ -377,11 +377,11 @@ partial class GradesControl
         targetNumeric.Value = 80M;
         targetNumeric.ValueChanged += CalculatorInput_ValueChanged;
         // calculateButton
-        calculateButton.BackColor = Color.FromArgb(139, 30, 63);
+        calculateButton.BackColor = Color.FromArgb(15, 118, 110);
         calculateButton.Cursor = Cursors.Hand;
         calculateButton.FlatAppearance.BorderSize = 0;
-        calculateButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
-        calculateButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
+        calculateButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(17, 94, 89);
+        calculateButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
         calculateButton.FlatStyle = FlatStyle.Flat;
         calculateButton.ForeColor = Color.White;
         calculateButton.Margin = new Padding(0, 10, 0, 6);
@@ -394,7 +394,7 @@ partial class GradesControl
         // resultLabel
         resultLabel.Dock = DockStyle.Fill;
         resultLabel.Font = new Font("Segoe UI Variable Text", 11F, FontStyle.Bold);
-        resultLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        resultLabel.ForeColor = Color.FromArgb(15, 118, 110);
         resultLabel.Margin = new Padding(0, 8, 0, 0);
         resultLabel.Name = "resultLabel";
         // GradesControl

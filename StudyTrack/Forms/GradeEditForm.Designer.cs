@@ -132,11 +132,11 @@ partial class GradeEditForm
         //
         // saveButton
         //
-        saveButton.BackColor = Color.FromArgb(139, 30, 63);
+        saveButton.BackColor = Color.FromArgb(15, 118, 110);
         saveButton.Cursor = Cursors.Hand;
         saveButton.FlatAppearance.BorderSize = 0;
-        saveButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
-        saveButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
+        saveButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(17, 94, 89);
+        saveButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
         saveButton.FlatStyle = FlatStyle.Flat;
         saveButton.ForeColor = Color.White;
         saveButton.Margin = new Padding(0, 0, 8, 0);

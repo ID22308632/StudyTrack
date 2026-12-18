@@ -57,7 +57,7 @@ partial class CoursesControl
         titleLabel.AutoSize = false;
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
-        titleLabel.ForeColor = Color.FromArgb(139, 30, 63);
+        titleLabel.ForeColor = Color.FromArgb(15, 118, 110);
         titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
         titleLabel.TabIndex = 0;
@@ -77,11 +77,11 @@ partial class CoursesControl
         //
         // addButton
         //
-        addButton.BackColor = Color.FromArgb(139, 30, 63);
+        addButton.BackColor = Color.FromArgb(15, 118, 110);
         addButton.Cursor = Cursors.Hand;
         addButton.FlatAppearance.BorderSize = 0;
-        addButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(116, 24, 52);
-        addButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(155, 40, 73);
+        addButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(17, 94, 89);
+        addButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
         addButton.FlatStyle = FlatStyle.Flat;
         addButton.ForeColor = Color.White;
         addButton.Margin = new Padding(0, 0, 8, 0);
