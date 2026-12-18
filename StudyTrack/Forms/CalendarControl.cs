@@ -42,16 +42,21 @@ public partial class CalendarControl : UserControl
         try
         {
             monthLabel.Text = displayedMonth.ToString("MMMM yyyy");
-            calendarGrid.SetData(displayedMonth, selectedDate, new Dictionary<DateTime, List<Color>>());
+            calendarGrid.SetData(displayedMonth, selectedDate, new Dictionary<DateTime, List<CalendarEntry>>());
             DateTime start = calendarGrid.FirstVisibleDate;
             // Include adjacent-month cells and every time on the last visible date.
             visibleAssignments = AppServices.AssignmentService.GetDueBetween(start, start.AddDays(42).AddTicks(-1));
             courses = AppServices.CourseService.GetAll().ToDictionary(course => course.Id);
-            Dictionary<DateTime, List<Color>> colors = visibleAssignments
+
+            // Group the deadlines by day, in time order, ready for the grid to draw.
+            Dictionary<DateTime, List<CalendarEntry>> deadlines = visibleAssignments
+                .OrderBy(assignment => assignment.DueDate).ThenBy(assignment => assignment.Id)
                 .GroupBy(assignment => assignment.DueDate.Date)
-                .ToDictionary(group => group.Key, group => group.Select(assignment =>
-                    CourseDisplay.ParseColor(courses.GetValueOrDefault(assignment.CourseId)?.ColorHex)).ToList());
-            calendarGrid.SetData(displayedMonth, selectedDate, colors);
+                .ToDictionary(group => group.Key, group => group.Select(assignment => new CalendarEntry(
+                    assignment.Title,
+                    CourseDisplay.ParseColor(courses.GetValueOrDefault(assignment.CourseId)?.ColorHex),
+                    assignment.Status == Status.Completed)).ToList());
+            calendarGrid.SetData(displayedMonth, selectedDate, deadlines);
             RefreshSelectedDay();
         }
         catch (Exception exception)
@@ -68,7 +73,7 @@ public partial class CalendarControl : UserControl
     {
         try
         {
-            dayGroup.Text = selectedDate.ToString("ddd dd MMM yyyy");
+            dayTitleLabel.Text = selectedDate.ToString("dddd d MMMM");
             dailyListBox.Items.Clear();
             // Selecting which loaded rows to display is a view operation.
             foreach (Assignment assignment in visibleAssignments.Where(item => item.DueDate.Date == selectedDate)
@@ -79,7 +84,9 @@ public partial class CalendarControl : UserControl
                     CourseDisplay.ParseColor(course?.ColorHex), AppServices.AssignmentService.GetUrgencyLabel(assignment)));
             }
 
-            emptyDayLabel.Text = "No deadlines on this day";
+            string count = AssignmentDisplay.FormatDeadlineCount(dailyListBox.Items.Count);
+            daySummaryLabel.Text = selectedDate == DateTime.Today ? "Today · " + count : count;
+            emptyDayLabel.Text = "Nothing due on this day";
             emptyDayLabel.Visible = dailyListBox.Items.Count == 0;
             dailyListBox.Visible = dailyListBox.Items.Count > 0;
         }
@@ -138,42 +145,67 @@ public partial class CalendarControl : UserControl
 
     private void DailyListBox_MeasureItem(object? sender, MeasureItemEventArgs e)
     {
-        e.ItemHeight = (dailyListBox.Font.Height + 4) * 3 + 12;
+        e.ItemHeight = Math.Min(255, LogicalToDeviceUnits(60));
     }
 
+    // Each deadline: course marker, title, "Course · 23:59" underneath and an urgency badge.
     private void DailyListBox_DrawItem(object? sender, DrawItemEventArgs e)
     {
         if (e.Index < 0 || e.Index >= dailyListBox.Items.Count || dailyListBox.Items[e.Index] is not DayItem item) return;
         try
         {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            bool selected = (e.State & DrawItemState.Selected) != 0;
+            Graphics graphics = e.Graphics;
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
             ThemePalette palette = ThemeManager.Current;
-            bool dark = palette == ThemePalette.Dark;
-            Color highlight = dark ? Color.FromArgb(32, 72, 70) : Color.FromArgb(224, 242, 239);
-            using SolidBrush background = new SolidBrush(selected ? highlight : dailyListBox.BackColor);
-            using SolidBrush titleBrush = new SolidBrush(dark ? palette.Text : Color.Black);
-            using SolidBrush detailBrush = new SolidBrush(dark ? palette.MutedText : Color.DimGray);
-            using Font bold = AppFonts.Create(AppFonts.Body, 10F, FontStyle.Bold);
-            using StringFormat text = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
-            int line = dailyListBox.Font.Height + 4;
-            float x = e.Bounds.Left + 8;
-            float y = e.Bounds.Top + 6;
-            float width = Math.Max(1, e.Bounds.Width - 16);
-            e.Graphics.FillRectangle(background, e.Bounds);
-            e.Graphics.DrawString(item.Assignment.Title, bold, titleBrush, new RectangleF(x, y, width, line), text);
+            bool selected = (e.State & DrawItemState.Selected) != 0;
+            Rectangle bounds = e.Bounds;
+
+            using (SolidBrush background = new SolidBrush(dailyListBox.BackColor))
+                graphics.FillRectangle(background, bounds);
+            if (selected)
+            {
+                RectangleF box = new RectangleF(bounds.X, bounds.Y + 2, bounds.Width - 1, bounds.Height - 4);
+                using GraphicsPath shape = CardPanel.CreateRoundedRectangle(box, LogicalToDeviceUnits(6));
+                using SolidBrush highlight = new SolidBrush(palette.SelectedDayBack);
+                graphics.FillPath(highlight, shape);
+            }
+            else if (e.Index > 0)
+            {
+                using Pen line = new Pen(palette.DrawingLine);
+                graphics.DrawLine(line, bounds.Left, bounds.Top, bounds.Right, bounds.Top);
+            }
+
+            int side = LogicalToDeviceUnits(8);
             int markerSize = LogicalToDeviceUnits(CourseDisplay.MarkerSize);
-            CourseDisplay.DrawMarker(e.Graphics, new Rectangle((int)x, (int)(y + line + (line - markerSize) / 2F),
-                markerSize, markerSize), item.Color);
-            float textLeft = markerSize + LogicalToDeviceUnits(6);
-            e.Graphics.DrawString(item.CourseName, dailyListBox.Font, detailBrush,
-                new RectangleF(x + textLeft, y + line, Math.Max(1, width - textLeft), line), text);
-            e.Graphics.DrawString(item.Assignment.DueDate.ToString("HH:mm"), dailyListBox.Font,
-                detailBrush, new RectangleF(x, y + line * 2, 48, line), text);
-            using SolidBrush urgencyBrush = new SolidBrush(palette.GetUrgencyText(item.Urgency));
-            text.Alignment = StringAlignment.Far;
-            e.Graphics.DrawString(item.Urgency, dailyListBox.Font, urgencyBrush,
-                new RectangleF(x + 50, y + line * 2, Math.Max(1, width - 50), line), text);
+            CourseDisplay.DrawMarker(graphics, new Rectangle(bounds.Left + side,
+                bounds.Top + (bounds.Height - markerSize) / 2, markerSize, markerSize), item.Color);
+
+            using Font small = AppFonts.Create(AppFonts.Body, 9F);
+            float badgeHeight = LogicalToDeviceUnits(24);
+            float badgeWidth = Pill.MeasureWidth(graphics, item.Urgency, small, LogicalToDeviceUnits(10));
+            RectangleF badge = new RectangleF(bounds.Right - side - badgeWidth, bounds.Top + (bounds.Height - badgeHeight) / 2F,
+                badgeWidth, badgeHeight);
+            Color badgeBack = selected ? palette.SelectedDayBack : dailyListBox.BackColor;
+            Pill.Draw(graphics, badge, item.Urgency, small, AssignmentDisplay.GetUrgencyTone(item.Urgency), badgeBack);
+
+            float textLeft = bounds.Left + side + markerSize + LogicalToDeviceUnits(10);
+            float textWidth = Math.Max(1, badge.Left - LogicalToDeviceUnits(8) - textLeft);
+            float titleHeight = dailyListBox.Font.GetHeight(graphics);
+            float detailHeight = small.GetHeight(graphics);
+            float top = bounds.Top + (bounds.Height - titleHeight - detailHeight) / 2;
+            using StringFormat oneLine = new StringFormat
+            {
+                Trimming = StringTrimming.EllipsisCharacter,
+                FormatFlags = StringFormatFlags.NoWrap
+            };
+            using SolidBrush titleBrush = new SolidBrush(palette.Text);
+            using SolidBrush detailBrush = new SolidBrush(palette.MutedText);
+            graphics.DrawString(item.Assignment.Title, dailyListBox.Font, titleBrush,
+                new RectangleF(textLeft, top, textWidth, titleHeight), oneLine);
+            string detail = $"{item.CourseName} · {AssignmentDisplay.FormatDueTime(item.Assignment.DueDate)}";
+            graphics.DrawString(detail, small, detailBrush,
+                new RectangleF(textLeft, top + titleHeight, textWidth, detailHeight), oneLine);
             e.DrawFocusRectangle();
         }
         catch (Exception exception) { Debug.WriteLine(exception); }
