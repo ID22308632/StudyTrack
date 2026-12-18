@@ -24,6 +24,17 @@ public class PomodoroTimer
     public int RemainingSeconds { get; private set; }
     public bool IsRunning { get; private set; }
 
+    /// <summary>How much of the current work or break round has passed, from 0 to 100.</summary>
+    public int ProgressPercent
+    {
+        get
+        {
+            int totalSeconds = (Mode == PomodoroMode.Work ? WorkMinutes : BreakMinutes) * 60;
+            if (totalSeconds <= 0) return 0;
+            return (int)Math.Round((totalSeconds - RemainingSeconds) * 100.0 / totalSeconds);
+        }
+    }
+
     public int WorkMinutes
     {
         get => workMinutes;

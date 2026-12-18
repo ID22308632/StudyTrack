@@ -73,26 +73,33 @@ public partial class StudyTimerControl : UserControl
 
     private void RefreshHistory()
     {
-        historyGrid.Rows.Clear();
+        sessionList.SetData(Array.Empty<BadgeListRow>());
         todayValueLabel.Text = weekValueLabel.Text = "—";
         try
         {
             var service = AppServices.StudySessionService;
             if (courseComboBox.SelectedItem is Course course)
             {
-                todayValueLabel.Text = $"{service.GetMinutesToday(course.Id)} min";
-                weekValueLabel.Text = $"{service.GetMinutesThisWeek(course.Id)} min";
+                todayValueLabel.Text = StudyDisplay.FormatDuration(service.GetMinutesToday(course.Id));
+                weekValueLabel.Text = StudyDisplay.FormatDuration(service.GetMinutesThisWeek(course.Id));
             }
 
             // Totals belong to the selected course, but history covers all courses.
-            var names = courseComboBox.Items.Cast<Course>().ToDictionary(item => item.Id, item => item.Name);
+            // The list shows as many rows as fit, so asking for 20 is plenty.
+            var courses = courseComboBox.Items.Cast<Course>().ToDictionary(item => item.Id);
+            DateTime now = DateTime.Now;
+            List<BadgeListRow> rows = new();
             foreach (StudySession session in service.GetRecentSessions(20))
             {
-                string name = names.GetValueOrDefault(session.CourseId, "Unknown course");
-                historyGrid.Rows.Add(session.StartTime, name, session.DurationMinutes);
+                courses.TryGetValue(session.CourseId, out Course? sessionCourse);
+                rows.Add(new BadgeListRow(
+                    sessionCourse?.Name ?? "Unknown course",
+                    StudyDisplay.FormatSessionTime(session.StartTime, now),
+                    CourseDisplay.ParseColor(sessionCourse?.ColorHex),
+                    StudyDisplay.FormatDuration(session.DurationMinutes),
+                    Tone.Accent));
             }
-            historyGrid.ClearSelection();
-            historyGrid.CurrentCell = null;
+            sessionList.SetData(rows);
         }
         catch (Exception exception)
         {
@@ -187,8 +194,11 @@ public partial class StudyTimerControl : UserControl
     private void UpdateTimerDisplay()
     {
         int seconds = pomodoro.RemainingSeconds;
-        countdownLabel.Text = $"{seconds / 60:00}:{seconds % 60:00}";
-        modeLabel.Text = pomodoro.Mode == PomodoroMode.Work ? "Work time" : "Break time";
+        timerRing.CenterText = $"{seconds / 60:00}:{seconds % 60:00}";
+        timerRing.Caption = StudyDisplay.GetTimerCaption(pomodoro.Mode, pomodoro.WorkMinutes, pomodoro.BreakMinutes);
+        timerRing.Value = pomodoro.ProgressPercent;
+        // Green during a break, so the two kinds of round are easy to tell apart.
+        timerRing.Tone = pomodoro.Mode == PomodoroMode.Work ? Tone.Accent : Tone.Success;
         countdownTimer.Enabled = pomodoro.IsRunning;
         startButton.Enabled = !pomodoro.IsRunning;
         pauseButton.Enabled = pomodoro.IsRunning;

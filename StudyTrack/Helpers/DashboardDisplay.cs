@@ -84,10 +84,7 @@ public static class DashboardDisplay
     public static string FormatStudyToday(int minutes)
     {
         if (minutes <= 0) return "No study yet today";
-        int hours = minutes / 60;
-        int rest = minutes % 60;
-        string duration = hours == 0 ? $"{rest} min" : rest == 0 ? $"{hours} h" : $"{hours} h {rest} min";
-        return duration + " studied today";
+        return StudyDisplay.FormatDuration(minutes) + " studied today";
     }
 
     public static string FormatSubtasks(int done, int total)

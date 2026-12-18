@@ -114,7 +114,8 @@ public static class ThemeManager
 
             // These controls draw their own text and lines each time they repaint.
             if (root is TasksPerCourseChart or CompletionDonutChart or CalendarGrid or
-                BadgeList or IconBadge or ProgressLine or CourseDot)
+                BadgeList or IconBadge or ProgressLine or CourseDot or
+                ProgressRing or ToggleSwitch or ActionRow)
             {
                 root.BackColor = Current.PanelBack;
                 root.ForeColor = Current.DrawingText;
@@ -251,14 +252,14 @@ public static class ThemeManager
 
     private static void ApplyGrid(DataGridView grid)
     {
-        // The dashboard has a quieter header than the other grids in Light mode.
-        bool lightDashboard = Current == ThemePalette.Light && grid.Name == "deadlinesGrid";
+        // The Grades list sits inside a card, so it gets a quieter header in Light mode.
+        bool quietHeader = Current == ThemePalette.Light && grid.Name == "gradesGrid";
         grid.EnableHeadersVisualStyles = false;
         grid.BackgroundColor = Current.GridRowBack;
-        grid.GridColor = lightDashboard ? Color.FromArgb(235, 235, 239) : Current.Border;
+        grid.GridColor = quietHeader ? Color.FromArgb(235, 235, 239) : Current.Border;
         DataGridViewCellStyle header = grid.ColumnHeadersDefaultCellStyle;
-        header.BackColor = lightDashboard ? Current.WindowBack : Current.GridHeaderBack;
-        header.ForeColor = lightDashboard ? Color.FromArgb(55, 55, 65) : Current.GridHeaderText;
+        header.BackColor = quietHeader ? Current.WindowBack : Current.GridHeaderBack;
+        header.ForeColor = quietHeader ? Color.FromArgb(55, 55, 65) : Current.GridHeaderText;
         header.SelectionBackColor = header.BackColor;
         header.SelectionForeColor = header.ForeColor;
 

@@ -22,64 +22,66 @@ partial class StudyTimerControl
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle rowStyle = new DataGridViewCellStyle();
         mainLayout = new TableLayoutPanel();
         titleLabel = new Label();
-        timerLayout = new TableLayoutPanel();
-        courseLabel = new Label();
-        courseComboBox = new ComboBox();
-        countdownLabel = new Label();
-        modeLabel = new Label();
+        timerCard = new CardPanel();
+        timerRing = new ProgressRing();
+        messageLabel = new Label();
         buttonsLayout = new TableLayoutPanel();
         startButton = new Button();
         pauseButton = new Button();
         resetButton = new Button();
-        messageLabel = new Label();
+        lengthsLayout = new TableLayoutPanel();
         workLabel = new Label();
         workNumeric = new NumericUpDown();
         breakLabel = new Label();
         breakNumeric = new NumericUpDown();
+        courseComboBox = new ComboBox();
+        courseLabel = new Label();
         historyLayout = new TableLayoutPanel();
-        todayPanel = new Panel();
-        todayAccent = new Panel();
+        todayCard = new CardPanel();
         todayValueLabel = new Label();
         todayLabel = new Label();
-        weekPanel = new Panel();
-        weekAccent = new Panel();
+        todayIcon = new IconBadge();
+        weekCard = new CardPanel();
         weekValueLabel = new Label();
         weekLabel = new Label();
+        weekIcon = new IconBadge();
+        historyCard = new CardPanel();
+        sessionList = new BadgeList();
         historyLabel = new Label();
-        historyGrid = new DataGridView();
-        dateColumn = new DataGridViewTextBoxColumn();
-        courseColumn = new DataGridViewTextBoxColumn();
-        minutesColumn = new DataGridViewTextBoxColumn();
         countdownTimer = new System.Windows.Forms.Timer(components);
         mainLayout.SuspendLayout();
-        timerLayout.SuspendLayout();
+        timerCard.SuspendLayout();
         buttonsLayout.SuspendLayout();
+        lengthsLayout.SuspendLayout();
         historyLayout.SuspendLayout();
-        todayPanel.SuspendLayout();
-        weekPanel.SuspendLayout();
+        todayCard.SuspendLayout();
+        weekCard.SuspendLayout();
+        historyCard.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)workNumeric).BeginInit();
         ((System.ComponentModel.ISupportInitialize)breakNumeric).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)historyGrid).BeginInit();
         SuspendLayout();
+        //
         // mainLayout
+        //
         mainLayout.ColumnCount = 2;
-        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
-        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
-        mainLayout.RowCount = 2;
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
         mainLayout.Controls.Add(titleLabel, 0, 0);
         mainLayout.SetColumnSpan(titleLabel, 2);
-        mainLayout.Controls.Add(timerLayout, 0, 1);
+        mainLayout.Controls.Add(timerCard, 0, 1);
         mainLayout.Controls.Add(historyLayout, 1, 1);
         mainLayout.Dock = DockStyle.Fill;
         mainLayout.Margin = new Padding(0);
         mainLayout.Name = "mainLayout";
+        mainLayout.RowCount = 2;
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        mainLayout.TabIndex = 0;
+        //
         // titleLabel
+        //
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         titleLabel.ForeColor = Color.FromArgb(15, 118, 110);
@@ -87,87 +89,84 @@ partial class StudyTimerControl
         titleLabel.Name = "titleLabel";
         titleLabel.Text = "Study Timer";
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-        // timerLayout
-        timerLayout.BackColor = Color.White;
-        timerLayout.ColumnCount = 2;
-        timerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        timerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
-        timerLayout.Controls.Add(courseLabel, 0, 0);
-        timerLayout.SetColumnSpan(courseLabel, 2);
-        timerLayout.Controls.Add(courseComboBox, 0, 1);
-        timerLayout.SetColumnSpan(courseComboBox, 2);
-        timerLayout.Controls.Add(countdownLabel, 0, 2);
-        timerLayout.SetColumnSpan(countdownLabel, 2);
-        timerLayout.Controls.Add(modeLabel, 0, 3);
-        timerLayout.SetColumnSpan(modeLabel, 2);
-        timerLayout.Controls.Add(buttonsLayout, 0, 4);
-        timerLayout.SetColumnSpan(buttonsLayout, 2);
-        timerLayout.Controls.Add(messageLabel, 0, 5);
-        timerLayout.SetColumnSpan(messageLabel, 2);
-        timerLayout.Controls.Add(workLabel, 0, 6);
-        timerLayout.Controls.Add(workNumeric, 1, 6);
-        timerLayout.Controls.Add(breakLabel, 0, 7);
-        timerLayout.Controls.Add(breakNumeric, 1, 7);
-        timerLayout.Dock = DockStyle.Fill;
-        timerLayout.Margin = new Padding(0, 0, 16, 0);
-        timerLayout.Name = "timerLayout";
-        timerLayout.Padding = new Padding(18);
-        timerLayout.RowCount = 8;
-        timerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-        timerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-        timerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        timerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
-        timerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-        timerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
-        timerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-        timerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-        timerLayout.TabIndex = 0;
-        // Course
-        courseLabel.Dock = DockStyle.Fill;
-        courseLabel.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
-        courseLabel.Margin = new Padding(0);
+        //
+        // timerCard: the course, the ring, the buttons and the round lengths.
+        //
+        timerCard.BackColor = Color.White;
+        timerCard.Controls.Add(timerRing);
+        timerCard.Controls.Add(messageLabel);
+        timerCard.Controls.Add(buttonsLayout);
+        timerCard.Controls.Add(lengthsLayout);
+        timerCard.Controls.Add(courseComboBox);
+        timerCard.Controls.Add(courseLabel);
+        timerCard.Dock = DockStyle.Fill;
+        timerCard.Margin = new Padding(0, 0, 16, 0);
+        timerCard.Name = "timerCard";
+        timerCard.Padding = new Padding(18, 12, 18, 12);
+        timerCard.TabIndex = 0;
+        //
+        // courseLabel
+        //
+        courseLabel.Dock = DockStyle.Top;
+        courseLabel.ForeColor = Color.FromArgb(90, 90, 100);
         courseLabel.Name = "courseLabel";
+        courseLabel.Size = new Size(400, 24);
+        courseLabel.TabIndex = 0;
         courseLabel.Text = "Course";
         courseLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // courseComboBox
+        //
         courseComboBox.AccessibleName = "Course";
-        courseComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         courseComboBox.DisplayMember = "Name";
+        courseComboBox.Dock = DockStyle.Top;
         courseComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
         courseComboBox.FormattingEnabled = true;
-        courseComboBox.Margin = new Padding(0);
         courseComboBox.Name = "courseComboBox";
         courseComboBox.TabIndex = 0;
         courseComboBox.SelectionChangeCommitted += CourseComboBox_SelectionChangeCommitted;
-        // countdownLabel
-        countdownLabel.Dock = DockStyle.Fill;
-        countdownLabel.Font = new Font("Bahnschrift SemiBold", 52F, FontStyle.Regular, GraphicsUnit.Point);
-        countdownLabel.ForeColor = Color.FromArgb(15, 118, 110);
-        countdownLabel.Margin = new Padding(0);
-        countdownLabel.Name = "countdownLabel";
-        countdownLabel.Text = "25:00";
-        countdownLabel.TextAlign = ContentAlignment.BottomCenter;
-        // modeLabel
-        modeLabel.Dock = DockStyle.Fill;
-        modeLabel.Font = new Font("Bahnschrift SemiBold", 13F, FontStyle.Regular, GraphicsUnit.Point);
-        modeLabel.Margin = new Padding(0);
-        modeLabel.Name = "modeLabel";
-        modeLabel.Text = "Work time";
-        modeLabel.TextAlign = ContentAlignment.TopCenter;
-        // buttonsLayout
-        buttonsLayout.ColumnCount = 3;
-        buttonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
-        buttonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
-        buttonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34F));
-        buttonsLayout.Controls.Add(startButton, 0, 0);
-        buttonsLayout.Controls.Add(pauseButton, 1, 0);
-        buttonsLayout.Controls.Add(resetButton, 2, 0);
-        buttonsLayout.Dock = DockStyle.Fill;
-        buttonsLayout.Margin = new Padding(0, 6, 0, 6);
+        //
+        // timerRing
+        //
+        timerRing.AccessibleName = "Time left";
+        timerRing.Caption = "Focus · 25 min";
+        timerRing.CenterText = "25:00";
+        timerRing.Dock = DockStyle.Fill;
+        timerRing.MaxDiameter = 270;
+        timerRing.Name = "timerRing";
+        timerRing.TabIndex = 1;
+        timerRing.Thickness = 12;
+        //
+        // messageLabel
+        //
+        messageLabel.Dock = DockStyle.Bottom;
+        messageLabel.ForeColor = Color.FromArgb(15, 118, 110);
+        messageLabel.Name = "messageLabel";
+        messageLabel.Size = new Size(400, 30);
+        messageLabel.TabIndex = 2;
+        messageLabel.TextAlign = ContentAlignment.MiddleCenter;
+        //
+        // buttonsLayout: three buttons, kept together in the middle.
+        //
+        buttonsLayout.ColumnCount = 5;
+        buttonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        buttonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96F));
+        buttonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96F));
+        buttonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96F));
+        buttonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        buttonsLayout.Controls.Add(startButton, 1, 0);
+        buttonsLayout.Controls.Add(pauseButton, 2, 0);
+        buttonsLayout.Controls.Add(resetButton, 3, 0);
+        buttonsLayout.Dock = DockStyle.Bottom;
+        buttonsLayout.Margin = new Padding(0);
         buttonsLayout.Name = "buttonsLayout";
         buttonsLayout.RowCount = 1;
         buttonsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        buttonsLayout.TabIndex = 1;
+        buttonsLayout.Size = new Size(400, 42);
+        buttonsLayout.TabIndex = 3;
+        //
         // startButton
+        //
         startButton.BackColor = Color.FromArgb(15, 118, 110);
         startButton.Cursor = Cursors.Hand;
         startButton.Dock = DockStyle.Fill;
@@ -176,13 +175,15 @@ partial class StudyTimerControl
         startButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
         startButton.FlatStyle = FlatStyle.Flat;
         startButton.ForeColor = Color.White;
-        startButton.Margin = new Padding(0, 0, 6, 0);
+        startButton.Margin = new Padding(4, 2, 4, 2);
         startButton.Name = "startButton";
         startButton.TabIndex = 0;
         startButton.Text = "Start";
         startButton.UseVisualStyleBackColor = false;
         startButton.Click += StartButton_Click;
+        //
         // pauseButton
+        //
         pauseButton.BackColor = Color.FromArgb(245, 245, 247);
         pauseButton.Cursor = Cursors.Hand;
         pauseButton.Dock = DockStyle.Fill;
@@ -191,13 +192,15 @@ partial class StudyTimerControl
         pauseButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(231, 231, 235);
         pauseButton.FlatStyle = FlatStyle.Flat;
         pauseButton.ForeColor = Color.FromArgb(54, 54, 63);
-        pauseButton.Margin = new Padding(3, 0, 3, 0);
+        pauseButton.Margin = new Padding(4, 2, 4, 2);
         pauseButton.Name = "pauseButton";
         pauseButton.TabIndex = 1;
         pauseButton.Text = "Pause";
         pauseButton.UseVisualStyleBackColor = false;
         pauseButton.Click += PauseButton_Click;
+        //
         // resetButton
+        //
         resetButton.BackColor = Color.FromArgb(245, 245, 247);
         resetButton.Cursor = Cursors.Hand;
         resetButton.Dock = DockStyle.Fill;
@@ -206,177 +209,216 @@ partial class StudyTimerControl
         resetButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(231, 231, 235);
         resetButton.FlatStyle = FlatStyle.Flat;
         resetButton.ForeColor = Color.FromArgb(54, 54, 63);
-        resetButton.Margin = new Padding(6, 0, 0, 0);
+        resetButton.Margin = new Padding(4, 2, 4, 2);
         resetButton.Name = "resetButton";
         resetButton.TabIndex = 2;
         resetButton.Text = "Reset";
         resetButton.UseVisualStyleBackColor = false;
         resetButton.Click += ResetButton_Click;
-        // messageLabel
-        messageLabel.Dock = DockStyle.Fill;
-        messageLabel.ForeColor = Color.FromArgb(15, 118, 110);
-        messageLabel.Margin = new Padding(0);
-        messageLabel.Name = "messageLabel";
-        messageLabel.TextAlign = ContentAlignment.MiddleCenter;
-        // Work minutes
+        //
+        // lengthsLayout: focus and break minutes on one line.
+        //
+        lengthsLayout.ColumnCount = 6;
+        lengthsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        lengthsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76F));
+        lengthsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62F));
+        lengthsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84F));
+        lengthsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62F));
+        lengthsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        lengthsLayout.Controls.Add(workLabel, 1, 0);
+        lengthsLayout.Controls.Add(workNumeric, 2, 0);
+        lengthsLayout.Controls.Add(breakLabel, 3, 0);
+        lengthsLayout.Controls.Add(breakNumeric, 4, 0);
+        lengthsLayout.Dock = DockStyle.Bottom;
+        lengthsLayout.Margin = new Padding(0);
+        lengthsLayout.Name = "lengthsLayout";
+        lengthsLayout.RowCount = 1;
+        lengthsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        lengthsLayout.Size = new Size(400, 44);
+        lengthsLayout.TabIndex = 4;
+        //
+        // workLabel
+        //
         workLabel.Dock = DockStyle.Fill;
+        workLabel.ForeColor = Color.FromArgb(90, 90, 100);
         workLabel.Margin = new Padding(0);
         workLabel.Name = "workLabel";
-        workLabel.Text = "Work minutes";
-        workLabel.TextAlign = ContentAlignment.MiddleLeft;
-        workNumeric.AccessibleName = "Work minutes";
+        workLabel.Text = "Focus min";
+        workLabel.TextAlign = ContentAlignment.MiddleRight;
+        //
+        // workNumeric
+        //
+        workNumeric.AccessibleName = "Focus minutes";
         workNumeric.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        workNumeric.Margin = new Padding(0);
+        workNumeric.Margin = new Padding(8, 0, 0, 0);
         workNumeric.Maximum = 600M;
         workNumeric.Minimum = 1M;
         workNumeric.Name = "workNumeric";
-        workNumeric.TabIndex = 2;
+        workNumeric.TabIndex = 0;
         workNumeric.Value = 25M;
         workNumeric.ValueChanged += Length_ValueChanged;
-        // Break minutes
+        //
+        // breakLabel
+        //
         breakLabel.Dock = DockStyle.Fill;
+        breakLabel.ForeColor = Color.FromArgb(90, 90, 100);
         breakLabel.Margin = new Padding(0);
         breakLabel.Name = "breakLabel";
-        breakLabel.Text = "Break minutes";
-        breakLabel.TextAlign = ContentAlignment.MiddleLeft;
+        breakLabel.Text = "Break min";
+        breakLabel.TextAlign = ContentAlignment.MiddleRight;
+        //
+        // breakNumeric
+        //
         breakNumeric.AccessibleName = "Break minutes";
         breakNumeric.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        breakNumeric.Margin = new Padding(0);
+        breakNumeric.Margin = new Padding(8, 0, 0, 0);
         breakNumeric.Maximum = 600M;
         breakNumeric.Minimum = 1M;
         breakNumeric.Name = "breakNumeric";
-        breakNumeric.TabIndex = 3;
+        breakNumeric.TabIndex = 1;
         breakNumeric.Value = 5M;
         breakNumeric.ValueChanged += Length_ValueChanged;
-        // historyLayout
+        //
+        // historyLayout: two small totals above the recent sessions.
+        //
         historyLayout.ColumnCount = 2;
         historyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
         historyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-        historyLayout.Controls.Add(todayPanel, 0, 0);
-        historyLayout.Controls.Add(weekPanel, 1, 0);
-        historyLayout.Controls.Add(historyLabel, 0, 1);
-        historyLayout.SetColumnSpan(historyLabel, 2);
-        historyLayout.Controls.Add(historyGrid, 0, 2);
-        historyLayout.SetColumnSpan(historyGrid, 2);
+        historyLayout.Controls.Add(todayCard, 0, 0);
+        historyLayout.Controls.Add(weekCard, 1, 0);
+        historyLayout.Controls.Add(historyCard, 0, 1);
+        historyLayout.SetColumnSpan(historyCard, 2);
         historyLayout.Dock = DockStyle.Fill;
         historyLayout.Margin = new Padding(0);
         historyLayout.Name = "historyLayout";
-        historyLayout.RowCount = 3;
-        historyLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96F));
-        historyLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
+        historyLayout.RowCount = 2;
+        historyLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 98F));
         historyLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         historyLayout.TabIndex = 1;
-        // todayPanel
-        todayPanel.BackColor = Color.White;
-        todayPanel.Controls.Add(todayValueLabel);
-        todayPanel.Controls.Add(todayLabel);
-        todayPanel.Controls.Add(todayAccent);
-        todayPanel.Dock = DockStyle.Fill;
-        todayPanel.Margin = new Padding(0, 0, 6, 0);
-        todayPanel.Name = "todayPanel";
-        todayAccent.BackColor = Color.FromArgb(15, 118, 110);
-        todayAccent.Dock = DockStyle.Top;
-        todayAccent.Height = 4;
-        todayAccent.Name = "todayAccent";
+        //
+        // todayCard
+        //
+        todayCard.BackColor = Color.White;
+        todayCard.Controls.Add(todayValueLabel);
+        todayCard.Controls.Add(todayLabel);
+        todayCard.Controls.Add(todayIcon);
+        todayCard.Dock = DockStyle.Fill;
+        todayCard.Margin = new Padding(0, 0, 6, 12);
+        todayCard.Name = "todayCard";
+        todayCard.Padding = new Padding(10, 10, 6, 10);
+        todayCard.TabIndex = 0;
+        //
+        // todayIcon
+        //
+        todayIcon.Dock = DockStyle.Left;
+        todayIcon.Glyph = "";
+        todayIcon.Name = "todayIcon";
+        todayIcon.Size = new Size(36, 66);
+        todayIcon.TabIndex = 0;
+        //
+        // todayValueLabel
+        //
+        todayValueLabel.AutoEllipsis = true;
         todayValueLabel.Dock = DockStyle.Fill;
-        todayValueLabel.Font = new Font("Bahnschrift SemiBold", 19F, FontStyle.Regular, GraphicsUnit.Point);
+        todayValueLabel.Font = new Font("Bahnschrift SemiBold", 18F, FontStyle.Regular, GraphicsUnit.Point);
+        todayValueLabel.ForeColor = Color.FromArgb(31, 41, 55);
         todayValueLabel.Name = "todayValueLabel";
-        todayValueLabel.Padding = new Padding(12, 0, 0, 0);
+        todayValueLabel.Padding = new Padding(8, 0, 0, 0);
+        todayValueLabel.TabIndex = 1;
         todayValueLabel.Text = "—";
-        todayValueLabel.TextAlign = ContentAlignment.MiddleLeft;
+        todayValueLabel.TextAlign = ContentAlignment.BottomLeft;
+        //
+        // todayLabel
+        //
+        todayLabel.AutoEllipsis = true;
         todayLabel.Dock = DockStyle.Bottom;
         todayLabel.ForeColor = Color.FromArgb(90, 90, 100);
-        todayLabel.Height = 30;
         todayLabel.Name = "todayLabel";
-        todayLabel.Padding = new Padding(12, 0, 0, 0);
-        todayLabel.Text = "Today";
-        // weekPanel
-        weekPanel.BackColor = Color.White;
-        weekPanel.Controls.Add(weekValueLabel);
-        weekPanel.Controls.Add(weekLabel);
-        weekPanel.Controls.Add(weekAccent);
-        weekPanel.Dock = DockStyle.Fill;
-        weekPanel.Margin = new Padding(6, 0, 0, 0);
-        weekPanel.Name = "weekPanel";
-        weekAccent.BackColor = Color.FromArgb(15, 118, 110);
-        weekAccent.Dock = DockStyle.Top;
-        weekAccent.Height = 4;
-        weekAccent.Name = "weekAccent";
+        todayLabel.Padding = new Padding(8, 0, 0, 0);
+        todayLabel.Size = new Size(150, 24);
+        todayLabel.TabIndex = 2;
+        todayLabel.Text = "Course today";
+        //
+        // weekCard
+        //
+        weekCard.BackColor = Color.White;
+        weekCard.Controls.Add(weekValueLabel);
+        weekCard.Controls.Add(weekLabel);
+        weekCard.Controls.Add(weekIcon);
+        weekCard.Dock = DockStyle.Fill;
+        weekCard.Margin = new Padding(6, 0, 0, 12);
+        weekCard.Name = "weekCard";
+        weekCard.Padding = new Padding(10, 10, 6, 10);
+        weekCard.TabIndex = 1;
+        //
+        // weekIcon
+        //
+        weekIcon.Dock = DockStyle.Left;
+        weekIcon.Glyph = "";
+        weekIcon.Name = "weekIcon";
+        weekIcon.Size = new Size(36, 66);
+        weekIcon.TabIndex = 0;
+        //
+        // weekValueLabel
+        //
+        weekValueLabel.AutoEllipsis = true;
         weekValueLabel.Dock = DockStyle.Fill;
-        weekValueLabel.Font = new Font("Bahnschrift SemiBold", 19F, FontStyle.Regular, GraphicsUnit.Point);
+        weekValueLabel.Font = new Font("Bahnschrift SemiBold", 18F, FontStyle.Regular, GraphicsUnit.Point);
+        weekValueLabel.ForeColor = Color.FromArgb(31, 41, 55);
         weekValueLabel.Name = "weekValueLabel";
-        weekValueLabel.Padding = new Padding(12, 0, 0, 0);
+        weekValueLabel.Padding = new Padding(8, 0, 0, 0);
+        weekValueLabel.TabIndex = 1;
         weekValueLabel.Text = "—";
-        weekValueLabel.TextAlign = ContentAlignment.MiddleLeft;
+        weekValueLabel.TextAlign = ContentAlignment.BottomLeft;
+        //
+        // weekLabel
+        //
+        weekLabel.AutoEllipsis = true;
         weekLabel.Dock = DockStyle.Bottom;
         weekLabel.ForeColor = Color.FromArgb(90, 90, 100);
-        weekLabel.Height = 30;
         weekLabel.Name = "weekLabel";
-        weekLabel.Padding = new Padding(12, 0, 0, 0);
-        weekLabel.Text = "This week";
+        weekLabel.Padding = new Padding(8, 0, 0, 0);
+        weekLabel.Size = new Size(150, 24);
+        weekLabel.TabIndex = 2;
+        weekLabel.Text = "Course this week";
+        //
+        // historyCard
+        //
+        historyCard.BackColor = Color.White;
+        historyCard.Controls.Add(sessionList);
+        historyCard.Controls.Add(historyLabel);
+        historyCard.Dock = DockStyle.Fill;
+        historyCard.Margin = new Padding(0);
+        historyCard.Name = "historyCard";
+        historyCard.Padding = new Padding(16, 10, 16, 10);
+        historyCard.TabIndex = 2;
+        //
         // historyLabel
-        historyLabel.Dock = DockStyle.Fill;
+        //
+        historyLabel.Dock = DockStyle.Top;
         historyLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
-        historyLabel.Margin = new Padding(0);
+        historyLabel.ForeColor = Color.FromArgb(31, 41, 55);
         historyLabel.Name = "historyLabel";
+        historyLabel.Size = new Size(300, 36);
+        historyLabel.TabIndex = 0;
         historyLabel.Text = "Recent sessions";
         historyLabel.TextAlign = ContentAlignment.MiddleLeft;
-        // historyGrid
-        historyGrid.AccessibleName = "Recent study sessions";
-        historyGrid.AllowUserToAddRows = false;
-        historyGrid.AllowUserToDeleteRows = false;
-        historyGrid.AllowUserToResizeRows = false;
-        historyGrid.AutoGenerateColumns = false;
-        historyGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        historyGrid.BackgroundColor = Color.White;
-        historyGrid.BorderStyle = BorderStyle.None;
-        historyGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        headerStyle.BackColor = Color.FromArgb(15, 118, 110);
-        headerStyle.Font = new Font("Bahnschrift SemiBold", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        headerStyle.ForeColor = Color.White;
-        headerStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
-        headerStyle.SelectionForeColor = Color.White;
-        historyGrid.ColumnHeadersDefaultCellStyle = headerStyle;
-        historyGrid.ColumnHeadersHeight = 40;
-        historyGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        historyGrid.Columns.AddRange(new DataGridViewColumn[] { dateColumn, courseColumn, minutesColumn });
-        rowStyle.BackColor = Color.White;
-        rowStyle.ForeColor = Color.FromArgb(31, 41, 55);
-        rowStyle.SelectionBackColor = Color.FromArgb(15, 118, 110);
-        rowStyle.SelectionForeColor = Color.White;
-        historyGrid.DefaultCellStyle = rowStyle;
-        historyGrid.Dock = DockStyle.Fill;
-        historyGrid.EnableHeadersVisualStyles = false;
-        historyGrid.GridColor = Color.FromArgb(229, 229, 235);
-        historyGrid.Margin = new Padding(0);
-        historyGrid.MultiSelect = false;
-        historyGrid.Name = "historyGrid";
-        historyGrid.ReadOnly = true;
-        historyGrid.RowHeadersVisible = false;
-        historyGrid.RowTemplate.Height = 38;
-        historyGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        historyGrid.TabIndex = 0;
-        // history columns
-        dateColumn.DefaultCellStyle.Format = "g";
-        dateColumn.FillWeight = 37F;
-        dateColumn.HeaderText = "Date";
-        dateColumn.MinimumWidth = 136;
-        dateColumn.Name = "dateColumn";
-        dateColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        courseColumn.FillWeight = 45F;
-        courseColumn.HeaderText = "Course";
-        courseColumn.MinimumWidth = 95;
-        courseColumn.Name = "courseColumn";
-        courseColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        minutesColumn.FillWeight = 18F;
-        minutesColumn.HeaderText = "Minutes";
-        minutesColumn.MinimumWidth = 72;
-        minutesColumn.Name = "minutesColumn";
-        minutesColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+        //
+        // sessionList
+        //
+        sessionList.AccessibleName = "Recent study sessions";
+        sessionList.Dock = DockStyle.Fill;
+        sessionList.EmptyText = "Finished focus rounds will appear here";
+        sessionList.Name = "sessionList";
+        sessionList.TabIndex = 1;
+        //
         // countdownTimer
+        //
         countdownTimer.Interval = 1000;
         countdownTimer.Tick += CountdownTimer_Tick;
+        //
         // StudyTimerControl
+        //
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(245, 245, 247);
@@ -390,47 +432,46 @@ partial class StudyTimerControl
         VisibleChanged += StudyTimerControl_VisibleChanged;
         ((System.ComponentModel.ISupportInitialize)workNumeric).EndInit();
         ((System.ComponentModel.ISupportInitialize)breakNumeric).EndInit();
-        ((System.ComponentModel.ISupportInitialize)historyGrid).EndInit();
-        weekPanel.ResumeLayout(true);
-        todayPanel.ResumeLayout(true);
-        historyLayout.ResumeLayout(true);
-        buttonsLayout.ResumeLayout(true);
-        timerLayout.ResumeLayout(true);
-        mainLayout.ResumeLayout(true);
-        ResumeLayout(true);
+        historyCard.ResumeLayout(false);
+        weekCard.ResumeLayout(false);
+        todayCard.ResumeLayout(false);
+        historyLayout.ResumeLayout(false);
+        lengthsLayout.ResumeLayout(false);
+        buttonsLayout.ResumeLayout(false);
+        timerCard.ResumeLayout(false);
+        mainLayout.ResumeLayout(false);
+        ResumeLayout(false);
     }
 
     #endregion
 
     private TableLayoutPanel mainLayout;
     private Label titleLabel;
-    private TableLayoutPanel timerLayout;
+    private CardPanel timerCard;
     private Label courseLabel;
     private ComboBox courseComboBox;
-    private Label countdownLabel;
-    private Label modeLabel;
+    private ProgressRing timerRing;
+    private Label messageLabel;
     private TableLayoutPanel buttonsLayout;
     private Button startButton;
     private Button pauseButton;
     private Button resetButton;
-    private Label messageLabel;
+    private TableLayoutPanel lengthsLayout;
     private Label workLabel;
     private NumericUpDown workNumeric;
     private Label breakLabel;
     private NumericUpDown breakNumeric;
     private TableLayoutPanel historyLayout;
-    private Panel todayPanel;
-    private Panel todayAccent;
+    private CardPanel todayCard;
+    private IconBadge todayIcon;
     private Label todayValueLabel;
     private Label todayLabel;
-    private Panel weekPanel;
-    private Panel weekAccent;
+    private CardPanel weekCard;
+    private IconBadge weekIcon;
     private Label weekValueLabel;
     private Label weekLabel;
+    private CardPanel historyCard;
     private Label historyLabel;
-    private DataGridView historyGrid;
-    private DataGridViewTextBoxColumn dateColumn;
-    private DataGridViewTextBoxColumn courseColumn;
-    private DataGridViewTextBoxColumn minutesColumn;
+    private BadgeList sessionList;
     private System.Windows.Forms.Timer countdownTimer;
 }

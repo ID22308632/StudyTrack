@@ -24,4 +24,20 @@ public static class GradeDisplay
             ? "No grades yet"
             : "Grade average: " + FormatAverage(weightedAverage, "0.#");
     }
+
+    /// <summary>
+    /// What the average ring on the Grades page shows: the big text, the caption under it,
+    /// and how full the ring is (0 to 100).
+    /// </summary>
+    public static (string Center, string Caption, int Value) GetAverageRing(int gradeCount, double? weightedAverage)
+    {
+        if (gradeCount == 0) return (NoValue, "No grades yet", 0);
+        if (!weightedAverage.HasValue) return (NoValue, "No weights yet", 0);
+
+        int value = (int)Math.Round(Math.Clamp(weightedAverage.Value, 0, 100));
+        return (FormatAverage(weightedAverage, "0.#"), "average so far", value);
+    }
+
+    /// <summary>"Estimated GPA 3.40" for the badge at the top of the Grades page.</summary>
+    public static string FormatGpa(double gpa) => $"Estimated GPA {gpa:0.00}";
 }

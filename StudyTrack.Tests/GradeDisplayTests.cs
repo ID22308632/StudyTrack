@@ -46,4 +46,43 @@ public class GradeDisplayTests
             CultureInfo.CurrentCulture = previous;
         }
     }
+
+    [Fact]
+    public void GetAverageRing_ExplainsAnEmptyCourseAndMissingWeights()
+    {
+        Assert.Equal(("—", "No grades yet", 0), GradeDisplay.GetAverageRing(0, null));
+        Assert.Equal(("—", "No weights yet", 0), GradeDisplay.GetAverageRing(2, null));
+    }
+
+    [Fact]
+    public void GetAverageRing_ShowsTheAverageAndFillsTheRingToMatch()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            Assert.Equal(("80.8%", "average so far", 81), GradeDisplay.GetAverageRing(3, 80.83));
+            // A bonus above 100% still shows the real number, but the ring stops at full.
+            Assert.Equal(("104%", "average so far", 100), GradeDisplay.GetAverageRing(1, 104));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [Fact]
+    public void FormatGpa_UsesTwoDecimals()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            Assert.Equal("Estimated GPA 3.40", GradeDisplay.FormatGpa(3.4));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
 }

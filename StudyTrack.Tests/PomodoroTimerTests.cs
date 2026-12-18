@@ -214,4 +214,22 @@ public class PomodoroTimerTests
             Assert.True(timer.RemainingSeconds >= 0);
         }
     }
+
+    [Fact]
+    public void ProgressPercent_GrowsAsTheRoundRunsAndRestartsForTheBreak()
+    {
+        var timer = new PomodoroTimer(workMinutes: 1, breakMinutes: 2);
+        Assert.Equal(0, timer.ProgressPercent);
+
+        timer.Start();
+        for (int second = 0; second < 30; second++) timer.Tick();
+        Assert.Equal(50, timer.ProgressPercent);
+
+        for (int second = 0; second < 30; second++) timer.Tick();
+        Assert.Equal(PomodoroMode.Break, timer.Mode);
+        Assert.Equal(0, timer.ProgressPercent);
+
+        for (int second = 0; second < 30; second++) timer.Tick();
+        Assert.Equal(25, timer.ProgressPercent);
+    }
 }

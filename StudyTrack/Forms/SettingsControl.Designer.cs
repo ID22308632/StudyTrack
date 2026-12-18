@@ -3,11 +3,7 @@ namespace StudyTrack.Forms;
 partial class SettingsControl
 {
     private System.ComponentModel.IContainer components = null;
-    private Label titleLabel;
 
-    /// <summary>
-    /// Release the resources used by this control.
-    /// </summary>
     protected override void Dispose(bool disposing)
     {
         if (disposing && (components != null))
@@ -25,308 +21,543 @@ partial class SettingsControl
     /// </summary>
     private void InitializeComponent()
     {
-        components = new System.ComponentModel.Container();
         mainLayout = new TableLayoutPanel();
         titleLabel = new Label();
-        remindersGroup = new GroupBox();
+        remindersCard = new CardPanel();
         remindersLayout = new TableLayoutPanel();
-        remindersCheckBox = new CheckBox();
+        remindersHeaderPanel = new Panel();
+        remindersTitleLabel = new Label();
+        remindersIcon = new IconBadge();
+        remindersTextPanel = new Panel();
+        remindersDetailLabel = new Label();
+        remindersNameLabel = new Label();
+        remindersCheckBox = new ToggleSwitch();
+        hoursTextPanel = new Panel();
+        hoursDetailLabel = new Label();
         hoursLabel = new Label();
         hoursNumeric = new NumericUpDown();
         savePanel = new FlowLayoutPanel();
         saveButton = new Button();
         testNotificationButton = new Button();
         savedLabel = new Label();
-        dataGroup = new GroupBox();
-        dataLayout = new TableLayoutPanel();
-        exportButton = new Button();
-        importButton = new Button();
-        backupButton = new Button();
-        restoreButton = new Button();
-        appearanceGroup = new GroupBox();
+        dataCard = new CardPanel();
+        restoreButton = new ActionRow();
+        backupButton = new ActionRow();
+        importButton = new ActionRow();
+        exportButton = new ActionRow();
+        dataHeaderPanel = new Panel();
+        dataTitleLabel = new Label();
+        dataIcon = new IconBadge();
+        appearanceCard = new CardPanel();
         appearanceLayout = new TableLayoutPanel();
+        themeTextPanel = new Panel();
+        themeDetailLabel = new Label();
         themeLabel = new Label();
         themeComboBox = new ComboBox();
+        appearanceHeaderPanel = new Panel();
+        appearanceTitleLabel = new Label();
+        appearanceIcon = new IconBadge();
         mainLayout.SuspendLayout();
-        remindersGroup.SuspendLayout();
+        remindersCard.SuspendLayout();
         remindersLayout.SuspendLayout();
+        remindersHeaderPanel.SuspendLayout();
+        remindersTextPanel.SuspendLayout();
+        hoursTextPanel.SuspendLayout();
         savePanel.SuspendLayout();
-        dataGroup.SuspendLayout();
-        dataLayout.SuspendLayout();
-        appearanceGroup.SuspendLayout();
+        dataCard.SuspendLayout();
+        dataHeaderPanel.SuspendLayout();
+        appearanceCard.SuspendLayout();
         appearanceLayout.SuspendLayout();
+        themeTextPanel.SuspendLayout();
+        appearanceHeaderPanel.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)hoursNumeric).BeginInit();
         SuspendLayout();
-        // mainLayout
+        //
+        // mainLayout: the page scrolls when the window is too short for all three cards.
+        //
         mainLayout.ColumnCount = 1;
         mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        mainLayout.RowCount = 4;
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 212F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 164F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 116F));
+        mainLayout.Controls.Add(titleLabel, 0, 0);
+        mainLayout.Controls.Add(remindersCard, 0, 1);
+        mainLayout.Controls.Add(dataCard, 0, 2);
+        mainLayout.Controls.Add(appearanceCard, 0, 3);
         mainLayout.Dock = DockStyle.Top;
-        mainLayout.Height = 556;
         mainLayout.Margin = new Padding(0);
         mainLayout.Name = "mainLayout";
-        mainLayout.Controls.Add(titleLabel, 0, 0);
-        mainLayout.Controls.Add(remindersGroup, 0, 1);
-        mainLayout.Controls.Add(dataGroup, 0, 2);
-        mainLayout.Controls.Add(appearanceGroup, 0, 3);
+        mainLayout.RowCount = 4;
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 230F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 276F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 120F));
+        mainLayout.Size = new Size(836, 682);
+        mainLayout.TabIndex = 0;
+        //
         // titleLabel
+        //
         titleLabel.Dock = DockStyle.Fill;
-        titleLabel.Margin = new Padding(0);
         titleLabel.Font = new Font("Bahnschrift SemiBold", 24F, FontStyle.Regular, GraphicsUnit.Point);
         titleLabel.ForeColor = Color.FromArgb(15, 118, 110);
+        titleLabel.Margin = new Padding(0);
         titleLabel.Name = "titleLabel";
         titleLabel.Text = "Settings";
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-        // remindersGroup
-        remindersGroup.Dock = DockStyle.Fill;
-        remindersGroup.BackColor = Color.White;
-        remindersGroup.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
-        remindersGroup.Margin = new Padding(0);
-        remindersGroup.Padding = new Padding(16);
-        remindersGroup.Name = "remindersGroup";
-        remindersGroup.Text = "Reminders";
-        remindersGroup.Controls.Add(remindersLayout);
+        //
+        // remindersCard
+        //
+        remindersCard.BackColor = Color.White;
+        remindersCard.Controls.Add(remindersLayout);
+        remindersCard.Dock = DockStyle.Fill;
+        remindersCard.Margin = new Padding(0, 0, 0, 12);
+        remindersCard.Name = "remindersCard";
+        remindersCard.Padding = new Padding(20, 6, 20, 10);
+        remindersCard.TabIndex = 0;
+        //
+        // remindersLayout: a heading, two settings with descriptions, then the buttons.
+        //
+        remindersLayout.ColumnCount = 2;
+        remindersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        remindersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F));
+        remindersLayout.Controls.Add(remindersHeaderPanel, 0, 0);
+        remindersLayout.SetColumnSpan(remindersHeaderPanel, 2);
+        remindersLayout.Controls.Add(remindersTextPanel, 0, 1);
+        remindersLayout.Controls.Add(remindersCheckBox, 1, 1);
+        remindersLayout.Controls.Add(hoursTextPanel, 0, 2);
+        remindersLayout.Controls.Add(hoursNumeric, 1, 2);
+        remindersLayout.Controls.Add(savePanel, 0, 3);
+        remindersLayout.SetColumnSpan(savePanel, 2);
         remindersLayout.Dock = DockStyle.Fill;
         remindersLayout.Margin = new Padding(0);
-        remindersLayout.ColumnCount = 2;
-        remindersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 75F));
-        remindersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        remindersLayout.RowCount = 3;
-        remindersLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
-        remindersLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+        remindersLayout.Name = "remindersLayout";
+        remindersLayout.RowCount = 4;
+        remindersLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+        remindersLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
+        remindersLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
         remindersLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        remindersLayout.Controls.Add(remindersCheckBox, 0, 0);
-        remindersLayout.SetColumnSpan(remindersCheckBox, 2);
-        remindersLayout.Controls.Add(hoursLabel, 0, 1);
-        remindersLayout.Controls.Add(hoursNumeric, 1, 1);
-        remindersLayout.Controls.Add(savePanel, 0, 2);
-        remindersLayout.SetColumnSpan(savePanel, 2);
+        remindersLayout.TabIndex = 0;
+        //
+        // remindersHeaderPanel
+        //
+        remindersHeaderPanel.Controls.Add(remindersTitleLabel);
+        remindersHeaderPanel.Controls.Add(remindersIcon);
+        remindersHeaderPanel.Dock = DockStyle.Fill;
+        remindersHeaderPanel.Margin = new Padding(0);
+        remindersHeaderPanel.Name = "remindersHeaderPanel";
+        remindersHeaderPanel.TabIndex = 0;
+        //
+        // remindersIcon
+        //
+        remindersIcon.Dock = DockStyle.Left;
+        remindersIcon.Glyph = "";
+        remindersIcon.Name = "remindersIcon";
+        remindersIcon.Size = new Size(34, 46);
+        remindersIcon.TabIndex = 0;
+        //
+        // remindersTitleLabel
+        //
+        remindersTitleLabel.Dock = DockStyle.Fill;
+        remindersTitleLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
+        remindersTitleLabel.ForeColor = Color.FromArgb(31, 41, 55);
+        remindersTitleLabel.Name = "remindersTitleLabel";
+        remindersTitleLabel.Padding = new Padding(8, 0, 0, 0);
+        remindersTitleLabel.TabIndex = 1;
+        remindersTitleLabel.Text = "Reminders";
+        remindersTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // remindersTextPanel
+        //
+        remindersTextPanel.Controls.Add(remindersDetailLabel);
+        remindersTextPanel.Controls.Add(remindersNameLabel);
+        remindersTextPanel.Dock = DockStyle.Fill;
+        remindersTextPanel.Margin = new Padding(0);
+        remindersTextPanel.Name = "remindersTextPanel";
+        remindersTextPanel.Padding = new Padding(0, 5, 0, 0);
+        remindersTextPanel.TabIndex = 1;
+        //
+        // remindersNameLabel
+        //
+        remindersNameLabel.Dock = DockStyle.Top;
+        remindersNameLabel.ForeColor = Color.FromArgb(31, 41, 55);
+        remindersNameLabel.Name = "remindersNameLabel";
+        remindersNameLabel.Size = new Size(600, 22);
+        remindersNameLabel.TextAlign = ContentAlignment.BottomLeft;
+        remindersNameLabel.TabIndex = 0;
+        remindersNameLabel.Text = "Deadline reminders";
+        //
+        // remindersDetailLabel
+        //
+        remindersDetailLabel.AutoEllipsis = true;
+        remindersDetailLabel.Dock = DockStyle.Top;
+        remindersDetailLabel.Font = new Font("Segoe UI Variable Text", 9F);
+        remindersDetailLabel.ForeColor = Color.FromArgb(90, 90, 100);
+        remindersDetailLabel.Name = "remindersDetailLabel";
+        remindersDetailLabel.Size = new Size(600, 20);
+        remindersDetailLabel.TabIndex = 1;
+        remindersDetailLabel.Text = "A pop-up before an assignment is due, and another when the due time arrives";
+        //
         // remindersCheckBox
-        remindersCheckBox.Dock = DockStyle.Fill;
-        remindersCheckBox.Font = new Font("Segoe UI Variable Text", 10F);
-        remindersCheckBox.Name = "remindersCheckBox";
-        remindersCheckBox.Text = "Enable deadline reminders";
+        //
+        remindersCheckBox.AccessibleName = "Deadline reminders";
+        remindersCheckBox.Anchor = AnchorStyles.Right;
         remindersCheckBox.Checked = true;
+        remindersCheckBox.CheckState = CheckState.Checked;
+        remindersCheckBox.Margin = new Padding(0);
+        remindersCheckBox.Name = "remindersCheckBox";
+        remindersCheckBox.Size = new Size(48, 28);
         remindersCheckBox.TabIndex = 0;
+        remindersCheckBox.Text = "Enable deadline reminders";
         remindersCheckBox.CheckedChanged += ReminderSetting_Changed;
+        //
+        // hoursTextPanel
+        //
+        hoursTextPanel.Controls.Add(hoursDetailLabel);
+        hoursTextPanel.Controls.Add(hoursLabel);
+        hoursTextPanel.Dock = DockStyle.Fill;
+        hoursTextPanel.Margin = new Padding(0);
+        hoursTextPanel.Name = "hoursTextPanel";
+        hoursTextPanel.Padding = new Padding(0, 5, 0, 0);
+        hoursTextPanel.TabIndex = 2;
+        //
         // hoursLabel
-        hoursLabel.Dock = DockStyle.Fill;
-        hoursLabel.Font = new Font("Segoe UI Variable Text", 10F);
-        hoursLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        hoursLabel.Dock = DockStyle.Top;
+        hoursLabel.ForeColor = Color.FromArgb(31, 41, 55);
         hoursLabel.Name = "hoursLabel";
-        hoursLabel.Text = "Remind me this many hours before the deadline";
+        hoursLabel.Size = new Size(600, 22);
+        hoursLabel.TextAlign = ContentAlignment.BottomLeft;
+        hoursLabel.TabIndex = 0;
+        hoursLabel.Text = "Remind me before";
+        //
+        // hoursDetailLabel
+        //
+        hoursDetailLabel.AutoEllipsis = true;
+        hoursDetailLabel.Dock = DockStyle.Top;
+        hoursDetailLabel.Font = new Font("Segoe UI Variable Text", 9F);
+        hoursDetailLabel.ForeColor = Color.FromArgb(90, 90, 100);
+        hoursDetailLabel.Name = "hoursDetailLabel";
+        hoursDetailLabel.Size = new Size(600, 20);
+        hoursDetailLabel.TabIndex = 1;
+        hoursDetailLabel.Text = "How many hours before the deadline the first pop-up appears";
+        //
         // hoursNumeric
+        //
+        hoursNumeric.AccessibleName = "Hours before the deadline";
         hoursNumeric.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        hoursNumeric.Font = new Font("Segoe UI Variable Text", 10F);
-        hoursNumeric.Margin = new Padding(12, 4, 4, 4);
-        hoursNumeric.Minimum = 1M;
+        hoursNumeric.Margin = new Padding(12, 0, 0, 0);
         hoursNumeric.Maximum = 168M;
-        hoursNumeric.Value = 24M;
+        hoursNumeric.Minimum = 1M;
         hoursNumeric.Name = "hoursNumeric";
         hoursNumeric.TabIndex = 1;
+        hoursNumeric.Value = 24M;
         hoursNumeric.ValueChanged += ReminderSetting_Changed;
+        //
         // savePanel
-        savePanel.Dock = DockStyle.Fill;
-        savePanel.Margin = new Padding(0, 8, 0, 0);
-        savePanel.Name = "savePanel";
-        savePanel.WrapContents = false;
+        //
         savePanel.Controls.Add(saveButton);
         savePanel.Controls.Add(testNotificationButton);
         savePanel.Controls.Add(savedLabel);
+        savePanel.Dock = DockStyle.Fill;
+        savePanel.Margin = new Padding(0, 10, 0, 0);
+        savePanel.Name = "savePanel";
+        savePanel.TabIndex = 2;
+        savePanel.WrapContents = false;
+        //
+        // saveButton
+        //
         saveButton.BackColor = Color.FromArgb(15, 118, 110);
-        saveButton.ForeColor = Color.White;
-        saveButton.FlatStyle = FlatStyle.Flat;
-        saveButton.FlatAppearance.BorderSize = 0;
-        saveButton.UseVisualStyleBackColor = false;
         saveButton.Cursor = Cursors.Hand;
-        saveButton.Font = new Font("Segoe UI Variable Text", 10F);
+        saveButton.FlatAppearance.BorderSize = 0;
+        saveButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(17, 94, 89);
+        saveButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 138, 128);
+        saveButton.FlatStyle = FlatStyle.Flat;
+        saveButton.ForeColor = Color.White;
+        saveButton.Margin = new Padding(0, 0, 8, 0);
         saveButton.Name = "saveButton";
+        saveButton.Size = new Size(90, 34);
+        saveButton.TabIndex = 0;
         saveButton.Text = "Save";
-        saveButton.Size = new Size(90, 32);
-        saveButton.TabIndex = 2;
+        saveButton.UseVisualStyleBackColor = false;
         saveButton.Click += SaveButton_Click;
-        testNotificationButton.BackColor = Color.White;
-        testNotificationButton.ForeColor = Color.FromArgb(15, 118, 110);
-        testNotificationButton.FlatStyle = FlatStyle.Flat;
-        testNotificationButton.FlatAppearance.BorderColor = Color.FromArgb(15, 118, 110);
-        testNotificationButton.UseVisualStyleBackColor = false;
+        //
+        // testNotificationButton
+        //
+        testNotificationButton.BackColor = Color.FromArgb(245, 245, 247);
         testNotificationButton.Cursor = Cursors.Hand;
-        testNotificationButton.Font = new Font("Segoe UI Variable Text", 10F);
+        testNotificationButton.FlatAppearance.BorderSize = 0;
+        testNotificationButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(220, 220, 227);
+        testNotificationButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(231, 231, 235);
+        testNotificationButton.FlatStyle = FlatStyle.Flat;
+        testNotificationButton.ForeColor = Color.FromArgb(54, 54, 63);
+        testNotificationButton.Margin = new Padding(0);
         testNotificationButton.Name = "testNotificationButton";
+        testNotificationButton.Size = new Size(176, 34);
+        testNotificationButton.TabIndex = 1;
         testNotificationButton.Text = "Send test notification";
-        testNotificationButton.Size = new Size(168, 32);
-        testNotificationButton.TabIndex = 3;
+        testNotificationButton.UseVisualStyleBackColor = false;
         testNotificationButton.Click += TestNotificationButton_Click;
+        //
+        // savedLabel
+        //
         savedLabel.AutoSize = true;
-        savedLabel.Margin = new Padding(12, 10, 0, 0);
-        savedLabel.Font = new Font("Segoe UI Variable Text", 10F);
         savedLabel.ForeColor = Color.FromArgb(15, 118, 110);
+        savedLabel.Margin = new Padding(12, 8, 0, 0);
         savedLabel.Name = "savedLabel";
+        savedLabel.TabIndex = 2;
         savedLabel.Text = "Settings saved";
         savedLabel.Visible = false;
-        // dataGroup
-        dataGroup.Dock = DockStyle.Fill;
-        dataGroup.BackColor = Color.White;
-        dataGroup.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
-        dataGroup.Margin = new Padding(0, 16, 0, 0);
-        dataGroup.Padding = new Padding(16);
-        dataGroup.Name = "dataGroup";
-        dataGroup.TabIndex = 2;
-        dataGroup.Text = "Data";
-        dataGroup.Controls.Add(dataLayout);
-        // dataLayout
-        dataLayout.Dock = DockStyle.Fill;
-        dataLayout.Name = "dataLayout";
-        dataLayout.ColumnCount = 2;
-        dataLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-        dataLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-        dataLayout.RowCount = 2;
-        dataLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-        dataLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-        dataLayout.Controls.Add(exportButton, 0, 0);
-        dataLayout.Controls.Add(importButton, 1, 0);
-        dataLayout.Controls.Add(backupButton, 0, 1);
-        dataLayout.Controls.Add(restoreButton, 1, 1);
+        //
+        // dataCard: one row per file action, like Windows Settings.
+        //
+        dataCard.BackColor = Color.White;
+        dataCard.Controls.Add(restoreButton);
+        dataCard.Controls.Add(backupButton);
+        dataCard.Controls.Add(importButton);
+        dataCard.Controls.Add(exportButton);
+        dataCard.Controls.Add(dataHeaderPanel);
+        dataCard.Dock = DockStyle.Fill;
+        dataCard.Margin = new Padding(0, 0, 0, 12);
+        dataCard.Name = "dataCard";
+        dataCard.Padding = new Padding(12, 6, 12, 8);
+        dataCard.TabIndex = 1;
+        //
+        // dataHeaderPanel
+        //
+        dataHeaderPanel.Controls.Add(dataTitleLabel);
+        dataHeaderPanel.Controls.Add(dataIcon);
+        dataHeaderPanel.Dock = DockStyle.Top;
+        dataHeaderPanel.Name = "dataHeaderPanel";
+        dataHeaderPanel.Padding = new Padding(8, 0, 0, 0);
+        dataHeaderPanel.Size = new Size(800, 44);
+        dataHeaderPanel.TabIndex = 0;
+        //
+        // dataIcon
+        //
+        dataIcon.Dock = DockStyle.Left;
+        dataIcon.Glyph = "";
+        dataIcon.Name = "dataIcon";
+        dataIcon.Size = new Size(34, 46);
+        dataIcon.TabIndex = 0;
+        //
+        // dataTitleLabel
+        //
+        dataTitleLabel.Dock = DockStyle.Fill;
+        dataTitleLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
+        dataTitleLabel.ForeColor = Color.FromArgb(31, 41, 55);
+        dataTitleLabel.Name = "dataTitleLabel";
+        dataTitleLabel.Padding = new Padding(8, 0, 0, 0);
+        dataTitleLabel.TabIndex = 1;
+        dataTitleLabel.Text = "Your data";
+        dataTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
         // exportButton
-        exportButton.Dock = DockStyle.Fill;
-        exportButton.Margin = new Padding(3, 6, 6, 6);
-        exportButton.BackColor = Color.FromArgb(15, 118, 110);
-        exportButton.ForeColor = Color.White;
-        exportButton.FlatStyle = FlatStyle.Flat;
-        exportButton.FlatAppearance.BorderSize = 0;
-        exportButton.UseVisualStyleBackColor = false;
-        exportButton.Cursor = Cursors.Hand;
-        exportButton.Font = new Font("Segoe UI Variable Text", 10F);
+        //
+        exportButton.Description = "Save all assignments as a spreadsheet file";
+        exportButton.Dock = DockStyle.Top;
+        exportButton.Glyph = "";
         exportButton.Name = "exportButton";
-        exportButton.Text = "Export assignments to CSV";
+        exportButton.Size = new Size(800, 52);
         exportButton.TabIndex = 0;
+        exportButton.Text = "Export assignments to CSV";
         exportButton.Click += ExportButton_Click;
+        //
         // importButton
-        importButton.Dock = DockStyle.Fill;
-        importButton.Margin = new Padding(6, 6, 3, 6);
-        importButton.BackColor = Color.White;
-        importButton.ForeColor = Color.FromArgb(15, 118, 110);
-        importButton.FlatStyle = FlatStyle.Flat;
-        importButton.FlatAppearance.BorderColor = Color.FromArgb(15, 118, 110);
-        importButton.UseVisualStyleBackColor = false;
-        importButton.Cursor = Cursors.Hand;
-        importButton.Font = new Font("Segoe UI Variable Text", 10F);
+        //
+        importButton.Description = "Add assignments from a CSV file; duplicates are skipped";
+        importButton.Dock = DockStyle.Top;
+        importButton.Glyph = "";
         importButton.Name = "importButton";
-        importButton.Text = "Import assignments from CSV";
+        importButton.Size = new Size(800, 52);
         importButton.TabIndex = 1;
+        importButton.Text = "Import assignments from CSV";
         importButton.Click += ImportButton_Click;
+        //
         // backupButton
-        backupButton.Dock = DockStyle.Fill;
-        backupButton.Margin = new Padding(3, 6, 6, 6);
-        backupButton.BackColor = Color.FromArgb(15, 118, 110);
-        backupButton.ForeColor = Color.White;
-        backupButton.FlatStyle = FlatStyle.Flat;
-        backupButton.FlatAppearance.BorderSize = 0;
-        backupButton.UseVisualStyleBackColor = false;
-        backupButton.Cursor = Cursors.Hand;
-        backupButton.Font = new Font("Segoe UI Variable Text", 10F);
+        //
+        backupButton.Description = "Save a copy of all your StudyTrack data";
+        backupButton.Dock = DockStyle.Top;
+        backupButton.Glyph = "";
         backupButton.Name = "backupButton";
-        backupButton.Text = "Backup database";
+        backupButton.Size = new Size(800, 52);
         backupButton.TabIndex = 2;
+        backupButton.Text = "Back up database";
         backupButton.Click += BackupButton_Click;
+        //
         // restoreButton
-        restoreButton.Dock = DockStyle.Fill;
-        restoreButton.Margin = new Padding(6, 6, 3, 6);
-        restoreButton.BackColor = Color.White;
-        restoreButton.ForeColor = Color.FromArgb(15, 118, 110);
-        restoreButton.FlatStyle = FlatStyle.Flat;
-        restoreButton.FlatAppearance.BorderColor = Color.FromArgb(15, 118, 110);
-        restoreButton.UseVisualStyleBackColor = false;
-        restoreButton.Cursor = Cursors.Hand;
-        restoreButton.Font = new Font("Segoe UI Variable Text", 10F);
+        //
+        restoreButton.Description = "Replace all current data with a backup, then restart";
+        restoreButton.Dock = DockStyle.Top;
+        restoreButton.Glyph = "";
         restoreButton.Name = "restoreButton";
-        restoreButton.Text = "Restore database";
+        restoreButton.Size = new Size(800, 52);
         restoreButton.TabIndex = 3;
+        restoreButton.Text = "Restore database";
+        restoreButton.Tone = StudyTrack.Helpers.Tone.Danger;
         restoreButton.Click += RestoreButton_Click;
-        // appearanceGroup
-        appearanceGroup.Dock = DockStyle.Fill;
-        appearanceGroup.BackColor = Color.White;
-        appearanceGroup.Font = new Font("Bahnschrift SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Point);
-        appearanceGroup.Margin = new Padding(0, 16, 0, 0);
-        appearanceGroup.Padding = new Padding(16);
-        appearanceGroup.Name = "appearanceGroup";
-        appearanceGroup.TabIndex = 3;
-        appearanceGroup.Text = "Appearance";
-        appearanceGroup.Controls.Add(appearanceLayout);
+        //
+        // appearanceCard
+        //
+        appearanceCard.BackColor = Color.White;
+        appearanceCard.Controls.Add(appearanceLayout);
+        appearanceCard.Dock = DockStyle.Fill;
+        appearanceCard.Margin = new Padding(0);
+        appearanceCard.Name = "appearanceCard";
+        appearanceCard.Padding = new Padding(20, 6, 20, 8);
+        appearanceCard.TabIndex = 2;
+        //
         // appearanceLayout
-        appearanceLayout.Dock = DockStyle.Fill;
-        appearanceLayout.Name = "appearanceLayout";
+        //
         appearanceLayout.ColumnCount = 2;
-        appearanceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 75F));
-        appearanceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        appearanceLayout.RowCount = 1;
+        appearanceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        appearanceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150F));
+        appearanceLayout.Controls.Add(appearanceHeaderPanel, 0, 0);
+        appearanceLayout.SetColumnSpan(appearanceHeaderPanel, 2);
+        appearanceLayout.Controls.Add(themeTextPanel, 0, 1);
+        appearanceLayout.Controls.Add(themeComboBox, 1, 1);
+        appearanceLayout.Dock = DockStyle.Fill;
+        appearanceLayout.Margin = new Padding(0);
+        appearanceLayout.Name = "appearanceLayout";
+        appearanceLayout.RowCount = 2;
+        appearanceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
         appearanceLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        appearanceLayout.Controls.Add(themeLabel, 0, 0);
-        appearanceLayout.Controls.Add(themeComboBox, 1, 0);
+        appearanceLayout.TabIndex = 0;
+        //
+        // appearanceHeaderPanel
+        //
+        appearanceHeaderPanel.Controls.Add(appearanceTitleLabel);
+        appearanceHeaderPanel.Controls.Add(appearanceIcon);
+        appearanceHeaderPanel.Dock = DockStyle.Fill;
+        appearanceHeaderPanel.Margin = new Padding(0);
+        appearanceHeaderPanel.Name = "appearanceHeaderPanel";
+        appearanceHeaderPanel.TabIndex = 0;
+        //
+        // appearanceIcon
+        //
+        appearanceIcon.Dock = DockStyle.Left;
+        appearanceIcon.Glyph = "";
+        appearanceIcon.Name = "appearanceIcon";
+        appearanceIcon.Size = new Size(34, 46);
+        appearanceIcon.TabIndex = 0;
+        //
+        // appearanceTitleLabel
+        //
+        appearanceTitleLabel.Dock = DockStyle.Fill;
+        appearanceTitleLabel.Font = new Font("Bahnschrift SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Point);
+        appearanceTitleLabel.ForeColor = Color.FromArgb(31, 41, 55);
+        appearanceTitleLabel.Name = "appearanceTitleLabel";
+        appearanceTitleLabel.Padding = new Padding(8, 0, 0, 0);
+        appearanceTitleLabel.TabIndex = 1;
+        appearanceTitleLabel.Text = "Appearance";
+        appearanceTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // themeTextPanel
+        //
+        themeTextPanel.Controls.Add(themeDetailLabel);
+        themeTextPanel.Controls.Add(themeLabel);
+        themeTextPanel.Dock = DockStyle.Fill;
+        themeTextPanel.Margin = new Padding(0);
+        themeTextPanel.Name = "themeTextPanel";
+        themeTextPanel.Padding = new Padding(0, 5, 0, 0);
+        themeTextPanel.TabIndex = 1;
+        //
         // themeLabel
-        themeLabel.Dock = DockStyle.Fill;
-        themeLabel.Font = new Font("Segoe UI Variable Text", 10F);
+        //
+        themeLabel.Dock = DockStyle.Top;
+        themeLabel.ForeColor = Color.FromArgb(31, 41, 55);
         themeLabel.Name = "themeLabel";
+        themeLabel.Size = new Size(600, 22);
+        themeLabel.TextAlign = ContentAlignment.BottomLeft;
+        themeLabel.TabIndex = 0;
         themeLabel.Text = "Theme";
-        themeLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // themeDetailLabel
+        //
+        themeDetailLabel.AutoEllipsis = true;
+        themeDetailLabel.Dock = DockStyle.Top;
+        themeDetailLabel.Font = new Font("Segoe UI Variable Text", 9F);
+        themeDetailLabel.ForeColor = Color.FromArgb(90, 90, 100);
+        themeDetailLabel.Name = "themeDetailLabel";
+        themeDetailLabel.Size = new Size(600, 20);
+        themeDetailLabel.TabIndex = 1;
+        themeDetailLabel.Text = "Light or Dark colours for the whole app";
+        //
         // themeComboBox
+        //
+        themeComboBox.AccessibleName = "Theme";
         themeComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         themeComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        themeComboBox.Font = new Font("Segoe UI Variable Text", 10F);
         themeComboBox.Items.AddRange(new object[] { "Light", "Dark" });
-        themeComboBox.Margin = new Padding(12, 4, 4, 4);
+        themeComboBox.Margin = new Padding(12, 0, 0, 0);
         themeComboBox.Name = "themeComboBox";
         themeComboBox.TabIndex = 0;
         themeComboBox.SelectedIndexChanged += ThemeComboBox_SelectedIndexChanged;
+        //
         // SettingsControl
-        AutoScroll = true;
+        //
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
+        AutoScroll = true;
         BackColor = Color.FromArgb(245, 245, 247);
         Controls.Add(mainLayout);
         Font = new Font("Segoe UI Variable Text", 10F);
+        ForeColor = Color.FromArgb(31, 41, 55);
         Name = "SettingsControl";
         Padding = new Padding(32);
         Size = new Size(900, 650);
         Load += SettingsControl_Load;
         VisibleChanged += SettingsControl_VisibleChanged;
-        mainLayout.ResumeLayout(false);
-        remindersGroup.ResumeLayout(false);
-        remindersLayout.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)hoursNumeric).EndInit();
+        appearanceHeaderPanel.ResumeLayout(false);
+        themeTextPanel.ResumeLayout(false);
+        appearanceLayout.ResumeLayout(false);
+        appearanceCard.ResumeLayout(false);
+        dataHeaderPanel.ResumeLayout(false);
+        dataCard.ResumeLayout(false);
         savePanel.ResumeLayout(false);
         savePanel.PerformLayout();
-        dataGroup.ResumeLayout(false);
-        dataLayout.ResumeLayout(false);
-        appearanceGroup.ResumeLayout(false);
-        appearanceLayout.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)hoursNumeric).EndInit();
+        hoursTextPanel.ResumeLayout(false);
+        remindersTextPanel.ResumeLayout(false);
+        remindersHeaderPanel.ResumeLayout(false);
+        remindersLayout.ResumeLayout(false);
+        remindersCard.ResumeLayout(false);
+        mainLayout.ResumeLayout(false);
         ResumeLayout(false);
     }
 
     #endregion
 
     private TableLayoutPanel mainLayout;
-    private GroupBox remindersGroup;
+    private Label titleLabel;
+    private CardPanel remindersCard;
     private TableLayoutPanel remindersLayout;
-    private CheckBox remindersCheckBox;
+    private Panel remindersHeaderPanel;
+    private IconBadge remindersIcon;
+    private Label remindersTitleLabel;
+    private Panel remindersTextPanel;
+    private Label remindersNameLabel;
+    private Label remindersDetailLabel;
+    private ToggleSwitch remindersCheckBox;
+    private Panel hoursTextPanel;
     private Label hoursLabel;
+    private Label hoursDetailLabel;
     private NumericUpDown hoursNumeric;
     private FlowLayoutPanel savePanel;
     private Button saveButton;
     private Button testNotificationButton;
     private Label savedLabel;
-    private GroupBox dataGroup;
-    private TableLayoutPanel dataLayout;
-    private Button exportButton;
-    private Button importButton;
-    private Button backupButton;
-    private Button restoreButton;
-    private GroupBox appearanceGroup;
+    private CardPanel dataCard;
+    private Panel dataHeaderPanel;
+    private IconBadge dataIcon;
+    private Label dataTitleLabel;
+    private ActionRow exportButton;
+    private ActionRow importButton;
+    private ActionRow backupButton;
+    private ActionRow restoreButton;
+    private CardPanel appearanceCard;
     private TableLayoutPanel appearanceLayout;
+    private Panel appearanceHeaderPanel;
+    private IconBadge appearanceIcon;
+    private Label appearanceTitleLabel;
+    private Panel themeTextPanel;
     private Label themeLabel;
+    private Label themeDetailLabel;
     private ComboBox themeComboBox;
 }

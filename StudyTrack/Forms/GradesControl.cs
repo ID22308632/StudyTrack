@@ -17,6 +17,8 @@ public partial class GradesControl : UserControl
     public GradesControl()
     {
         InitializeComponent();
+        ThemeManager.ThemeChanged += ThemeManager_ThemeChanged;
+        Disposed += (_, _) => ThemeManager.ThemeChanged -= ThemeManager_ThemeChanged;
     }
 
     private bool IsInDesigner => DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime;
@@ -43,13 +45,13 @@ public partial class GradesControl : UserControl
             courseComboBox.SelectedItem = courses.FirstOrDefault(course => course.Id == lastCourseId)
                 ?? courses.FirstOrDefault();
             courseComboBox.Enabled = courses.Count > 0;
-            gpaLabel.Text = $"Estimated overall GPA: {AppServices.GradeService.GetOverallGpa():0.00}";
+            gpaLabel.Text = GradeDisplay.FormatGpa(AppServices.GradeService.GetOverallGpa());
             LoadSelectedCourse();
         }
         catch (Exception exception)
         {
             courseComboBox.Enabled = false;
-            gpaLabel.Text = "Estimated overall GPA: —";
+            gpaLabel.Text = "Estimated GPA " + GradeDisplay.NoValue;
             ShowPageMessage("Grades are unavailable. Please open this page again.");
             ShowError("We couldn't load your courses and grades. Please try again.", exception);
         }
@@ -84,11 +86,12 @@ public partial class GradesControl : UserControl
             gradesGrid.ClearSelection();
             gradesGrid.CurrentCell = null;
             // "—" when grades exist but none has a positive weight yet, instead of 0%.
-            averageLabel.Text = grades.Count == 0
-                ? "No grades yet"
-                : GradeDisplay.FormatAverage(service.GetWeightedAverageOrNull(course.Id));
+            var ring = GradeDisplay.GetAverageRing(grades.Count, service.GetWeightedAverageOrNull(course.Id));
+            averageRing.CenterText = ring.Center;
+            averageRing.Caption = ring.Caption;
+            averageRing.Value = ring.Value;
             weightLabel.Text = $"{service.GetTotalWeight(grades):0.##}% of the course graded";
-            resultLabel.Text = string.Empty;
+            ShowResult(string.Empty);
             messageLabel.Visible = false;
             gradesGrid.Visible = true;
             actionsPanel.Enabled = true;
@@ -109,9 +112,11 @@ public partial class GradesControl : UserControl
         messageLabel.Visible = true;
         actionsPanel.Enabled = false;
         SetCalculatorEnabled(false);
-        averageLabel.Text = "—";
+        averageRing.CenterText = GradeDisplay.NoValue;
+        averageRing.Caption = string.Empty;
+        averageRing.Value = 0;
         weightLabel.Text = string.Empty;
-        resultLabel.Text = string.Empty;
+        ShowResult(string.Empty);
     }
 
     private void SetCalculatorEnabled(bool enabled)
@@ -181,23 +186,40 @@ public partial class GradesControl : UserControl
 
     private void CalculatorInput_ValueChanged(object? sender, EventArgs e)
     {
-        resultLabel.Text = string.Empty;
+        ShowResult(string.Empty);
+    }
+
+    /// <summary>
+    /// Shows the calculator's answer on a soft teal background, or hides it when empty.
+    /// </summary>
+    private void ShowResult(string text)
+    {
+        resultLabel.Text = text;
+        ThemePalette palette = ThemeManager.Current;
+        resultLabel.BackColor = text.Length == 0
+            ? palette.PanelBack
+            : palette.GetToneBackground(Tone.Accent, palette.PanelBack);
+    }
+
+    private void ThemeManager_ThemeChanged(object? sender, EventArgs e)
+    {
+        if (!IsDisposed) ShowResult(resultLabel.Text);
     }
 
     private void CalculateButton_Click(object? sender, EventArgs e)
     {
         if (courseComboBox.SelectedItem is not Course course) return;
-        resultLabel.Text = string.Empty;
+        ShowResult(string.Empty);
         try
         {
             double needed = AppServices.GradeService.GetNeededOnFinal(course.Id,
                 (double)finalWeightNumeric.Value, (double)targetNumeric.Value);
-            resultLabel.Text = needed switch
+            ShowResult(needed switch
             {
                 > 100 => "Not reachable with the final alone",
                 <= 0 => "You have already reached your target",
                 _ => $"You need {needed:0.##}% on the final"
-            };
+            });
         }
         catch (Exception exception)
         {
